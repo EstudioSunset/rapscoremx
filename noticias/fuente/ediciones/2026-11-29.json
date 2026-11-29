@@ -1,0 +1,58 @@
+{
+  "fecha": "2026-11-29",
+  "slug": "rap-mexicano-semana-23-29-noviembre-2026",
+  "semana": { "desde": "2026-11-23", "hasta": "2026-11-29" },
+  "titulo": "Rap mexicano esta semana: Millonario sinfónico, Gera MX y FMS",
+  "descripcion": "Millonario y Pato Machete llevan a la orquesta un clásico de Control Machete, Gera MX hizo su Rich Vago$ Fest y FMS México va a Aguascalientes.",
+  "intro": "Semana de clásicos y de anuncios. Un himno del rap regio volvió con orquesta, Gera MX juntó a su sello en el Pepsi Center y la FMS México confirmó a dónde se va en febrero. Además, Solo Cadaver estrenó tema con aire de la costa oeste.",
+  "notas": [
+    {
+      "titulo": "Millonario y Pato Machete llevan Comprendes, Mendes a la orquesta",
+      "fecha": "2026-11-25",
+      "tipo": "colaboracion",
+      "texto": "El miércoles 25 de noviembre, Millonario estrenó en su canal de YouTube una versión sinfónica de ¿Comprendes, Mendes?, el clásico que Control Machete lanzó en 1996. La grabó con la Orquesta Filarmónica del Desierto en el Teatro Fernando Soler de Saltillo, Coahuila, y en el video aparece Pato Machete, integrante original del grupo. Según las notas, el proyecto suma nueve canciones en versión sinfónica, entre ellas La Blindada y Burbujas de cristal. Todavía no hay fecha para las otras ocho.",
+      "artistas": ["Millonario", "Pato Machete", "Control Machete"],
+      "fuentes": [
+        { "nombre": "Super Channel 12", "url": "https://superchannel12.com/espectaculos/estrena-millonario-colaboracion-con-la-sinfonica-del-desierto-711767" },
+        { "nombre": "UrbanStreet", "url": "https://urbanstreet.com.pe/internacional/millonario-sinfonica-pato-machete/" }
+      ],
+      "delicado": false
+    },
+    {
+      "titulo": "Gera MX llevó la segunda edición del Rich Vago$ Fest en el Pepsi Center",
+      "fecha": "2026-11-28",
+      "tipo": "concierto",
+      "texto": "El sábado 28 de noviembre estaba programada en el Pepsi Center WTC de la CDMX la segunda edición del Rich Vago$ Fest, el festival del sello que Gera MX fundó en 2018. Según el comunicado de OCESA, Gera presenta su disco X Amor al Arte y lo acompañan OPYI, La Potter, de Monterrey, y King Zoo (iQlover y Jarabe), de Ensenada. En una conferencia previa, el rapero dijo que quiere usar el festival para impulsar talento nuevo y que sueña con llevar un festival latinoamericano de rap a un estadio.",
+      "artistas": ["Gera MX"],
+      "fuentes": [
+        { "nombre": "ContraRéplica", "url": "https://www.contrareplica.mx/nota--Gera-MX-apuesta-por-la-union-del-rap-mexicano-con-la-segunda-edicion-de-Rich-Vagos-Fest--2026231116" },
+        { "nombre": "SDP Noticias", "url": "https://www.sdpnoticias.com/espectaculos/musica/concierto-de-gera-mx-en-el-pepsi-center-setlist-y-telonero-para-el-28-de-noviembre/" },
+        { "nombre": "Magazine DUE", "url": "https://www.magazinedue.com/post/gera-mx-pepsi-center-2026" }
+      ],
+      "delicado": false
+    },
+    {
+      "titulo": "FMS México llega por primera vez a Aguascalientes el 6 de febrero",
+      "fecha": "2026-11-23",
+      "tipo": "batalla",
+      "texto": "La jornada 2 de la temporada 2026/27 de FMS México será el sábado 6 de febrero de 2027 en el Palenque de Aguascalientes, la primera vez que la liga visita ese estado. Los boletos salieron a la venta el 25 de noviembre en FMS.TV y la transmisión será por el canal de YouTube de Urban Roosters. Compiten Azuky, Chuty, Dalia Castella, Jony Beltrán, Kodigo, Lobo Estepario, Nota Roja, Rapder, Skone y Xhavez. Tras la jornada de Ecatepec, Chuty, Lobo Estepario, Skone y Rapder van arriba con 6 puntos.",
+      "artistas": ["Rapder"],
+      "fuentes": [
+        { "nombre": "UrbanStreet", "url": "https://urbanstreet.com.pe/fms-mexico/fms-mexico-jornada-2-aguascalientes/" }
+      ],
+      "delicado": false
+    },
+    {
+      "titulo": "Solo Cadaver, T.O.N.A y Sundraks estrenan No Hablo de Amor",
+      "fecha": "2026-11-27",
+      "tipo": "lanzamiento",
+      "texto": "El viernes 27 de noviembre salió No Hablo de Amor, sencillo que reúne a Solo Cadaver con T.O.N.A y Sundraks. GritaRadio lo incluyó en su lista de estrenos de la semana y lo describe como un tema con influencia del rap de la costa oeste de Estados Unidos.",
+      "artistas": ["Solo Cadaver"],
+      "fuentes": [
+        { "nombre": "GritaRadio", "url": "https://gritaradio.com/novedades-d-viernes-nuevos-lanzamientos-musicales/" }
+      ],
+      "delicado": false
+    }
+  ],
+  "cierre": "¿Millonario, Gera MX o Rapder? Entra a RapScore y califica a los que se movieron esta semana."
+}
