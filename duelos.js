@@ -55,6 +55,9 @@ const store = {
 
 let pool = [], pair = null, crit = null, busy = false, lastVoteAt = 0, viewed = false;
 let sessionVotes = 0;
+let linkPair = null;        // ?duelo=a__b → esa pareja sale primero (links de redes)
+let nextTimer = null;
+const SITE = 'https://www.rapscoremx.com/';
 
 function pairKey(a, b) { return a < b ? a + '__' + b : b + '__' + a; }
 function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -103,7 +106,8 @@ function updateCount() {
 
 function render() {
   hideMsg();
-  pair = pickPair();
+  if (linkPair) { pair = linkPair; linkPair = null; }
+  else pair = pickPair();
   const card = $('duelCard');
   if (!pair) {
     if (card) card.classList.add('duel-done');
@@ -170,18 +174,20 @@ async function vote(side) {
     track('duel_vote', { criterio: crit[0], ganador: winner.slug, rival: loser.slug, duelo_n: total, mismo_estado: winner.estado && winner.estado === loser.estado ? 'yes' : 'no' });
     const w = after[winner.slug];
     const e = typeof esc === 'function' ? esc : (s => String(s));
-    showMsg(`<b>+1 para ${e(winner.name)}.</b> Ha ganado ${w.wins} de ${w.apps} duelos (${pct(w.wins, w.apps)}%).`);
-    if (total % SIGNUP_EVERY === 0) {
-      setTimeout(() => signupPrompt(total), 1200);
-    } else {
-      setTimeout(() => { busy = false; render(); }, 1400);
-    }
+    showMsg(`<b>+1 para ${e(winner.name)}.</b> Ha ganado ${w.wins} de ${w.apps} duelos (${pct(w.wins, w.apps)}%).
+      <div class="duel-cta-row"><button type="button" class="duel-cta" id="duelShare">¿Y tus compas? Compártelo</button><button type="button" class="duel-cta ghost" id="duelNext">Siguiente duelo →</button></div>`);
+    const sharedPair = { a: pair[0], b: pair[1], crit: crit[0] };
+    $('duelShare').onclick = () => { clearTimeout(nextTimer); shareDuel(sharedPair); };
+    $('duelNext').onclick = () => { clearTimeout(nextTimer); goNext(total); };
+    nextTimer = setTimeout(() => goNext(total), 4500);
     if (sessionVotes % SIGNUP_EVERY === 0) loadPulse(true);
   } catch (err) {
     const code = err && (err.code || err.message) || 'desconocido';
     if (code === 'already') {
       markSeen(a, b);
-      busy = false; render(); return;
+      showMsg('Ya habías votado este duelo. Va otro.');
+      setTimeout(() => { busy = false; render(); }, 1500);
+      return;
     }
     track('duel_error', { code: String(code).slice(0, 60) });
     btnW.classList.remove('duel-win'); btnL.classList.remove('duel-lose');
@@ -193,6 +199,30 @@ async function vote(side) {
     busy = false;
     setTimeout(() => setButtons(true), MIN_GAP_MS);
   }
+}
+
+function goNext(total) {
+  if (total % SIGNUP_EVERY === 0) signupPrompt(total);
+  else { busy = false; render(); }
+}
+
+// Link a ESTA pareja (rapscoremx.com/?duelo=a__b): quien lo abre ve el mismo duelo primero.
+function duelURL(a, b, source) {
+  return `${SITE}?duelo=${encodeURIComponent(a.slug + '__' + b.slug)}&utm_source=${source}&utm_medium=share&utm_campaign=duelo#duelo`;
+}
+async function shareDuel(p) {
+  const q = (CRITS.find(c => c[0] === p.crit) || CRITS[0])[1];
+  const text = `${q} ${p.a.name} o ${p.b.name}. Vota con un toque, sin cuenta:`;
+  let via = 'whatsapp';
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Duelo rápido · RapScore MX', text, url: duelURL(p.a, p.b, 'nativo') });
+      via = 'nativo';
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + duelURL(p.a, p.b, 'whatsapp')), '_blank', 'noopener');
+    }
+    track('share', { content_type: 'duelo', method: via, item_id: p.a.slug + '__' + p.b.slug });
+  } catch (err) { /* la persona cerró el menú de compartir */ }
 }
 
 function signupPrompt(total) {
@@ -247,6 +277,18 @@ function init() {
     markSeen(pair[0].slug, pair[1].slug);
     render();
   };
+  try {
+    const want = new URLSearchParams(location.search).get('duelo');
+    if (want && want.includes('__')) {
+      const [x, y] = want.split('__');
+      const A = pool.find(p => p.slug === x), B = pool.find(p => p.slug === y);
+      if (A && B && A.slug !== B.slug) {
+        linkPair = [A, B];
+        track('duel_link_open', { a: A.slug, b: B.slug });
+        setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 600);
+      }
+    }
+  } catch (e) {}
   updateCount();
   render();
   setButtons(true);
