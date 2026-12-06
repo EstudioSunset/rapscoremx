@@ -175,7 +175,7 @@ ${medicion(seccion)}
 </header>
 `;
 }
-const pie = raiz => `<footer>© ${new Date().getFullYear()} RapScore MX · El ranking del rap mexicano lo decide la comunidad · <a href="${raiz}artista/">Todos los raperos</a> · <a href="${raiz}privacidad.html">Aviso de privacidad</a></footer>
+const pie = raiz => `<footer>© ${new Date().getFullYear()} RapScore MX · El ranking del rap mexicano lo decide la comunidad · <a href="${raiz}artista/">Todos los raperos</a> · <a href="${raiz}historia/">Historia del rap mexicano</a> · <a href="${raiz}privacidad.html">Aviso de privacidad</a></footer>
 </body>
 </html>
 `;
@@ -431,6 +431,73 @@ function paginaEstados() {
 ` + pie(raiz);
 }
 
+// ── Historia del rap mexicano: historia/ ────────────────────────
+// Texto propio (nada copiado). Cada época lleva sus fuentes. Los nombres del roster enlazan a su ficha.
+const HISTORIA = [
+  { anio: 'Años 80', titulo: 'Llega la cultura', texto: 'El hip hop entra a México desde Estados Unidos con sus cuatro elementos: grafiti, breakdance, DJ y MC. En el norte llega sobre todo de la mano de la migración de ida y vuelta, que trae casetes de rap underground y chicano; en la capital, por jóvenes que lo conocieron del otro lado y armaron sus propios crews.', artistas: [], fuentes: [
+    ['Red Bull: los protagonistas del rap mexicano (2017)', 'https://www.redbull.com/int-es/historia-del-rap-en-mexico-grupos-mc'],
+    ['Redalyc: el rap en Monterrey y la migración de retorno', 'https://www.redalyc.org/journal/5519/551957377005/551957377005.pdf'],
+    ['Tesis UNAM: el hip hop en la Ciudad de México', 'https://ru.dgb.unam.mx/bitstream/20.500.14330/TES01000775733/3/0775733.pdf'] ] },
+  { anio: 'Finales de los 80 – inicio de los 90', titulo: 'Los pioneros', texto: 'Sindicato del Terror (SDT) y 4to del Tren aparecen como los primeros grupos de rap hecho en México. Sin apoyo de las grandes disqueras, se autoeditaban. 4to del Tren hizo rap de protesta, sobre drogas, corrupción y pobreza. Las fuentes no coinciden en las fechas exactas: un estudio académico ubica a los primeros grupos a mediados de los 80 y menciona "Real música rap" (1991) como el primer álbum de SDT.', artistas: [], fuentes: [
+    ['Red Bull (2017)', 'https://www.redbull.com/int-es/historia-del-rap-en-mexico-grupos-mc'],
+    ['Capítulo académico sobre el rap mexicano (Iberoamericana)', 'https://iberoweb.azurewebsites.net/capitulos/9783968696263_007.pdf'],
+    ['Mexicanist: Mexican rap', 'https://mexicanist.com/l/mexican-rap'] ] },
+  { anio: '1996 – 2003', titulo: 'Monterrey pone al rap en el mapa', texto: 'En Monterrey se forma Control Machete en 1996: Fermín IV, Pato Machete y Toy Selectah. Su debut, Mucho Barato, vende más de 100 mil copias en México y lleva el rap mexicano a toda Latinoamérica. Fue parte de la Avanzada Regia, el movimiento de bandas regias de los 90 que rompió con la idea de que todo tenía que salir de la capital. En La Laguna, Caballeros del Plan G, con Serko Fu, sacaba un rap del norte distinto al chicano.', artistas: ['control-machete', 'fermin-iv', 'pato-machete', 'serko-fu'], fuentes: [
+    ['Wikipedia: Control Machete', 'https://en.wikipedia.org/wiki/Control_Machete'],
+    ['Posta: ¿qué fue la Avanzada Regia?', 'https://www.posta.com.mx/nuevoleon/avanzada-regia-que-fue-del-movimiento-de-grupos-como-el-gran-silencio/vl1621270'],
+    ['Red Bull (2017)', 'https://www.redbull.com/int-es/historia-del-rap-en-mexico-grupos-mc'] ] },
+  { anio: 'Finales de los 90 – 2000s', titulo: 'La escena independiente de la capital', texto: 'En la Ciudad de México crece una escena que se mueve sola: La Vieja Guardia junta a MCs y grupos capitalinos (MC Luka sigue en el crew), y el compilado Emergiendo, publicado desde 1999, se vuelve una vitrina para el rap independiente. De esa época también salen Petate Funky y la velocidad de Big Metra.', artistas: ['mc-luka', 'big-metra'], fuentes: [
+    ['Vice: La Vieja Guardia (2016)', 'https://www.vice.com/es/article/vieja-guardia-primero-mi-familia-video-junio-2016/'],
+    ['Red Bull (2017)', 'https://www.redbull.com/int-es/historia-del-rap-en-mexico-grupos-mc'] ] },
+  { anio: '2003', titulo: 'Cartel de Santa y el rap de barrio', texto: 'Desde Santa Catarina, Nuevo León, Cartel de Santa (formado en 1996 alrededor de Babo) lanza su primer disco en 2003 con una disquera grande. El rap crudo de barrio llega a todo el país y abre camino para una generación entera, incluido Dharius, que fue parte del grupo.', artistas: ['cartel-de-santa', 'babo', 'dharius'], fuentes: [
+    ['Wikipedia: Cartel de Santa (álbum)', 'https://en.wikipedia.org/wiki/Cartel_de_Santa_(album)'],
+    ['La Jornada (2004)', 'https://www.jornada.com.mx/2004/07/31/17an1esp.php?printver=1'] ] },
+  { anio: '2005 – hoy', titulo: 'La era de las batallas', texto: 'Red Bull Batalla de los Gallos arranca en octubre de 2005 y Eric El Niño representa a México en la primera edición. Desde entonces el freestyle mexicano se vuelve potencia: Rapder gana la final internacional de 2020, Aczino se convierte en 2021 en el primer bicampeón internacional y Fat Tony es bicampeón nacional en 2026.', artistas: ['eric-el-nino', 'aczino', 'rapder'], fuentes: [
+    ['Wikipedia: Red Bull Batalla de los Gallos', 'https://en.wikipedia.org/wiki/Red_Bull_Batalla_de_los_Gallos'],
+    ['Mediotiempo: Aczino, primer bicampeón (2021)', 'https://www.mediotiempo.com/otros-mundos/red-bull-batalla-de-gallos-final-internacional-2021'],
+    ['Red Bull: Fat Tony bicampeón nacional (2026)', 'https://www.redbull.com/mx-es/fat-tony-campeon-red-bull-batalla-mexico-2026-2027'] ] },
+  { anio: '2010s – hoy', titulo: 'La nueva escuela', texto: 'Una generación que creció oyendo a Control Machete y Cartel de Santa llena conciertos y plataformas: Gera MX desde San Nicolás de los Garza, Alemán desde Baja California Sur, C-Kan desde Guadalajara y Santa Fe Klan desde Guanajuato, que empezó en 2017 y llegó a millones de oyentes al mes. Mezclan rap con cumbia, regional mexicano y trap sin pedir permiso.', artistas: ['gera-mx', 'aleman', 'c-kan', 'santa-fe-klan', 'lefty-sm', 'millonario'], fuentes: [
+    ['Rolling Stone en Español: Gera MX', 'https://es.rollingstone.com/promesas-cumplidas-gera-mx/'],
+    ['Spotify Newsroom: hip hop mexicano', 'https://newsroom.spotify.com/tag/mexican-hip-hop/'],
+    ['Rolling Stone en Español: Santa Fe Klan (2022)', 'https://es.rollingstone.com/pr-santa-fe-klan/'] ] },
+];
+const CSS_HIS = `
+.linea-t{list-style:none;margin-top:22px;border-left:3px solid var(--accent);padding-left:20px}
+.linea-t li{position:relative;margin-bottom:34px}
+.linea-t li::before{content:'';position:absolute;left:-29px;top:6px;width:15px;height:15px;background:var(--bg);border:3px solid var(--accent2);border-radius:50%}
+.anio{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2)}
+.linea-t h2{margin:4px 0 8px}
+.fuentes{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6}
+.fuentes a{color:var(--muted)}
+`;
+function paginaHistoria() {
+  const raiz = '../';
+  const canonical = `${SITIO}/historia/`;
+  const titulo = 'Historia del rap mexicano: de los pioneros a la nueva escuela | RapScore MX';
+  const descripcion = 'La historia del rap mexicano en 7 etapas: los pioneros, Control Machete y la Avanzada Regia, la Vieja Guardia, Cartel de Santa, la era de las batallas y la nueva escuela. Con fuentes.';
+  const nombre = sl => (ARTISTAS.find(a => a.slug === sl) || {}).name;
+  const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: 'Historia del rap mexicano', description: descripcion, url: canonical, inLanguage: 'es-MX',
+    publisher: { '@type': 'Organization', name: 'RapScore MX', url: SITIO + '/' }, dateModified: new Date().toISOString().slice(0, 10) };
+  return head({ titulo, descripcion, canonical, imagen: `${SITIO}/images/og-rapscore.jpg`, raiz, ld, seccion: 'historia', ogType: 'article', css: CSS_EST + CSS_HIS }) + `<main>
+  <p class="migas"><a href="${raiz}index.html">Ranking</a> › Historia</p>
+  <h1>Historia del rap mexicano</h1>
+  <p class="intro">Una línea de tiempo corta para entender de dónde viene cada nombre del ranking. No pretende contarlo todo: cada etapa trae sus fuentes y, si ves un error o falta alguien, avísanos desde el buzón de sugerencias del sitio.</p>
+  <ol class="linea-t">${HISTORIA.map(e => {
+    const links = e.artistas.filter(sl => nombre(sl));
+    return `<li><span class="anio">${esc(e.anio)}</span><h2>${esc(e.titulo)}</h2><p class="bio">${esc(e.texto)}</p>${links.length ? `<div class="mas" style="margin-top:12px">${links.map(sl => `<a href="${raiz}artista/${sl}/">${esc(nombre(sl))}</a>`).join('')}</div>` : ''}<p class="fuentes">Fuentes: ${e.fuentes.map(f => `<a href="${esc(f[1])}" target="_blank" rel="noopener">${esc(f[0])}</a>`).join(' · ')}</p></li>`;
+  }).join('')}</ol>
+  <section>
+    <h2>¿Quién sigue en la historia?</h2>
+    <p class="bio">El siguiente capítulo lo escriben los votos. Entra a un duelo o califica a tus raperos en el ranking.</p>
+    <div class="est-cta" style="margin-top:14px">
+      <a class="duelo" href="${raiz}index.html#duelo" data-track="historia_duelo">Vota un duelo</a>
+      <a class="ghost" href="${raiz}estados/" data-track="historia_estados">Rap por estado</a>
+    </div>
+  </section>
+</main>
+` + pie(raiz);
+}
+
 // ── Escribir ────────────────────────────────────────────────────
 const DIR = path.join(RAIZ, 'artista');
 const vivos = new Set(ARTISTAS.map(a => a.slug));
@@ -454,6 +521,9 @@ fs.readdirSync(DIR_EST, { withFileTypes: true })
   fs.writeFileSync(path.join(DIR_EST, slugify(e), 'index.html'), paginaEstado(e));
 });
 fs.writeFileSync(path.join(DIR_EST, 'index.html'), paginaEstados());
+fs.mkdirSync(path.join(RAIZ, 'historia'), { recursive: true });
+fs.writeFileSync(path.join(RAIZ, 'historia', 'index.html'), paginaHistoria());
+console.log('Historia: historia/index.html.');
 console.log(`Estados: ${ESTADO_PAG.size} páginas (${[...ESTADO_PAG].join(', ')}) + estados/index.html.`);
 // Lista para generar las imágenes para redes (og-servidor.py + og.html)
 fs.writeFileSync(path.join(__dirname, 'og-datos.json'), JSON.stringify(ARTISTAS.map(a => ({ slug: a.slug, name: a.name, lugar: lugarDe(a), tier: a.tier }))));
