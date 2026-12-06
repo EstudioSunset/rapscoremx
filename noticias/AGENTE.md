@@ -18,7 +18,7 @@ Este archivo es la receta completa. Si eres el agente, síguela paso a paso.
 Busca noticias **publicadas en la semana**. Haz búsquedas separadas, por ejemplo:
 - `rap mexicano noticias`, `hip hop mexicano`, `nuevo disco rapero mexicano`, `estreno rap mexicano`
 - `gira 2026 rapero mexicano`, `concierto rap CDMX`, `festival hip hop México`
-- `Red Bull Batalla México`, `FMS México`, `batallas de freestyle México`
+- **Batallas de freestyle (sección fija desde dic 2026, decisión de RapScore):** busca cada semana los resultados y anuncios de las ligas y torneos grandes donde compiten MCs mexicanos, por ejemplo `FMS México jornada`, `FMS México tabla`, `Red Bull Batalla México`, `Red Bull Batalla Internacional`, `God Level`, `Supremacía MC`, `Freestyle World Cup`, `batallas de freestyle México`, y por nombre de MCs mexicanos de batallas (Aczino, Rapder, Fat Tony, Jony Beltrán, Azuky, Tess La; la cobertura es de MCs mexicanos o de ligas que se hacen en México). Verifica en la página oficial de la liga o en un medio quién le ganó a quién, en qué jornada o fase, sede y fecha. Nada de resultados sacados de comentarios o de clips de terceros.
 - Por nombre, los más grandes del ranking (Santa Fe Klan, Alemán, Gera MX, C-Kan, Dharius, Aczino, Cartel de Santa, Lefty SM, Millonario, Neto Peña, Charles Ans, Bipo Montana…) y alguno de la escena regional.
 - Premios y listas: Latin Grammy, Premios Lo Nuestro, Billboard, Spotify (listas oficiales).
 
@@ -27,7 +27,7 @@ Para cada posible nota **abre la página** (WebFetch) y confirma: qué pasó, qu
 **Buenas fuentes:** medios de noticias y música (Milenio, El Universal, Excélsior, Infobae, El Financiero, Billboard, Rolling Stone en Español, Indie Rocks!, Red Bull, Swaggerty, Chilango, Sopitas, medios regionales), comunicados oficiales y cuentas oficiales verificadas del artista o del evento.
 **No sirven solas:** páginas de chismes sin autor, foros, videos de "reacción", TikTok/YouTube de terceros, sitios de letras, wikis, otras IAs. Si solo hay una cuenta de fans, no es noticia.
 
-Elige **de 4 a 7 notas**, las más relevantes. Mezcla: lanzamientos, giras/conciertos, batallas, colaboraciones, premios/industria. Si en la semana no hubo al menos 3 noticias confirmadas, **no hagas edición**: termina diciendo "Semana sin noticias suficientes" (eso es mejor que rellenar).
+Elige **de 4 a 8 notas**, las más relevantes. Mezcla: lanzamientos, giras/conciertos, batallas, colaboraciones, premios/industria. **Si hubo batallas confirmadas en la semana, incluye al menos 1 y hasta 3 notas de batallas** (tipo `batalla`): resultados de jornada, campeones, clasificados y fechas de las siguientes fechas o finales. Un mismo evento con varios resultados va en una sola nota. Si en la semana no hubo al menos 3 noticias confirmadas, **no hagas edición**: termina diciendo "Semana sin noticias suficientes" (eso es mejor que rellenar).
 
 ## 3. Escribir
 
