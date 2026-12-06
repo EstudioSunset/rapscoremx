@@ -259,7 +259,10 @@ function sitemap() {
     .concat(ediciones.map(ed => ({ loc: `/noticias/${ed.slug}/`, lastmod: ed.actualizado || ed.fecha })))
     // Fichas de artista (artista/fuente/build.js): una por rapero del roster + la lista
     .concat(fs.existsSync(path.join(RAIZ, 'artista', 'index.html')) ? [{ loc: '/artista/', lastmod: null }] : [])
-    .concat(Object.keys(roster).filter(sl => fs.existsSync(path.join(RAIZ, 'artista', sl, 'index.html'))).sort().map(sl => ({ loc: `/artista/${sl}/`, lastmod: null })));
+    .concat(Object.keys(roster).filter(sl => fs.existsSync(path.join(RAIZ, 'artista', sl, 'index.html'))).sort().map(sl => ({ loc: `/artista/${sl}/`, lastmod: null })))
+    // Páginas por estado (artista/fuente/build.js también las genera)
+    .concat(fs.existsSync(path.join(RAIZ, 'estados', 'index.html')) ? [{ loc: '/estados/', lastmod: null }] : [])
+    .concat(fs.existsSync(path.join(RAIZ, 'estados')) ? fs.readdirSync(path.join(RAIZ, 'estados'), { withFileTypes: true }).filter(d => d.isDirectory() && fs.existsSync(path.join(RAIZ, 'estados', d.name, 'index.html'))).map(d => d.name).sort().map(sl => ({ loc: `/estados/${sl}/`, lastmod: null })) : []);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITIO}${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}

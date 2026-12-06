@@ -35,6 +35,11 @@ const BASE = num(/const BASE_SCORE = (\d+)/, 65);
 const FIRME = num(/const MIN_VOTES_FIRM = (\d+)/, 5);
 
 const ARTISTAS = RAW.map((a, i) => ({ ...a, order: i, slug: slugify(a.name) }));
+// Páginas por estado (dic 2026): solo estados con MIN_EST+ raperos, para no publicar páginas casi vacías.
+const MIN_EST = 5;
+const POR_ESTADO = {};
+ARTISTAS.forEach(a => { if (a.estado) (POR_ESTADO[a.estado] = POR_ESTADO[a.estado] || []).push(a); });
+const ESTADO_PAG = new Set(Object.keys(POR_ESTADO).filter(e => POR_ESTADO[e].length >= MIN_EST));
 let ranking = { stats: {} };
 try { ranking = JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'ranking.json'), 'utf8')); } catch (e) { console.warn('Sin datos/ranking.json: las fichas arrancan sin números.'); }
 
@@ -125,7 +130,7 @@ footer a{color:var(--muted)}
 @media(max-width:600px){header{padding:10px 14px;gap:10px}nav{gap:10px;font-size:10px}main{padding:14px 16px 32px}.top{grid-template-columns:88px 1fr;gap:14px}.av{width:88px;height:88px}.av .ini{font-size:40px}.av .linea{bottom:10px}h1{font-size:38px}.score{font-size:60px}.cats{grid-template-columns:1fr}.lista{columns:1}}
 `;
 
-function head({ titulo, descripcion, canonical, imagen, raiz, ld }) {
+function head({ titulo, descripcion, canonical, imagen, raiz, ld, seccion = 'artista', ogType = 'profile', css = '' }) {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -135,7 +140,7 @@ function head({ titulo, descripcion, canonical, imagen, raiz, ld }) {
 <meta name="description" content="${esc(descripcion)}">
 <link rel="canonical" href="${canonical}">
 <meta name="theme-color" content="#0a0a0a">
-<meta property="og:type" content="profile">
+<meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="RapScore MX">
 <meta property="og:locale" content="es_MX">
 <meta property="og:title" content="${esc(titulo)}">
@@ -154,8 +159,8 @@ function head({ titulo, descripcion, canonical, imagen, raiz, ld }) {
 <script type="application/ld+json">
 ${JSON.stringify(ld).replace(/</g, '\\u003c')}
 </script>
-<style>${CSS}</style>
-${medicion('artista')}
+<style>${CSS}${css}</style>
+${medicion(seccion)}
 </head>
 <body>
 <header>
@@ -213,7 +218,7 @@ function paginaArtista(a) {
   const scoreHtml = votes ? `${fmt(b.total)}<small> / 10</small>` : '—';
   const pct = Math.min(100, Math.round(votes / FIRME * 100));
   return head({ titulo, descripcion, canonical, imagen: `${SITIO}/artista/${a.slug}/og.jpg`, raiz, ld }) + `<main>
-  <p class="migas"><a href="${raiz}index.html">Ranking</a> › <a href="${raiz}artista/">Raperos</a>${a.estado ? ` › ${esc(a.estado)}` : ''}</p>
+  <p class="migas"><a href="${raiz}index.html">Ranking</a> › <a href="${raiz}artista/">Raperos</a>${a.estado ? ` › ${ESTADO_PAG.has(a.estado) ? `<a href="${raiz}estados/${slugify(a.estado)}/">${esc(a.estado)}</a>` : esc(a.estado)}` : ''}</p>
   <div class="top">
     ${avatar(a, raiz)}
     <div>
@@ -248,6 +253,7 @@ function paginaArtista(a) {
   ${vecinos.length ? `<section>
     <h2>Más rap de ${esc(a.estado)}</h2>
     <div class="mas">${vecinos.map(x => `<a href="${raiz}artista/${x.slug}/">${esc(x.name)}</a>`).join('')}</div>
+    ${ESTADO_PAG.has(a.estado) ? `<p class="nota"><a href="${raiz}estados/${slugify(a.estado)}/">Ranking de los raperos de ${esc(a.estado)} →</a></p>` : ''}
   </section>` : ''}
 </main>
 <script>
@@ -302,7 +308,125 @@ function paginaLista() {
   <p class="migas"><a href="${raiz}index.html">Ranking</a> › Raperos</p>
   <h1>Raperos del ranking</h1>
   <p class="lugar" style="margin-bottom:10px">${ARTISTAS.length} raperos de ${claves.filter(k => k !== 'Origen por confirmar').length} estados. Entra a su ficha para escucharlo y calificarlo.</p>
-  <div class="lista">${claves.map(k => `<h3>${esc(k)}</h3>${grupos[k].sort((x, y) => x.name.localeCompare(y.name, 'es')).map(a => `<a href="${raiz}artista/${a.slug}/">${esc(a.name)}</a>`).join('')}`).join('')}</div>
+  <div class="lista">${claves.map(k => `<h3>${ESTADO_PAG.has(k) ? `<a href="${raiz}estados/${slugify(k)}/" style="color:inherit;display:inline;padding:0;font-size:inherit">${esc(k)} →</a>` : esc(k)}</h3>${grupos[k].sort((x, y) => x.name.localeCompare(y.name, 'es')).map(a => `<a href="${raiz}artista/${a.slug}/">${esc(a.name)}</a>`).join('')}`).join('')}</div>
+</main>
+` + pie(raiz);
+}
+
+// ── Páginas por estado: estados/<slug>/ ────────────────────────
+const CSS_EST = `
+.intro{font-size:17px;line-height:1.6;color:var(--body);margin:10px 0 18px}
+.est-cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.est-cta a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;text-decoration:none;font-family:'Space Mono',monospace;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.est-cta .duelo{background:var(--accent2);color:#0a0a0a}
+.est-cta .ghost{border:1px solid #3a3a3a;color:var(--text)}
+.rk{list-style:none;margin-top:6px}
+.rk li{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.rk .n{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent);text-align:center}
+.rk .nm a{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--text);text-decoration:none;letter-spacing:.5px}
+.rk .nm small{display:block;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.rk .sc{text-align:right;font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);line-height:1.4}
+.rk .sc b{display:block;font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent2);font-weight:400}
+.rk .sc a{color:var(--accent2);font-weight:700;text-decoration:none}
+@media(max-width:600px){.rk .nm a{font-size:22px}.rk .sc b{font-size:24px}}
+`;
+const limpiaCiudad = t => String(t || '').replace(/,\s*[A-Za-zÁÉÍÓÚ.]{2,6}$/, '').trim();   // "Guadalupe, NL" → "Guadalupe"
+const unir = l => l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
+function ciudadesDe(lista) {
+  const c = {};
+  lista.forEach(a => { const t = limpiaCiudad(a.tags && a.tags[0]); if (t && t !== a.estado) c[t] = (c[t] || 0) + 1; });
+  return Object.keys(c).sort((x, y) => c[y] - c[x] || x.localeCompare(y, 'es'));
+}
+function paginaEstado(estado) {
+  const raiz = '../../';
+  const lista = POR_ESTADO[estado];
+  const sl = slugify(estado);
+  const canonical = `${SITIO}/estados/${sl}/`;
+  const ciudades = ciudadesDe(lista);
+  const leyendas = lista.filter(a => a.tier === 'legend').length, emergentes = lista.filter(a => a.tier === 'emerging');
+  const ordenados = RANK.filter(x => lista.some(a => a.slug === x.slug));
+  const porSlug = Object.fromEntries(lista.map(a => [a.slug, a]));
+  const titulo = `Raperos de ${estado}: el ranking de los fans | RapScore MX`;
+  const ciudadTxt = ciudades.slice(0, 4).join(', ');
+  const ciudadFrase = ciudades.length > 4 ? ciudades.slice(0, 4).join(', ') + ' y más' : unir(ciudades);
+  const tipos = [leyendas ? `${leyendas} ${leyendas === 1 ? 'es leyenda' : 'son leyendas'}` : '', emergentes.length ? `${emergentes.length} ${emergentes.length === 1 ? 'viene' : 'vienen'} subiendo` : ''].filter(Boolean);
+  const descripcion = `Los ${lista.length} raperos de ${estado} en el ranking del rap mexicano${ciudadTxt ? ` (${ciudadTxt})` : ''}, ordenados por los votos de la comunidad. Escúchalos y vota por tu favorito.`;
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: titulo, url: canonical, description: descripcion,
+    mainEntity: { '@type': 'ItemList', numberOfItems: ordenados.length, itemListElement: ordenados.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITIO}/artista/${x.slug}/`, name: porSlug[x.slug].name })) },
+    breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Ranking', item: SITIO + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Estados', item: SITIO + '/estados/' },
+      { '@type': 'ListItem', position: 3, name: estado, item: canonical } ] }
+  };
+  const fila = (x, i) => {
+    const a = porSlug[x.slug], c0 = limpiaCiudad(a.tags && a.tags[0]), lugar = (c0 && c0 !== estado) ? c0 : '';
+    const extra = [lugar, TIER[a.tier]].filter(Boolean).join(' · ');
+    const sc = x.votes ? `<b>${fmt(x.b.total)}</b>${x.votes} voto${x.votes === 1 ? '' : 's'}${x.votes < FIRME ? ' · prov.' : ''}` : `<a href="${raiz}index.html?calificar=${x.slug}" data-track="estado_calificar">Califica</a>`;
+    return `<li data-slug="${x.slug}"><span class="n">${i + 1}</span><span class="nm"><a href="${raiz}artista/${x.slug}/">${esc(a.name)}</a>${extra ? `<small>${esc(extra)}</small>` : ''}</span><span class="sc">${sc}</span></li>`;
+  };
+  const otros = [...ESTADO_PAG].filter(e => e !== estado).sort((x, y) => x.localeCompare(y, 'es'));
+  const top2 = ordenados.slice(0, 2).map(x => x.slug);
+  return head({ titulo, descripcion, canonical, imagen: `${SITIO}/images/og-rapscore.jpg`, raiz, ld, seccion: 'estado', ogType: 'website', css: CSS_EST }) + `<main>
+  <p class="migas"><a href="${raiz}index.html">Ranking</a> › <a href="${raiz}estados/">Estados</a> › ${esc(estado)}</p>
+  <h1>Los mejores raperos de ${esc(estado)}</h1>
+  <p class="intro">${lista.length} raperos de ${esc(estado)} en RapScore MX${ciudadFrase ? `, de ${esc(ciudadFrase)}` : ''}.${tipos.length ? ` ${esc(unir(tipos)).replace(/^./, c => c.toUpperCase())}.` : ''} El orden no lo pone nadie de RapScore: sale de las calificaciones de la comunidad. Con menos de ${FIRME} votos, el lugar es provisional.</p>
+  <div class="est-cta">
+    <a class="duelo" id="eDuelo" href="${raiz}index.html?duelo=${top2.join('__')}#duelo" data-track="estado_duelo">Vota un duelo de ${esc(estado)}</a>
+    <a class="ghost" href="${raiz}index.html#votar" data-track="estado_votar">Califica en el ranking</a>
+  </div>
+  <section>
+    <h2>Ranking de ${esc(estado)}</h2>
+    <ol class="rk" id="eRank">${ordenados.map(fila).join('')}</ol>
+    <p class="nota">Con pocos votos el número se acerca al promedio de todo el sitio, para que una sola persona no mande a nadie al #1. <span id="eFuente"></span></p>
+  </section>
+  ${emergentes.length ? `<section>
+    <h2>Vienen subiendo en ${esc(estado)}</h2>
+    <div class="mas">${emergentes.map(a => `<a href="${raiz}artista/${a.slug}/">${esc(a.name)}</a>`).join('')}</div>
+  </section>` : ''}
+  <section>
+    <h2>¿Falta alguien de ${esc(estado)}?</h2>
+    <p class="bio">Propón a un rapero de tu estado desde <a href="${raiz}index.html#votar">Votar → "¿Falta algún rapero?"</a>. Lo revisamos y, si cumple, entra al ranking.</p>
+  </section>
+  <section>
+    <h2>Otros estados</h2>
+    <div class="mas">${otros.map(e => `<a href="${raiz}estados/${slugify(e)}/">${esc(e)}</a>`).join('')}<a href="${raiz}artista/">Todos los raperos</a></div>
+  </section>
+</main>
+<script>
+(function(){
+${CALC}
+var ORDEN=${JSON.stringify(ORDEN)},MIOS=${JSON.stringify(lista.map(a => a.slug))},EST=${JSON.stringify(estado)};
+window.rsTrack&&rsTrack('state_page_view',{estado:EST});
+// Duelo: dos raperos del estado al azar, para que el botón no lleve siempre a la misma pareja.
+var d=MIOS.slice().sort(function(){return Math.random()-.5;}).slice(0,2);
+if(d.length===2)document.getElementById('eDuelo').href='../../index.html?duelo='+d[0]+'__'+d[1]+'#duelo';
+fetch('../../datos/ranking.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+  if(!j||!j.stats)return;
+  var l=rsRank(ORDEN,j.stats).filter(function(x){return MIOS.indexOf(x.slug)>=0;});
+  var ol=document.getElementById('eRank'),items={};
+  [].forEach.call(ol.children,function(li){items[li.getAttribute('data-slug')]=li;});
+  l.forEach(function(x,i){var li=items[x.slug];if(!li)return;li.querySelector('.n').textContent=i+1;
+    if(x.votes){li.querySelector('.sc').innerHTML='<b>'+(x.b.total/10).toFixed(1)+'</b>'+x.votes+' voto'+(x.votes===1?'':'s')+(x.votes<FIRME?' · prov.':'');}
+    ol.appendChild(li);});
+  document.getElementById('eFuente').textContent='Los números se actualizan cada 30 min.';
+}).catch(function(){});
+})();
+</script>
+` + pie(raiz);
+}
+function paginaEstados() {
+  const raiz = '../';
+  const canonical = `${SITIO}/estados/`;
+  const titulo = 'Raperos mexicanos por estado: rankings de los fans | RapScore MX';
+  const descripcion = 'Los mejores raperos de cada estado de México según los votos de la comunidad: Nuevo León, Chiapas, CDMX, Jalisco y más.';
+  const lista = [...ESTADO_PAG].sort((x, y) => POR_ESTADO[y].length - POR_ESTADO[x].length);
+  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: titulo, url: canonical };
+  return head({ titulo, descripcion, canonical, imagen: `${SITIO}/images/og-rapscore.jpg`, raiz, ld, seccion: 'estado', ogType: 'website' }) + `<main>
+  <p class="migas"><a href="${raiz}index.html">Ranking</a> › Estados</p>
+  <h1>Rap mexicano por estado</h1>
+  <p class="lugar" style="margin-bottom:14px">El ranking de cada estado lo deciden los votos de la comunidad. Aquí están los estados con ${MIN_EST} raperos o más; el resto está en <a href="${raiz}artista/">todos los raperos</a>.</p>
+  <div class="mas">${lista.map(e => `<a href="${raiz}estados/${slugify(e)}/">${esc(e)} · ${POR_ESTADO[e].length}</a>`).join('')}</div>
 </main>
 ` + pie(raiz);
 }
@@ -319,6 +443,18 @@ ARTISTAS.forEach(a => {
   fs.writeFileSync(path.join(DIR, a.slug, 'index.html'), paginaArtista(a));
 });
 fs.writeFileSync(path.join(DIR, 'index.html'), paginaLista());
+const DIR_EST = path.join(RAIZ, 'estados');
+fs.mkdirSync(DIR_EST, { recursive: true });
+const estVivos = new Set([...ESTADO_PAG].map(e => slugify(e)));
+fs.readdirSync(DIR_EST, { withFileTypes: true })
+  .filter(d => d.isDirectory() && !estVivos.has(d.name))
+  .forEach(d => { fs.rmSync(path.join(DIR_EST, d.name), { recursive: true }); console.log('Borrada: estados/' + d.name + '/'); });
+[...ESTADO_PAG].forEach(e => {
+  fs.mkdirSync(path.join(DIR_EST, slugify(e)), { recursive: true });
+  fs.writeFileSync(path.join(DIR_EST, slugify(e), 'index.html'), paginaEstado(e));
+});
+fs.writeFileSync(path.join(DIR_EST, 'index.html'), paginaEstados());
+console.log(`Estados: ${ESTADO_PAG.size} páginas (${[...ESTADO_PAG].join(', ')}) + estados/index.html.`);
 // Lista para generar las imágenes para redes (og-servidor.py + og.html)
 fs.writeFileSync(path.join(__dirname, 'og-datos.json'), JSON.stringify(ARTISTAS.map(a => ({ slug: a.slug, name: a.name, lugar: lugarDe(a), tier: a.tier }))));
 const sinOg = ARTISTAS.filter(a => !fs.existsSync(path.join(DIR, a.slug, 'og.jpg'))).length;
