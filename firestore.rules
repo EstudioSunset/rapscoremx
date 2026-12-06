@@ -11,6 +11,7 @@ rules_version = '2';
 //   contributors/{uid}          puntos y nombre público de cada contribuyente (lectura pública)
 //   limits/{uid}                control anti-spam de propuestas (1 cada 10 min)
 //   admins/{uid}                administradores (se crean a mano en la consola; nadie puede escribirlos desde el sitio)
+//   duelVotes / duelStats / duelLimits   Duelos de 1 toque sin cuenta (dic 2026, ver bloque DUELOS)
 //   banned/{uid}                cuentas bloqueadas por el admin (ya no pueden votar ni proponer; lectura pública para ocultarlas del ranking de contribuyentes)
 //
 // Las propuestas quedan en "pending" y solo se publican cuando un admin las aprueba.
@@ -264,6 +265,73 @@ service cloud.firestore {
     }
 
     // El sistema anterior (votos "sobrevalorado/justo/infravalorado") queda cerrado.
+    // ── DUELOS (dic 2026): voto de 1 toque sin cuenta (sesión anónima, ver duelos.js) ──
+    // Un voto = 4 escrituras en la misma transacción: duelVotes/{uid}_{a}__{b} (a < b, uno por pareja y persona),
+    // duelStats de los dos raperos (apps +1; wins +1 solo al ganador; lastVote = el voto) y duelLimits/{uid}
+    // (1 voto cada 2 s, máx. 2000 por sesión). Va aparte del ranking oficial: no toca ratings ni artistStats.
+    function duelVotePath(vid) { return /databases/$(database)/documents/duelVotes/$(vid); }
+    function duelStatPath(slug) { return /databases/$(database)/documents/duelStats/$(slug); }
+    function duelLimitPath(uid) { return /databases/$(database)/documents/duelLimits/$(uid); }
+
+    match /duelVotes/{vid} {
+      allow get: if signedIn() && vid.matches(request.auth.uid + '_.+');
+      allow list, update, delete: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'a', 'b', 'winner', 'crit', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && validSlug(request.resource.data.a) && validSlug(request.resource.data.b)
+        && request.resource.data.a < request.resource.data.b
+        && request.resource.data.a in knownArtists() && request.resource.data.b in knownArtists()
+        && vid == request.auth.uid + '_' + request.resource.data.a + '__' + request.resource.data.b
+        && request.resource.data.winner in [request.resource.data.a, request.resource.data.b]
+        && request.resource.data.crit in cats()
+        && request.resource.data.at == request.time
+        && getAfter(duelStatPath(request.resource.data.a)).data.lastVote == vid
+        && getAfter(duelStatPath(request.resource.data.b)).data.lastVote == vid
+        && getAfter(duelLimitPath(request.auth.uid)).data.at == request.time;
+    }
+
+    match /duelStats/{slug} {
+      allow read: if true;
+      allow delete: if false;
+      allow create: if signedIn()
+        && slug in knownArtists()
+        && request.resource.data.keys().hasOnly(['wins', 'apps', 'lastVote'])
+        && request.resource.data.lastVote is string
+        && !exists(duelVotePath(request.resource.data.lastVote))
+        && getAfter(duelVotePath(request.resource.data.lastVote)).data.uid == request.auth.uid
+        && (getAfter(duelVotePath(request.resource.data.lastVote)).data.a == slug
+            || getAfter(duelVotePath(request.resource.data.lastVote)).data.b == slug)
+        && request.resource.data.apps == 1
+        && ((getAfter(duelVotePath(request.resource.data.lastVote)).data.winner == slug && request.resource.data.wins == 1)
+            || (getAfter(duelVotePath(request.resource.data.lastVote)).data.winner != slug && request.resource.data.wins == 0));
+      allow update: if signedIn()
+        && request.resource.data.keys().hasOnly(['wins', 'apps', 'lastVote'])
+        && request.resource.data.lastVote is string
+        && !exists(duelVotePath(request.resource.data.lastVote))
+        && getAfter(duelVotePath(request.resource.data.lastVote)).data.uid == request.auth.uid
+        && (getAfter(duelVotePath(request.resource.data.lastVote)).data.a == slug
+            || getAfter(duelVotePath(request.resource.data.lastVote)).data.b == slug)
+        && request.resource.data.apps == resource.data.apps + 1
+        && ((getAfter(duelVotePath(request.resource.data.lastVote)).data.winner == slug && request.resource.data.wins == resource.data.wins + 1)
+            || (getAfter(duelVotePath(request.resource.data.lastVote)).data.winner != slug && request.resource.data.wins == resource.data.wins));
+    }
+
+    match /duelLimits/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['at', 'n'])
+        && request.resource.data.at == request.time
+        && request.resource.data.n == 1;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['at', 'n'])
+        && request.resource.data.at == request.time
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.n <= 2000
+        && request.time > resource.data.at + duration.value(2, 's');
+    }
+
     match /votes/{id} {
       allow read, write: if false;
     }
