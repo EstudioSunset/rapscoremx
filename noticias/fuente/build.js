@@ -179,8 +179,6 @@ ${medicion(seccion)}
     <a href="${raiz}index.html">Rankings</a>
     <a href="${raiz}index.html#votar" class="nav-votar">Votar</a>
     <a href="${raiz}index.html#estados">Por Estado</a>
-    <a href="${raiz}index.html#letras">Letras</a>
-    <a href="${raiz}index.html#freestyle">Freestyle</a>
     <a href="${raiz}batalla/">Batalla</a>
     <a href="${raiz}noticias/" class="on" aria-current="page">Noticias</a>
   </nav>
