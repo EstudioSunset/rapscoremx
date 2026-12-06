@@ -1,0 +1,46 @@
+{
+  "fecha": "2026-12-06",
+  "slug": "rap-mexicano-semana-30-noviembre-6-diciembre-2026",
+  "semana": { "desde": "2026-11-30", "hasta": "2026-12-06" },
+  "titulo": "Rap mexicano esta semana: Aczino, Santa Fe Klan y Muelas de Gallo",
+  "descripcion": "Aczino, Azuky y Jony Beltrán debutan con triunfo en la Freestyle World Cup, Santa Fe Klan canta tema nuevo en Guanajuato y Muelas de Gallo estrena.",
+  "intro": "Semana de batallas. Arrancó el primer Mundial de freestyle por selecciones y México ya sumó su primera victoria, con el cierre en casa la próxima semana. Además, Santa Fe Klan mostró una canción nueva sin música en Guanajuato y Muelas de Gallo se metió al retrobélico.",
+  "notas": [
+    {
+      "titulo": "México arranca con triunfo en la Freestyle World Cup y cierra en Monterrey y CDMX",
+      "fecha": "2026-12-04",
+      "tipo": "batalla",
+      "texto": "El viernes 4 de diciembre arrancó en Barranquilla, Colombia, la primera Freestyle World Cup de Urban Roosters, un torneo 3 contra 3 con 20 selecciones y 60 freestylers. México va con Aczino como capitán, Azuky y Jony Beltrán, en el Grupo C con Bolivia, Venezuela y Uruguay. En su debut le ganó 3-0 a Bolivia, según Mundo Freestyle. Este domingo 6 enfrenta a Venezuela en Caracas, el jueves 10 a Uruguay en el Domo Care de Monterrey, y la final será el sábado 12 en la Arena CDMX. El campeón se lleva 90 mil dólares.",
+      "artistas": ["Aczino"],
+      "fuentes": [
+        { "nombre": "Récord", "url": "https://www.record.com.mx/historia/freestyle-world-cup-2026-fechas-sedes-selecciones-y-batallas-del-mundial-2026120305164303204" },
+        { "nombre": "Mundo Freestyle", "url": "https://mundofreestyle.com/resultados-y-tablas-de-la-jornada-1-de-freestyle-world-cup-2026/" }
+      ],
+      "delicado": false
+    },
+    {
+      "titulo": "Santa Fe Klan canta a capela su nueva canción Sálvame la vida en Guanajuato",
+      "fecha": "2026-11-29",
+      "tipo": "lanzamiento",
+      "texto": "El domingo 29 de noviembre, Santa Fe Klan compartió una canción nueva, Sálvame la vida, cantándola sin música y sin concierto de por medio en las escalinatas de la Basílica de Guanajuato, rodeado de gente que lo grabó con el celular. Así lo reportó La Silla Rota el lunes 30. La nota dice que el rapero ya había adelantado partes del tema, pero no da fecha oficial de lanzamiento ni dice si ya está en plataformas.",
+      "artistas": ["Santa Fe Klan"],
+      "fuentes": [
+        { "nombre": "La Silla Rota", "url": "https://lasillarota.com/guanajuato/estado/2026/11/30/santa-fe-klan-lanza-nueva-cancion-la-comparte-a-capela-en-la-basilica-de-guanajuato-539567.html" }
+      ],
+      "delicado": false
+    },
+    {
+      "titulo": "Muelas de Gallo se une a Esaú Ortiz en Quemando La Mari",
+      "fecha": "2026-12-04",
+      "tipo": "colaboracion",
+      "texto": "Muelas de Gallo aparece en Quemando La Mari, el nuevo sencillo de Esaú Ortiz, que ya está en plataformas con Sony Music Latin. Es retrobélico, el estilo que Esaú presentó en 2025 con su disco DISCONTROL: música mexicana con disco de los setenta. Lo produjo J Cross, que mezcla sintetizadores de funk ochentero con hip hop mexicano. La canción habla de una noche de fiesta, con humor, doble sentido y caló mexicano. Es el segundo sencillo de esta etapa, después de Sábado de Noche.",
+      "artistas": ["Muelas de Gallo"],
+      "fuentes": [
+        { "nombre": "En Exclusiva Magazine", "url": "https://www.enexclusivamagazine.com/post/esa%C3%BA-ort%C3%ADz-se-une-a-muelas-de-gallo-para-el-retrob%C3%A9lico-verde-quemando-la-mari" },
+        { "nombre": "Muzik Pa La Raza", "url": "https://www.muzikpalaraza.com/2026/12/novedades-viernes-mx-2026.html" }
+      ],
+      "delicado": false
+    }
+  ],
+  "cierre": "¿Aczino, Santa Fe Klan o Muelas de Gallo? Entra a RapScore y califica a los que se movieron esta semana."
+}
