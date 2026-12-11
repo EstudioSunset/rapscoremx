@@ -1577,6 +1577,21 @@ body.no-hero .ticker { transform: none; margin: 0; width: 100%; }
 .nh-feature b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 20px; letter-spacing: 1px; color: var(--text); }
 .nh-feature span { font-size: 11px; line-height: 1.6; color: #9a9a9a; }
 .nh-top, .nh-explore, .nh-editorial { max-width: 1400px; margin: 0 auto; padding: 34px 24px 10px; }
+/* Bloque de texto con nombres y links reales (SEO, dic 2026; lo genera artista/fuente/build.js) */
+.nh-seo { max-width: 1400px; margin: 0 auto; padding: 34px 24px 30px; }
+.nh-seo h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 1px; margin: 22px 0 10px; color: #f0ede6; }
+.nh-seo-p { font-family: 'Barlow', system-ui, sans-serif; font-size: 16px; line-height: 1.6; color: #d6d0c6; max-width: 820px; margin: 0 0 10px; }
+.nh-seo a { color: #ff3c00; }
+.nh-seo-top { list-style: none; counter-reset: t; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 28px; max-width: 980px; }
+.nh-seo-top li { counter-increment: t; display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px solid #222; }
+.nh-seo-top li::before { content: counter(t); font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: #ff3c00; min-width: 24px; }
+.nh-seo-top a { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: .5px; color: #f0ede6; text-decoration: none; }
+.nh-seo-top span { font-family: 'Barlow', system-ui, sans-serif; font-size: 13px; color: #9a948a; margin-left: auto; text-align: right; }
+.nh-seo-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.nh-seo-links a { padding: 8px 12px; border: 1px solid #2a2a2a; color: #f0ede6; text-decoration: none; font-family: 'Barlow', system-ui, sans-serif; font-size: 15px; }
+.nh-seo-links a:hover { border-color: #ff3c00; }
+.nh-seo-all { display: inline-block; margin-top: 16px; font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+@media (max-width: 600px) { .nh-seo { padding: 26px 16px 24px; } .nh-seo-top a { font-size: 20px; } }
 .nh-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 18px; }
 .nh-head h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(30px, 3.4vw, 44px); line-height: 1; color: var(--text); }
 .nh-head-sub { font-size: 11px; color: #9a9a9a; flex: 1 1 260px; }
@@ -2212,6 +2227,19 @@ body .pop-list li { font-size: 15px; }
   </div>
   <div class="nh-cards" id="nhExplore"></div>
 </section>
+
+<!-- SEO-PORTADA:INICIO (lo genera artista/fuente/build.js; no editar a mano) -->
+<section class="nh-seo home-only" aria-labelledby="nhSeoTitle">
+  <div class="nh-head"><h2 id="nhSeoTitle">¿Quién es el mejor rapero mexicano?</h2></div>
+  <p class="nh-seo-p" id="nhBest">Depende de a quién le preguntes. En RapScore MX no lo decide un jurado: lo deciden los fans con sus votos. Hoy el #1 es <a href="artista/c-kan/">C-Kan</a>, de Guadalajara, Jalisco, con 8.0 de 10 (3 calificaciones, lugar provisional). Si no estás de acuerdo, tu voto lo puede mover.</p>
+  <h3>Top 10 de raperos mexicanos según los fans</h3>
+  <ol class="nh-seo-top" id="nhTop10"><li><a href="artista/c-kan/">C-Kan</a><span>Guadalajara, Jalisco</span></li><li><a href="artista/babo/">Babo</a><span>Santa Catarina, Nuevo León</span></li><li><a href="artista/cartel-de-santa/">Cartel de Santa</a><span>Santa Catarina, Nuevo León</span></li><li><a href="artista/aleman/">Alemán</a><span>Los Cabos, Baja California Sur</span></li><li><a href="artista/adan-cruz/">Adán Cruz</a><span>Monterrey, Nuevo León</span></li><li><a href="artista/control-machete/">Control Machete</a><span>Monterrey, Nuevo León</span></li><li><a href="artista/santa-fe-klan/">Santa Fe Klan</a><span>Guanajuato</span></li><li><a href="artista/millonario/">Millonario</a><span>Monterrey, Nuevo León</span></li><li><a href="artista/big-metra/">Big Metra</a><span>Ciudad de México</span></li><li><a href="artista/el-pinche-mara/">El Pinche Mara</a><span>Mérida, Yucatán</span></li></ol>
+  <p class="nh-seo-p">Entre las leyendas del rap mexicano en el ranking están <a href="artista/lefty-sm/">Lefty SM</a>, <a href="artista/serko-fu/">Serko Fu</a>, <a href="artista/bocafloja/">Bocafloja</a>, <a href="artista/fermin-iv/">Fermín IV</a>, <a href="artista/pato-machete/">Pato Machete</a>, <a href="artista/control-machete/">Control Machete</a>, <a href="artista/cartel-de-santa/">Cartel de Santa</a> y <a href="artista/neto-reyno/">Neto Reyno</a>. Para saber de dónde viene cada uno, lee la <a href="historia/">historia del rap mexicano</a>.</p>
+  <h3>Raperos mexicanos por estado</h3>
+  <div class="nh-seo-links"><a href="estados/nuevo-leon/">Raperos de Monterrey y Nuevo León</a><a href="estados/ciudad-de-mexico/">Raperos de Ciudad de México</a><a href="estados/chiapas/">Raperos de Chiapas</a><a href="estados/jalisco/">Raperos de Guadalajara y Jalisco</a><a href="estados/guanajuato/">Raperos de Guanajuato</a><a href="estados/estado-de-mexico/">Raperos de Estado de México</a><a href="estados/veracruz/">Raperos de Veracruz</a><a href="estados/sonora/">Raperos de Sonora</a></div>
+  <p class="nh-seo-p"><a class="nh-seo-all" href="artista/" data-track="home_lista_raperos">Lista completa de raperos mexicanos (116) →</a></p>
+</section>
+<!-- SEO-PORTADA:FIN -->
 
 
 <!-- ═══ SECTION: POR ESTADO ═══ -->
@@ -6874,7 +6902,27 @@ function renderNewHome() {
       </button>`).join('');
   }
   renderNhExplore();
+  nhRenderSeo();
   updateRankNotice();
+}
+// Bloque SEO de la portada (#nhBest, #nhTop10): el HTML ya trae nombres (lo genera artista/fuente/build.js);
+// aquí se repinta con los votos frescos para que no se quede viejo entre builds.
+const NH_ALIAS_CIUDAD = { 'Ciudad de México': ['CDMX'], 'Baja California Sur': ['BCS'] };
+function nhOrigen(a) {
+  const c = String((a.tags || [])[0] || '').replace(/,\s*[A-Za-zÁÉÍÓÚ.]{2,6}$/, '').trim();
+  const ciudad = c && c !== a.estado && !(NH_ALIAS_CIUDAD[a.estado] || []).includes(c) ? c : '';
+  return [ciudad, a.estado].filter(Boolean).join(', ');
+}
+function nhRenderSeo() {
+  if (!window.RS_STATS_LOADED) return;
+  const ol = document.getElementById('nhTop10'), best = document.getElementById('nhBest');
+  const top = [...ARTISTS].sort(rankCmp).slice(0, 10);
+  if (ol) ol.innerHTML = top.map(a => `<li><a href="artista/${a.slug}/">${esc(a.name)}</a><span>${esc(nhOrigen(a))}</span></li>`).join('');
+  const t = top[0];
+  if (best && t && t.votes) {
+    const o = nhOrigen(t);
+    best.innerHTML = `Depende de a quién le preguntes. En RapScore MX no lo decide un jurado: lo deciden los fans con sus votos. Hoy el #1 es <a href="artista/${t.slug}/">${esc(t.name)}</a>${o ? ', de ' + esc(o) : ''}, con ${fmtTotal(t.total)} de 10 (${t.votes} calificaci${t.votes === 1 ? 'ón' : 'ones'}${t.votes < MIN_VOTES_FIRM ? ', lugar provisional' : ''}). Si no estás de acuerdo, tu voto lo puede mover.`;
+  }
 }
 function nhExploreTab(mode, btn) {
   nhExploreMode = mode;

@@ -21,7 +21,7 @@ const PAGINAS_FIJAS = [
   { loc: '/', lastmod: hoy() },
   { loc: '/noticias/', lastmod: null },          // se llena con la fecha de la edición más nueva
   { loc: '/batalla/', lastmod: '2026-11-19' },
-  { loc: '/historia/', lastmod: '2026-12-06' },
+  { loc: '/historia/', lastmod: '2026-12-10' },
   { loc: '/privacidad.html', lastmod: '2026-10-22' },
 ];
 

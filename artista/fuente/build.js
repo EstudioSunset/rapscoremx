@@ -68,6 +68,25 @@ function metaTexto(votes) {
 }
 function lugarDe(a) { return [a.tags && a.tags[0], a.estado].filter(Boolean).filter((v, i, l) => l.indexOf(v) === i).join(' · '); }
 
+// ── SEO (GSC dic 2026): la gente busca "de dónde es X", "raperos de monterrey", "lista de raperos mexicanos",
+// "quién es el mejor rapero mexicano". Estas piezas responden eso con los datos del roster (sin inventar nada).
+const ALIAS_CIUDAD = { 'Ciudad de México': ['CDMX'], 'Baja California Sur': ['BCS'] };   // abreviaturas que repiten el estado
+// Ciudad = primer tag sin la abreviatura del estado ("Guadalupe, NL" → "Guadalupe"); vacía si repite el estado.
+function origen(a) {
+  const c = String((a.tags && a.tags[0]) || '').replace(/,\s*[A-Za-zÁÉÍÓÚ.]{2,6}$/, '').trim();
+  const ciudad = c && c !== a.estado && !(ALIAS_CIUDAD[a.estado] || []).includes(c) ? c : '';
+  return { ciudad, estado: a.estado || '', texto: [ciudad, a.estado].filter(Boolean).join(', ') };
+}
+const esGrupo = a => (a.tags || []).some(t => t === 'Grupo' || t === 'Dúo') || /^(Grupo|Trío|Dúo|Los hermanos)\b/.test(a.bio || '');
+const quien = a => esGrupo(a) ? 'grupo de rap' : a.female ? 'rapera' : 'rapero';
+const unQuien = a => (a.female && !esGrupo(a) ? 'una ' : 'un ') + quien(a);
+const TIPO = { legend: 'Leyenda', emerging: 'Emergente (viene subiendo)', active: 'En activo' };
+// Ciudad con la que la gente busca cada estado (GSC: "raperos de monterrey" 114 impresiones, "raperos de guadalajara" 6 con 3 clics).
+const CIUDAD_SEO = { 'Nuevo León': 'Monterrey', 'Jalisco': 'Guadalajara' };
+const zonaDe = e => CIUDAD_SEO[e] ? `${CIUDAD_SEO[e]} y ${e}` : e;
+const primeraFrase = (t, max = 120) => { const f = String(t || '').split(/(?<=\.)\s/)[0]; return f.length > max ? f.slice(0, max).replace(/\s+\S*$/, '') + '…' : f; };
+const yLista = l => l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
+
 const CSS = `
 :root{--bg:#0a0a0a;--surface:#111;--border:#2a2a2a;--accent:#ff3c00;--accent2:#ffcc00;--text:#f0ede6;--muted:#9a948a;--body:#d6d0c6}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -112,6 +131,9 @@ h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:28px;letter-spa
 .cat .bar i{display:block;height:100%;background:var(--accent)}
 .nota{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.5}
 .bio{font-size:17px;line-height:1.6;color:var(--body)}
+.datos{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0 0 14px;font-size:16px;color:var(--body)}
+.datos dt{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.datos dd{margin:0}
 .credito{font-size:13px;color:var(--muted);margin-top:8px}
 .credito a{color:var(--muted)}
 .escucha{display:flex;gap:10px;flex-wrap:wrap}
@@ -203,8 +225,10 @@ function paginaArtista(a) {
   const canonical = `${SITIO}/artista/${a.slug}/`;
   const lugar = lugarDe(a);
   const estilo = (a.tags || []).slice(1).join(', ');
-  const titulo = `${a.name}: calificación de la comunidad | RapScore MX`;
-  const descripcion = `${a.name}${lugar ? ', rap de ' + lugar : ''}. ¿Cuánto le das del 1 al 10? Califícalo en flow, lírica, contenido, versatilidad, hooks e impacto en el ranking del rap mexicano que deciden los fans.`;
+  const o = origen(a);
+  // Title con el origen: la gente busca "de dónde es Solo Cadáver", "de dónde es Rapder" (GSC dic 2026).
+  const titulo = o.texto ? `${a.name}, ${quien(a)} de ${o.texto} | RapScore MX` : `${a.name}: ${quien(a)} mexicano | RapScore MX`;
+  const descripcion = `${a.name} es ${unQuien(a)}${o.texto ? ' de ' + o.texto : ''}. ${primeraFrase(a.bio)} Escucha y califica del 1 al 10 en el ranking que deciden los fans.`;
   const sameAs = [a.youtube, SPOTIFY[a.slug] && 'https://open.spotify.com/artist/' + SPOTIFY[a.slug]].filter(Boolean);
   const ld = {
     '@context': 'https://schema.org', '@type': 'ProfilePage', url: canonical, name: titulo,
@@ -247,7 +271,14 @@ function paginaArtista(a) {
     ${escucha(a)}
   </section>
   <section>
-    <h2>Quién es</h2>
+    <h2>Quién es y de dónde es</h2>
+    <p class="bio" style="margin-bottom:12px">${o.texto ? `<b>¿De dónde es ${esc(a.name)}?</b> Es ${esc(unQuien(a))} de ${esc(o.texto)}.` : `<b>¿De dónde es ${esc(a.name)}?</b> Origen por confirmar.`}</p>
+    <dl class="datos">
+      <dt>Origen</dt><dd>${o.ciudad ? esc(o.ciudad) + ', ' : ''}${a.estado ? (ESTADO_PAG.has(a.estado) ? `<a href="${raiz}estados/${slugify(a.estado)}/">${esc(a.estado)}</a>` : esc(a.estado)) : 'Por confirmar'}</dd>
+      <dt>Tipo</dt><dd>${esc(quien(a).replace(/^./, c => c.toUpperCase()))} · ${esc(TIPO[a.tier] || TIPO.active)}</dd>
+      ${estilo ? `<dt>Estilo</dt><dd>${esc(estilo)}</dd>` : ''}
+      <dt>En RapScore</dt><dd id="aDatoPos">${votes ? `Lugar #${p.pos} de ${ARTISTAS.length}${votes < FIRME ? ' (provisional)' : ''}` : 'Todavía sin calificaciones'}</dd>
+    </dl>
     <p class="bio">${esc(a.bio)}</p>
     ${f ? `<p class="credito">Foto: <a href="${esc(f.page)}" target="_blank" rel="noopener">${esc(f.autor)}</a> · <a href="${esc(f.licUrl)}" target="_blank" rel="noopener">${esc(f.lic)}</a> · Wikimedia Commons</p>` : ''}
   </section>
@@ -274,6 +305,7 @@ fetch('../../datos/ranking.json',{cache:'no-cache'}).then(function(r){return r.o
   $('aVotos').innerHTML=v?'<b>'+v+'</b> calificaci'+(v===1?'ón':'ones'):'<b>Sin calificar</b>';
   $('aPos').innerHTML=v?'Lugar <b>#'+(i+1)+'</b> de '+ORDEN.length+(v<FIRME?' · provisional':''):ORDEN.length+' raperos en el ranking';
   $('aMeta').textContent=meta(v);
+  var dp=$('aDatoPos');if(dp)dp.textContent=v?'Lugar #'+(i+1)+' de '+ORDEN.length+(v<FIRME?' (provisional)':''):'Todavía sin calificaciones';
   var bar=$('aMetaBar');bar.hidden=v>=FIRME;bar.firstChild.style.width=Math.min(100,Math.round(v/FIRME*100))+'%';
   $('aCats').innerHTML=CATS.map(function(c){return '<div class="cat"><span>'+LABELS[c]+'</span><b>'+(v?fmt(b.scores[c]):'—')+'</b><div class="bar"><i style="width:'+(v?b.scores[c]:0)+'%"></i></div></div>';}).join('');
   var m=Math.round((Date.now()-Date.parse(d.revisado))/60000);
@@ -299,17 +331,41 @@ $('aShare').addEventListener('click',function(){
 function paginaLista() {
   const raiz = '../';
   const canonical = `${SITIO}/artista/`;
-  const titulo = 'Raperos mexicanos por estado: todos los del ranking | RapScore MX';
-  const descripcion = `Los ${ARTISTAS.length} raperos mexicanos del ranking de RapScore MX, por estado. Entra a su ficha, escúchalos y califícalos del 1 al 10.`;
+  // GSC dic 2026: "nombres de raperos mexicanos", "lista de raperos mexicanos", "todos los raperos mexicanos" y
+  // "top 10" suman ~95 impresiones; esta página tiene el mejor CTR del sitio (12%). Por eso es un directorio de nombres.
+  const titulo = `Lista de raperos mexicanos: ${ARTISTAS.length} nombres por estado | RapScore MX`;
+  const descripcion = `Nombres de ${ARTISTAS.length} raperos mexicanos por estado y por tipo: leyendas, emergentes, raperas, grupos de rap, trap y freestyle. Entra a su ficha, escúchalos y califícalos del 1 al 10.`;
   const grupos = {};
   ARTISTAS.forEach(a => { const k = a.estado || 'Origen por confirmar'; (grupos[k] = grupos[k] || []).push(a); });
   const claves = Object.keys(grupos).sort((x, y) => (x === 'Origen por confirmar') - (y === 'Origen por confirmar') || x.localeCompare(y, 'es'));
-  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: titulo, url: canonical };
-  return head({ titulo, descripcion, canonical, imagen: `${SITIO}/images/og-rapscore.jpg`, raiz, ld }) + `<main>
+  const az = [...ARTISTAS].sort((x, y) => x.name.localeCompare(y.name, 'es'));
+  const tiene = (a, re) => (a.tags || []).slice(1).some(t => re.test(t));
+  const tipos = [
+    ['Leyendas del rap mexicano', az.filter(a => a.tier === 'legend')],
+    ['Raperos emergentes que vienen subiendo', az.filter(a => a.tier === 'emerging')],
+    ['Raperas mexicanas', az.filter(a => a.female)],
+    ['Grupos de rap mexicano', az.filter(esGrupo)],
+    ['Trap mexicano', az.filter(a => tiene(a, /^Trap/))],
+    ['Freestyle y batallas', az.filter(a => tiene(a, /Freestyle|Batallas|Red Bull/))],
+  ].filter(t => t[1].length);
+  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: titulo, url: canonical, description: descripcion,
+    mainEntity: { '@type': 'ItemList', name: 'Raperos mexicanos', numberOfItems: az.length, itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListElement: az.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITIO}/artista/${a.slug}/`, name: a.name })) },
+    breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Ranking', item: SITIO + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Raperos', item: canonical } ] } };
+  return head({ titulo, descripcion, canonical, imagen: `${SITIO}/images/og-rapscore.jpg`, raiz, ld, ogType: 'website', css: CSS_EST }) + `<main>
   <p class="migas"><a href="${raiz}index.html">Ranking</a> › Raperos</p>
-  <h1>Raperos del ranking</h1>
-  <p class="lugar" style="margin-bottom:10px">${ARTISTAS.length} raperos de ${claves.filter(k => k !== 'Origen por confirmar').length} estados. Entra a su ficha para escucharlo y calificarlo.</p>
+  <h1>Lista de raperos mexicanos</h1>
+  <p class="intro">Los nombres de los ${ARTISTAS.length} raperos y grupos de rap mexicano que están en RapScore MX, de ${claves.filter(k => k !== 'Origen por confirmar').length} estados. Entra a la ficha de cada uno para saber de dónde es, escucharlo y calificarlo. ¿Buscas el top? El <a href="${raiz}index.html#ranking">ranking de los fans</a> los ordena con los votos de la comunidad.</p>
+  ${tipos.map(([t, l]) => `<section style="margin-top:22px">
+    <h2>${esc(t)} <small style="font-family:'Space Mono',monospace;font-size:13px;color:var(--muted)">${l.length}</small></h2>
+    <div class="mas">${l.map(a => `<a href="${raiz}artista/${a.slug}/">${esc(a.name)}</a>`).join('')}</div>
+  </section>`).join('')}
+  <section>
+  <h2>Raperos mexicanos por estado</h2>
   <div class="lista">${claves.map(k => `<h3>${ESTADO_PAG.has(k) ? `<a href="${raiz}estados/${slugify(k)}/" style="color:inherit;display:inline;padding:0;font-size:inherit">${esc(k)} →</a>` : esc(k)}</h3>${grupos[k].sort((x, y) => x.name.localeCompare(y.name, 'es')).map(a => `<a href="${raiz}artista/${a.slug}/">${esc(a.name)}</a>`).join('')}`).join('')}</div>
+  </section>
 </main>
 ` + pie(raiz);
 }
@@ -347,11 +403,16 @@ function paginaEstado(estado) {
   const leyendas = lista.filter(a => a.tier === 'legend').length, emergentes = lista.filter(a => a.tier === 'emerging');
   const ordenados = RANK.filter(x => lista.some(a => a.slug === x.slug));
   const porSlug = Object.fromEntries(lista.map(a => [a.slug, a]));
-  const titulo = `Raperos de ${estado}: el ranking de los fans | RapScore MX`;
+  const zona = zonaDe(estado);   // "Monterrey y Nuevo León": así lo busca la gente
+  const titulo = `Raperos de ${zona}: el ranking de los fans | RapScore MX`;
   const ciudadTxt = ciudades.slice(0, 4).join(', ');
   const ciudadFrase = ciudades.length > 4 ? ciudades.slice(0, 4).join(', ') + ' y más' : unir(ciudades);
   const tipos = [leyendas ? `${leyendas} ${leyendas === 1 ? 'es leyenda' : 'son leyendas'}` : '', emergentes.length ? `${emergentes.length} ${emergentes.length === 1 ? 'viene' : 'vienen'} subiendo` : ''].filter(Boolean);
-  const descripcion = `Los ${lista.length} raperos de ${estado} en el ranking del rap mexicano${ciudadTxt ? ` (${ciudadTxt})` : ''}, ordenados por los votos de la comunidad. Escúchalos y vota por tu favorito.`;
+  const descripcion = `Los mejores raperos de ${zona}: ${lista.length} en el ranking del rap mexicano${ciudadTxt ? ` (${ciudadTxt})` : ''}, ordenados por los votos de la comunidad. Escúchalos y vota por tu favorito.`;
+  const leyendasL = lista.filter(a => a.tier === 'legend').map(a => a.name);
+  // Respuesta directa a "¿quién es el mejor rapero de X?": el #1 de los votos, dicho con honestidad (provisional si tiene <5 votos).
+  const mejorTxt = x => !x || !x.votes ? `Todavía nadie de ${estado} tiene votos en RapScore MX: la primera calificación decide quién arranca arriba.`
+    : `Según los votos de la comunidad, hoy el #1 de ${estado} en RapScore MX es ${porSlug[x.slug].name}, con ${fmt(x.b.total)} de 10 (${x.votes} calificaci${x.votes === 1 ? 'ón' : 'ones'}${x.votes < FIRME ? ', lugar provisional' : ''}). No lo pone nadie de RapScore: cambia con cada voto.`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: titulo, url: canonical, description: descripcion,
     mainEntity: { '@type': 'ItemList', numberOfItems: ordenados.length, itemListElement: ordenados.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITIO}/artista/${x.slug}/`, name: porSlug[x.slug].name })) },
@@ -370,7 +431,7 @@ function paginaEstado(estado) {
   const top2 = ordenados.slice(0, 2).map(x => x.slug);
   return head({ titulo, descripcion, canonical, imagen: `${SITIO}/images/og-rapscore.jpg`, raiz, ld, seccion: 'estado', ogType: 'website', css: CSS_EST }) + `<main>
   <p class="migas"><a href="${raiz}index.html">Ranking</a> › <a href="${raiz}estados/">Estados</a> › ${esc(estado)}</p>
-  <h1>Los mejores raperos de ${esc(estado)}</h1>
+  <h1>Los mejores raperos de ${esc(zona)}</h1>
   <p class="intro">${lista.length} raperos de ${esc(estado)} en RapScore MX${ciudadFrase ? `, de ${esc(ciudadFrase)}` : ''}.${tipos.length ? ` ${esc(unir(tipos)).replace(/^./, c => c.toUpperCase())}.` : ''} El orden no lo pone nadie de RapScore: sale de las calificaciones de la comunidad. Con menos de ${FIRME} votos, el lugar es provisional.</p>
   <div class="est-cta">
     <a class="duelo" id="eDuelo" href="${raiz}index.html?duelo=${top2.join('__')}#duelo" data-track="estado_duelo">Vota un duelo de ${esc(estado)}</a>
@@ -380,6 +441,11 @@ function paginaEstado(estado) {
     <h2>Ranking de ${esc(estado)}</h2>
     <ol class="rk" id="eRank">${ordenados.map(fila).join('')}</ol>
     <p class="nota">Con pocos votos el número se acerca al promedio de todo el sitio, para que una sola persona no mande a nadie al #1. <span id="eFuente"></span></p>
+  </section>
+  <section>
+    <h2>¿Quién es el mejor rapero de ${esc(zona)}?</h2>
+    <p class="bio" id="eMejor">${esc(mejorTxt(ordenados[0]))}</p>
+    ${leyendasL.length ? `<p class="bio" style="margin-top:10px">Entre las leyendas de ${esc(estado)} en el ranking ${leyendasL.length === 1 ? 'está' : 'están'} ${esc(yLista(leyendasL))}.${estado === 'Nuevo León' ? ' Monterrey puso al rap mexicano en el mapa en los 90: lo cuenta la <a href="' + raiz + 'historia/">historia del rap mexicano</a>.' : ''}</p>` : ''}
   </section>
   ${emergentes.length ? `<section>
     <h2>Vienen subiendo en ${esc(estado)}</h2>
@@ -397,7 +463,7 @@ function paginaEstado(estado) {
 <script>
 (function(){
 ${CALC}
-var ORDEN=${JSON.stringify(ORDEN)},MIOS=${JSON.stringify(lista.map(a => a.slug))},EST=${JSON.stringify(estado)};
+var ORDEN=${JSON.stringify(ORDEN)},MIOS=${JSON.stringify(lista.map(a => a.slug))},EST=${JSON.stringify(estado)},NOMBRES=${JSON.stringify(Object.fromEntries(lista.map(a => [a.slug, a.name])))};
 window.rsTrack&&rsTrack('state_page_view',{estado:EST});
 // Duelo: dos raperos del estado al azar, para que el botón no lleve siempre a la misma pareja.
 var d=MIOS.slice().sort(function(){return Math.random()-.5;}).slice(0,2);
@@ -410,6 +476,8 @@ fetch('../../datos/ranking.json',{cache:'no-cache'}).then(function(r){return r.o
   l.forEach(function(x,i){var li=items[x.slug];if(!li)return;li.querySelector('.n').textContent=i+1;
     if(x.votes){li.querySelector('.sc').innerHTML='<b>'+(x.b.total/10).toFixed(1)+'</b>'+x.votes+' voto'+(x.votes===1?'':'s')+(x.votes<FIRME?' · prov.':'');}
     ol.appendChild(li);});
+  var t=l[0],m=document.getElementById('eMejor');
+  if(m&&t&&t.votes)m.textContent='Según los votos de la comunidad, hoy el #1 de '+EST+' en RapScore MX es '+NOMBRES[t.slug]+', con '+(t.b.total/10).toFixed(1)+' de 10 ('+t.votes+' calificaci'+(t.votes===1?'ón':'ones')+(t.votes<FIRME?', lugar provisional':'')+'). No lo pone nadie de RapScore: cambia con cada voto.';
   document.getElementById('eFuente').textContent='Los números se actualizan cada 30 min.';
 }).catch(function(){});
 })();
@@ -427,7 +495,7 @@ function paginaEstados() {
   <p class="migas"><a href="${raiz}index.html">Ranking</a> › Estados</p>
   <h1>Rap mexicano por estado</h1>
   <p class="lugar" style="margin-bottom:14px">El ranking de cada estado lo deciden los votos de la comunidad. Aquí están los estados con ${MIN_EST} raperos o más; el resto está en <a href="${raiz}artista/">todos los raperos</a>.</p>
-  <div class="mas">${lista.map(e => `<a href="${raiz}estados/${slugify(e)}/">${esc(e)} · ${POR_ESTADO[e].length}</a>`).join('')}</div>
+  <div class="mas">${lista.map(e => `<a href="${raiz}estados/${slugify(e)}/">Raperos de ${esc(zonaDe(e))} · ${POR_ESTADO[e].length}</a>`).join('')}</div>
 </main>
 ` + pie(raiz);
 }
@@ -488,6 +556,10 @@ function paginaHistoria() {
     return `<li><span class="anio">${esc(e.anio)}</span><h2>${esc(e.titulo)}</h2><p class="bio">${esc(e.texto)}</p>${links.length ? `<div class="mas" style="margin-top:12px">${links.map(sl => `<a href="${raiz}artista/${sl}/">${esc(nombre(sl))}</a>`).join('')}</div>` : ''}<p class="fuentes">Fuentes: ${e.fuentes.map(f => `<a href="${esc(f[1])}" target="_blank" rel="noopener">${esc(f[0])}</a>`).join(' · ')}</p></li>`;
   }).join('')}</ol>
   <section>
+    <h2>¿Quién fue el primer rapero mexicano?</h2>
+    <p class="bio">No hay un solo nombre. Las fuentes de esta página señalan a <b>Sindicato del Terror (SDT)</b> y <b>4to del Tren</b> como los primeros grupos de rap hecho en México, entre finales de los 80 y el inicio de los 90, y mencionan "Real música rap" (1991), de SDT, como uno de los primeros discos. Las fechas exactas no coinciden entre fuentes (ver la etapa "Los pioneros"). El rap mexicano llegó a todo el país después, con Control Machete en 1996.</p>
+  </section>
+  <section>
     <h2>¿Quién sigue en la historia?</h2>
     <p class="bio">El siguiente capítulo lo escriben los votos. Entra a un duelo o califica a tus raperos en el ranking.</p>
     <div class="est-cta" style="margin-top:14px">
@@ -499,7 +571,40 @@ function paginaHistoria() {
 ` + pie(raiz);
 }
 
+// ── Bloque de texto en la portada (index.html, entre las marcas SEO-PORTADA) ──
+// GSC dic 2026: ~235 impresiones de "mejor rapero mexicano" / "quién es el mejor…" con 2 clics, y la portada no
+// tenía ni un nombre en el HTML (el Top 5 lo dibuja JavaScript). Este bloque deja nombres y links reales en el HTML;
+// nhRenderSeo() en index.html lo vuelve a pintar con los votos frescos. No editar a mano entre las marcas.
+const MARCA_INI = '<!-- SEO-PORTADA:INICIO', MARCA_FIN = '<!-- SEO-PORTADA:FIN -->';
+function bloquePortada() {
+  const top = RANK.slice(0, 10).map(x => ARTISTAS.find(a => a.slug === x.slug) && { ...x, a: ARTISTAS.find(a => a.slug === x.slug) });
+  const t = top[0];
+  const best = t && t.votes
+    ? `Depende de a quién le preguntes. En RapScore MX no lo decide un jurado: lo deciden los fans con sus votos. Hoy el #1 es <a href="artista/${t.slug}/">${esc(t.a.name)}</a>${origen(t.a).texto ? `, de ${esc(origen(t.a).texto)}` : ''}, con ${fmt(t.total)} de 10 (${t.votes} calificaci${t.votes === 1 ? 'ón' : 'ones'}${t.votes < FIRME ? ', lugar provisional' : ''}). Si no estás de acuerdo, tu voto lo puede mover.`
+    : 'Depende de a quién le preguntes. En RapScore MX no lo decide un jurado: lo deciden los fans con sus votos.';
+  const leyendas = ARTISTAS.filter(a => a.tier === 'legend').slice(0, 8);
+  const estados = [...ESTADO_PAG].sort((x, y) => POR_ESTADO[y].length - POR_ESTADO[x].length);
+  return `${MARCA_INI} (lo genera artista/fuente/build.js; no editar a mano) -->
+<section class="nh-seo home-only" aria-labelledby="nhSeoTitle">
+  <div class="nh-head"><h2 id="nhSeoTitle">¿Quién es el mejor rapero mexicano?</h2></div>
+  <p class="nh-seo-p" id="nhBest">${best}</p>
+  <h3>Top 10 de raperos mexicanos según los fans</h3>
+  <ol class="nh-seo-top" id="nhTop10">${top.map(x => `<li><a href="artista/${x.slug}/">${esc(x.a.name)}</a><span>${esc(origen(x.a).texto)}</span></li>`).join('')}</ol>
+  <p class="nh-seo-p">Entre las leyendas del rap mexicano en el ranking están ${leyendas.map(a => `<a href="artista/${a.slug}/">${esc(a.name)}</a>`).join(', ').replace(/, (?=[^,]*$)/, ' y ')}. Para saber de dónde viene cada uno, lee la <a href="historia/">historia del rap mexicano</a>.</p>
+  <h3>Raperos mexicanos por estado</h3>
+  <div class="nh-seo-links">${estados.map(e => `<a href="estados/${slugify(e)}/">Raperos de ${esc(zonaDe(e))}</a>`).join('')}</div>
+  <p class="nh-seo-p"><a class="nh-seo-all" href="artista/" data-track="home_lista_raperos">Lista completa de raperos mexicanos (${ARTISTAS.length}) →</a></p>
+</section>
+${MARCA_FIN}`;
+}
+
 // ── Escribir ────────────────────────────────────────────────────
+{
+  const i = html.indexOf(MARCA_INI), j = html.indexOf(MARCA_FIN);
+  if (i < 0 || j < i) throw new Error('No encontré las marcas SEO-PORTADA en index.html');
+  fs.writeFileSync(path.join(RAIZ, 'index.html'), html.slice(0, i) + bloquePortada() + html.slice(j + MARCA_FIN.length));
+  console.log('Portada: bloque SEO actualizado en index.html.');
+}
 const DIR = path.join(RAIZ, 'artista');
 const vivos = new Set(ARTISTAS.map(a => a.slug));
 // Borra fichas de raperos que ya no están en el roster
