@@ -1660,7 +1660,8 @@ body.no-hero .ticker { transform: none; margin: 0; width: 100%; }
 <script src="letras-share.js?v=20261017" defer></script>
 <script src="freestyle.js?v=20261011" defer></script>
 <script src="freestyle-ui.js?v=20261017b" defer></script>
-<script type="module" src="duelos.js?v=20261206b"></script>
+<script type="module" src="duelos.js?v=20261210"></script>
+<script src="barra.js?v=20261210" defer></script>
 <style>
 /* ── DUELOS (dic 2026): voto de 1 toque sin cuenta, ver duelos.js ── */
 .nh-duel { max-width: 980px; margin: 34px auto 0; padding: 0 24px; }
@@ -1695,6 +1696,25 @@ body.no-hero .ticker { transform: none; margin: 0; width: 100%; }
 .duel-pulse .dp-n, .duel-pulse .dp-empty { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
 .duel-pulse .dp-empty { display: block; grid-column: 1 / -1; font-size: 13px; line-height: 1.5; border: 0; }
 .duel-note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.nh-sub-m { display: none; }
+/* Resultado del duelo: % de duelos ganados por cada uno (dic 2026) */
+.duel-bars { margin: 10px 0 2px; display: grid; gap: 8px; }
+.duel-bar { display: grid; grid-template-columns: minmax(0, 9em) 1fr 3.2em; gap: 10px; align-items: center; font-size: 14px; }
+.duel-bar .db-n { font-family: 'Bebas Neue', sans-serif; font-size: 19px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.duel-bar .db-t { height: 12px; background: #262626; overflow: hidden; }
+.duel-bar .db-f { display: block; height: 100%; width: 0; background: #555; transition: width .45s ease; }
+.duel-bar.win .db-f { background: var(--accent2); }
+.duel-bar .db-p { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--accent2); text-align: right; }
+.duel-bars-note { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+@media (prefers-reduced-motion: reduce) { .duel-bar .db-f { transition: none; } }
+/* Calificación rápida (dic 2026): una nota general llena las 6 categorías; afinar es opcional */
+.rate-quick { margin: 4px 0 10px; }
+.rate-quick .rate-cat { color: var(--accent2); }
+.rate-fine-toggle { margin-top: 10px; background: none; border: 1px dashed var(--border); color: var(--text); font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .5px; padding: 0 14px; min-height: 40px; cursor: pointer; }
+.rate-fine-toggle[aria-expanded="true"] { border-style: solid; color: var(--muted); }
+.rate-grid[hidden] { display: none !important; }
+.rate-box[data-mode="rapida"] .rate-progress { display: none; }
+.rate-quick.missing .rate-scale { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 600px) {
   .nh-duel { margin-top: 26px; padding: 0 12px; }
   .duel-card { padding: 18px 12px 12px; }
@@ -1979,6 +1999,18 @@ body .pop-list li { font-size: 15px; }
   .vp-sub { font-size: 11px; letter-spacing: .5px; }
   .vcard-text { font-size: 14px; }
 
+  /* Portada (dic 2026): el duelo entra en la primera pantalla. Antes el hero ocupaba todo el alto
+     y el duelo empezaba en el pixel ~615 de 844: lo primero que se podía tocar quedaba abajo.
+     En celular el hero es solo título + una línea; los botones los cubre la barra de abajo (barra.js). */
+  .nh-hero .nh-sub, .nh-hero .nh-ctas, .nh-hero .nh-stats { display: none; }
+  .nh-sub-m { display: block; margin-top: 10px; font-size: 15px; line-height: 1.5; color: #cfc9bf; }
+  .nh-how { background: none; border: 0; padding: 0; color: var(--accent2); font: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; }
+  .nh-hero-inner { padding: 18px 16px 14px; }
+  .nh-title { font-size: 42px; }
+  .nh-kicker { margin-bottom: 6px; }
+  .nh-duel { margin-top: 14px; }
+  .nh-duel .nh-head { margin-bottom: 10px; }
+
   /* Footer: links con espacio para el dedo */
   .sf-links { gap: 0; }
   .sf-links a { display: block; padding: 11px 0; font-size: 12px; }
@@ -2024,6 +2056,7 @@ body .pop-list li { font-size: 15px; }
   <div class="nh-hero-inner">
     <span class="nh-kicker">Lo decidimos todos</span>
     <h1 class="nh-title">El ranking<br><em>del rap mexicano.</em></h1>
+    <p class="nh-sub-m">Aquí no decide un jurado: decides tú. Empieza con un duelo. <button type="button" class="nh-how" data-track="hero_como_funciona_m" onclick="document.getElementById('welcomeModal').classList.add('open')">¿Cómo funciona?</button></p>
     <p class="nh-sub">Califica a los raperos mexicanos del 1 al 10 en Flow, Lírica, Contenido, Versatilidad, Hooks e Impacto. Sin jurado ni favoritos: el ranking sale de los votos de la gente.</p>
     <div class="nh-ctas">
       <button type="button" class="nh-btn" data-track="hero_ver_ranking" onclick="scrollToRanking()">Ver ranking <span aria-hidden="true">›</span></button>
@@ -2110,7 +2143,7 @@ body .pop-list li { font-size: 15px; }
 <main class="main">
   <div class="section-header">
     <div class="section-title">Ranking General</div>
-    <div class="section-count" id="countLabel">50 artistas</div>
+    <div class="section-count" id="countLabel">Top 50</div>
   </div>
   <p class="wait-note rank-notice" id="rankNotice" style="display:none"></p>
 
@@ -2837,7 +2870,8 @@ function getTierBadge(tier) {
 
 function renderTable(data, targetId = 'artistTable', offset = 0) {
   const tbody = document.getElementById(targetId);
-  if (targetId === 'artistTable') document.getElementById('countLabel').textContent = data.length + ' artistas';
+  if (targetId === 'artistTable') document.getElementById('countLabel').textContent =
+    (currentTier === 'all' && !currentSearch) ? `Top ${data.length} de ${ARTISTS.length}` : data.length + ' artistas';
   tbody.innerHTML = '';
 
   data.forEach((artist, i) => {
@@ -3120,8 +3154,8 @@ window.openInBrowser = openInBrowser;
 function rateReqText() {
   const u = window.RS_USER;
   if (u && u.emailVerified) return '';
-  if (u) return 'Elige tus 6 notas. Para sumarlas al ranking falta confirmar tu correo (te mandamos el enlace).';
-  return 'Elige tus 6 notas. Para sumarlas al ranking necesitas una cuenta con correo confirmado: es gratis y tu calificación se queda apartada mientras la creas.';
+  if (u) return 'Para que tu nota sume al ranking falta confirmar tu correo (te mandamos el enlace).';
+  return 'Para que tu nota sume al ranking oficial necesitas una cuenta con correo confirmado: es gratis y tu nota se queda apartada mientras la creas.';
 }
 // Estado de la calificación de ESTE rapero: guardada (cuenta en el ranking) o pendiente (apartada, falta la cuenta).
 function rateStatusHtml(slug) {
@@ -3145,7 +3179,7 @@ function refreshRateStatus() {
   });
 }
 window.refreshRateStatus = refreshRateStatus;
-function ratePick(btn, n) {
+function ratePick(btn, n, fromQuick) {
   const row = btn.closest('.rate-row');
   row.querySelectorAll('.rate-n').forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   row.dataset.val = n; row.classList.remove('missing');
@@ -3162,6 +3196,37 @@ function ratePick(btn, n) {
     saveRateDraft();
   }
   const box = btn.closest('.rate-box'); if (box) rateProgress(box);
+  if (box && !fromQuick) { box.dataset.mode = 'detallada'; syncQuick(box); }
+}
+// Nota general: llena las 6 categorías con el mismo número (cuenta como un solo vote_start, igual que antes)
+function rateQuick(btn, n) {
+  const box = btn.closest('.rate-box');
+  if (!box) return;
+  box.querySelectorAll('.rate-quick .rate-n').forEach(b => { const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  box.querySelector('.rate-quick').classList.remove('missing');
+  box.querySelectorAll('.rate-row').forEach(row => {
+    const b = row.querySelectorAll('.rate-n')[n - 1];
+    if (b) ratePick(b, n, true);
+  });
+  box.querySelector('.rate-qval').textContent = n;
+  if (box.querySelector('.rate-grid')?.hidden) box.dataset.mode = 'rapida';
+}
+function toggleRateFine(btn) {
+  const box = btn.closest('.rate-box'), grid = box?.querySelector('.rate-grid');
+  if (!grid) return;
+  grid.hidden = !grid.hidden;
+  btn.setAttribute('aria-expanded', !grid.hidden);
+  btn.textContent = grid.hidden ? 'Afinar por categoría (opcional) ▾' : 'Ocultar categorías ▴';
+  if (!grid.hidden) rsTrack('rate_fine_open', { artist_slug: box.dataset.slug || '' });
+}
+// Si cambian una categoría a mano, la nota general muestra el promedio
+function syncQuick(box) {
+  const q = box && box.querySelector('.rate-quick');
+  if (!q) return;
+  const vals = [...box.querySelectorAll('.rate-row')].map(r => parseInt(r.dataset.val, 10)).filter(v => !isNaN(v));
+  const same = vals.length && vals.every(v => v === vals[0]);
+  q.querySelectorAll('.rate-n').forEach((b, i) => { const on = !!same && vals.length === 6 && i + 1 === vals[0]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  q.querySelector('.rate-qval').textContent = vals.length === 6 ? (same ? vals[0] : (vals.reduce((t, v) => t + v, 0) / vals.length).toFixed(1)) : '–';
 }
 function buildRateBox(slug, name) {
   const mine = typeof window.getMyRating === 'function' ? window.getMyRating(slug) : null;
@@ -3175,15 +3240,28 @@ function buildRateBox(slug, name) {
     </div>`;
   }).join('');
   const done = CATEGORIES.filter(c => draft[c] || mine).length;
+  // Nota rápida (dic 2026): antes eran 6 categorías obligatorias = mínimo 7 toques. Ahora 1 nota + Guardar;
+  // la nota llena las 6 y "Afinar por categoría" es opcional. Con calificación previa o borrador mixto, se abre afinado.
+  const vals = CATEGORIES.map(c => draft[c] || (mine ? toTen(mine[c]) : 0)).filter(Boolean);
+  const allSame = vals.length === CATEGORIES.length && vals.every(v => v === vals[0]);
+  const fineOpen = !!mine || (vals.length > 0 && !allSame);
+  const qv = allSame ? vals[0] : 0;
+  const quickBtns = Array.from({ length: 10 }, (_, k) => k + 1).map(n =>
+    `<button type="button" class="rate-n${qv === n ? ' on' : ''}" aria-pressed="${qv === n}" aria-label="Nota general ${n}" onclick="rateQuick(this, ${n})">${n}</button>`).join('');
   return `
-    <div class="rate-box" data-slug="${esc(slug)}" data-name="${esc(name)}">
+    <div class="rate-box" data-slug="${esc(slug)}" data-name="${esc(name)}" data-mode="${fineOpen ? 'detallada' : 'rapida'}">
       <div class="rate-head">
         <span class="rate-title">${mine ? 'Tu calificación' : 'Califica a ' + esc(name)}</span>
         <span class="rate-status">${rateStatusHtml(slug)}</span>
       </div>
-      <div class="rate-hint">Toca un número en cada categoría: 1 = flojo · 10 = élite.</div>
+      <div class="rate-hint">¿Qué nota le das? 1 = flojo · 10 = élite.</div>
       <p class="rate-req">${rateReqText()}</p>
-      <div class="rate-grid">${sliders}</div>
+      <div class="rate-quick">
+        <div class="rate-row-head"><span class="rate-cat">Nota general</span><output class="rate-qval">${vals.length === CATEGORIES.length ? (allSame ? qv : (vals.reduce((t, v) => t + v, 0) / vals.length).toFixed(1)) : '–'}</output></div>
+        <div class="rate-scale" role="group" aria-label="Nota general">${quickBtns}</div>
+        <button type="button" class="rate-fine-toggle" aria-expanded="${fineOpen}" onclick="toggleRateFine(this)">${fineOpen ? 'Ocultar categorías ▴' : 'Afinar por categoría (opcional) ▾'}</button>
+      </div>
+      <div class="rate-grid"${fineOpen ? '' : ' hidden'}>${sliders}</div>
       <div class="rate-actions">
         <button class="rate-submit" onclick="window.submitRating ? submitRating(this) : showToast('La votación no está disponible en este momento')">${mine ? 'Actualizar calificación' : 'Guardar calificación'}</button>
         <span class="rate-progress" aria-live="polite">${done} de ${CATEGORIES.length} categorías</span>
@@ -3995,10 +4073,10 @@ function renderVotar() {
         <div class="votar-hero">
           <div class="hero-label">Hecho por y para la comunidad</div>
           <h2>VOTA Y <em>MUEVE</em><br>EL RANKING</h2>
-          <p class="votar-desc">RapScore MX es una comunidad hecha por amantes de la música y la cultura hip hop mexicana. Calificas a cada rapero del <strong>1 al 10</strong> en 6 categorías. Cada calificación que das mueve su score hacia el promedio de la comunidad. Califica, suma puntos y sube en el ranking de contribuyentes.</p>
+          <p class="votar-desc">RapScore MX es una comunidad hecha por amantes de la música y la cultura hip hop mexicana. Le das a cada rapero una nota del <strong>1 al 10</strong> y, si quieres, la afinas por categoría (Flow, Lírica, Contenido, Versatilidad, Hooks e Impacto). Cada calificación que das mueve su score hacia el promedio de la comunidad. Califica, suma puntos y sube en el ranking de contribuyentes.</p>
           <div class="votar-steps">
             <button type="button" onclick="votarGoTo('votarList')"><span>1</span>Elige un artista</button>
-            <button type="button" onclick="votarGoTo('votarStage')"><span>2</span>Califícalo en 6 categorías</button>
+            <button type="button" onclick="votarGoTo('votarStage')"><span>2</span>Dale tu nota del 1 al 10</button>
             <button type="button" onclick="votarGoTo('votarStage')"><span>3</span>Gana +${POINTS_RATING} pts por cada artista nuevo</button>
           </div>
         </div>
@@ -4049,8 +4127,9 @@ function renderVotar() {
   document.querySelectorAll('.vp-chip').forEach(c => c.classList.toggle('active', c.dataset.f === votarFilter));
   // Arrancamos con un artista ya listo para calificar (antes había que encontrar "Empezar a votar")
   if (!votarSel && ARTISTS.length) {
+    getVotarQueue();   // primero la cola (con su orden al azar), luego el primero de esa misma cola
     const first = votarCandidates().find(a => !myRated(a.slug));
-    if (first) { getVotarQueue(); votarSel = first.slug; }
+    if (first) votarSel = first.slug;
   }
   renderVotarStage();
   renderVotarList();
@@ -4064,10 +4143,22 @@ function votarGoTo(id) {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// Quién sale primero en Votar. Con 3+ calificaciones: los que tienen menos votos (así el ranking se completa).
+// Antes de eso (dic 2026): primero raperos conocidos (con foto, leyendas/activos, con Spotify), al azar entre ellos.
+// Motivo: arrancaba con un emergente sin foto (Danny Brasco) y quien llega de Facebook viene por SU rapero.
+const VOTAR_KNOWN_UNTIL = 3;
+function knownScore(a) {
+  return (ARTIST_PHOTOS[a.slug] ? 2 : 0) + (a.tier === 'legend' ? 2 : a.tier === 'active' ? 1 : 0) + (SPOTIFY_IDS[a.slug] ? 1 : 0);
+}
 function votarCandidates() {
   if (votarQueue && votarQueue.length === ARTISTS.length) {
     const pos = new Map(votarQueue.map((s, i) => [s, i]));
     return [...ARTISTS].sort((a,b) => pos.get(a.slug) - pos.get(b.slug));
+  }
+  const rated = ARTISTS.filter(a => myRated(a.slug)).length;
+  if (rated < VOTAR_KNOWN_UNTIL) {
+    const r = new Map(ARTISTS.map(a => [a.slug, Math.random()]));
+    return [...ARTISTS].sort((a,b) => knownScore(b) - knownScore(a) || r.get(a.slug) - r.get(b.slug));
   }
   return [...ARTISTS].sort((a,b) => a.votes - b.votes || a.name.localeCompare(b.name,'es'));
 }
@@ -4110,7 +4201,7 @@ function renderVotarStage() {
   if (!el) return;
   const a = ARTISTS.find(x => x.slug === votarSel);
   if (!a) {
-    el.innerHTML = `<div class="vs-empty"><div class="vs-empty-icon">★</div><div class="vs-empty-title">Elige un artista para calificar</div><div class="vs-empty-sub">Empieza por los que tienen menos votos: así el ranking se ajusta más rápido.</div>
+    el.innerHTML = `<div class="vs-empty"><div class="vs-empty-icon">★</div><div class="vs-empty-title">Elige un artista para calificar</div><div class="vs-empty-sub">Elige uno de la lista o deja que te propongamos uno.</div>
       <button class="rate-submit" onclick="votarNext()">Empezar a votar →</button></div>`;
     return;
   }
@@ -5582,6 +5673,7 @@ document.addEventListener('click', function(e) {
 // ─── RUTAS (#votar, #estados, #emergentes, #letras, #freestyle, #admin) ──
 function goTo(target) {
   rsTrack('section_view', { section: target });
+  if (window.rsTabbarSet) window.rsTabbarSet(target === 'votar' ? 'votar' : target === 'estados' ? 'estados' : target === 'rankings' || target === 'emergentes' ? 'ranking' : '');
   if (target !== 'rankings' && typeof hideNudge === 'function') hideNudge();   // la barra de bienvenida es solo para la portada
   const navR = document.getElementById('nav-rankings');
   if (target === 'estados') { showSection('estados', document.getElementById('nav-estados')); history.replaceState(null,'','#estados'); return; }
@@ -5617,6 +5709,7 @@ window.addEventListener('load', () => {
   }
   const h = location.hash.replace('#','');
   if (['votar','admin','estados','emergentes','letras','freestyle'].includes(h)) goTo(h);
+  else if (h === 'ranking') setTimeout(() => { if (typeof scrollToRanking === 'function') scrollToRanking(); }, 400);
 });
 
 function showSection(id, btn) {
@@ -6427,6 +6520,13 @@ window.submitRating = async function(btn) {
     if (isNaN(v)) { missing.push(row); return; }
     scores[c] = Math.min(10, Math.max(1, v)) * 10;      // se guarda ×10 (escala interna 10–100)
   });
+  if (missing.length && box.querySelector('.rate-grid')?.hidden) {
+    const q = box.querySelector('.rate-quick');
+    if (q) { q.classList.add('missing'); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    showToast('Elige una nota del 1 al 10');
+    return;
+  }
+  window.RS_RATE_MODE = box.dataset.mode || 'detallada';
   if (missing.length) {
     missing.forEach(r => r && r.classList.add('missing'));
     missing[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -6485,6 +6585,7 @@ async function saveRating(slug, name, scores, fromPending = false) {
       artist_slug: slug, artist_name: String(name).slice(0, 80),
       is_new: res.isNew ? "yes" : "no", is_proposal: slug.startsWith("prop-") ? "yes" : "no",
       from_pending: fromPending ? "yes" : "no", in_app: window.RS_IN_APP ? "yes" : "no",
+      modo: fromPending ? "pendiente" : (window.RS_RATE_MODE || "detallada"),
       score: Math.round(CATS.reduce((t, c) => t + scores[c], 0) / CATS.length) / 10
     });
     showToast(fromPending

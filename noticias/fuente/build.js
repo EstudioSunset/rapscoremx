@@ -130,6 +130,7 @@ ${medicion(seccion)}
 
 function pie(raiz) {
   return `<footer>© ${new Date().getFullYear()} RapScore MX · El ranking del rap mexicano lo decide la comunidad · <a href="${raiz}noticias/feed.xml">RSS</a> · <a href="${raiz}privacidad.html">Aviso de privacidad</a></footer>
+<script src="${raiz}barra.js?v=20261210" defer></script>
 </body>
 </html>
 `;

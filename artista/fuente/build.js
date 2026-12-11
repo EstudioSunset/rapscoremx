@@ -176,6 +176,7 @@ ${medicion(seccion)}
 `;
 }
 const pie = raiz => `<footer>© ${new Date().getFullYear()} RapScore MX · El ranking del rap mexicano lo decide la comunidad · <a href="${raiz}artista/">Todos los raperos</a> · <a href="${raiz}historia/">Historia del rap mexicano</a> · <a href="${raiz}privacidad.html">Aviso de privacidad</a></footer>
+<script src="${raiz}barra.js?v=20261210" defer></script>
 </body>
 </html>
 `;
@@ -234,7 +235,7 @@ function paginaArtista(a) {
   <p class="meta" id="aMeta">${metaTexto(votes)}</p>
   <div class="meta-bar" id="aMetaBar"${votes >= FIRME ? ' hidden' : ''}><i style="width:${pct}%"></i></div>
   <a class="cta" id="aCta" href="${raiz}index.html?calificar=${a.slug}" data-track="ficha_pagina_calificar">Calificar a ${esc(a.name)}</a>
-  <p class="cta-sub">Seis categorías del 1 al 10. Toma menos de un minuto.</p>
+  <p class="cta-sub">Una nota del 1 al 10 y listo. Si quieres, la afinas por categoría.</p>
   <button type="button" class="compartir" id="aShare">Compartir a ${esc(a.name)}</button>
   <section>
     <h2>Calificación por categoría</h2>

@@ -172,14 +172,23 @@ async function vote(side) {
     const total = store.get(COUNT_KEY, 0) + 1; store.set(COUNT_KEY, total); sessionVotes++;
     updateCount();
     track('duel_vote', { criterio: crit[0], ganador: winner.slug, rival: loser.slug, duelo_n: total, mismo_estado: winner.estado && winner.estado === loser.estado ? 'yes' : 'no' });
-    const w = after[winner.slug];
     const e = typeof esc === 'function' ? esc : (s => String(s));
-    showMsg(`<b>+1 para ${e(winner.name)}.</b> Ha ganado ${w.wins} de ${w.apps} duelos (${pct(w.wins, w.apps)}%).
+    // Revelado (dic 2026): los dos con su % de duelos ganados en total, como en las encuestas de fans.
+    // No es el resultado de ESTA pareja (eso pediría leer duelVotes): es cómo le va a cada uno en todos sus duelos.
+    const bar = (p, isWin) => { const st = after[p.slug], v = pct(st.wins, st.apps);
+      return `<div class="duel-bar${isWin ? ' win' : ''}"><span class="db-n">${e(p.name)}</span><span class="db-t"><span class="db-f" data-w="${v}"></span></span><span class="db-p">${v}%</span></div>`; };
+    const nA = after[pair[0].slug].apps, nB = after[pair[1].slug].apps;
+    showMsg(`<b>+1 para ${e(winner.name)}.</b>
+      <div class="duel-bars">${bar(pair[0], pair[0] === winner)}${bar(pair[1], pair[1] === winner)}</div>
+      <p class="duel-bars-note">% de duelos que gana cada uno en total (${nA} y ${nB} duelos${Math.min(nA, nB) < PULSE_MIN_APPS ? ' · en arranque' : ''}).</p>
       <div class="duel-cta-row"><button type="button" class="duel-cta" id="duelShare">¿Y tus compas? Compártelo</button><button type="button" class="duel-cta ghost" id="duelNext">Siguiente duelo →</button></div>`);
     const sharedPair = { a: pair[0], b: pair[1], crit: crit[0] };
+    // En celular el resultado queda bajo el pliegue (y bajo la barra de abajo): lo acercamos sin brincar la página
+    try { const m = $('duelMsg').getBoundingClientRect(); if (m.bottom > innerHeight - 70) window.scrollBy({ top: Math.min(m.bottom - innerHeight + 80, m.top - 70), behavior: 'smooth' }); } catch (e) {}
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#duelMsg .db-f').forEach(f => { f.style.width = f.dataset.w + '%'; })));
     $('duelShare').onclick = () => { clearTimeout(nextTimer); shareDuel(sharedPair); };
     $('duelNext').onclick = () => { clearTimeout(nextTimer); goNext(total); };
-    nextTimer = setTimeout(() => goNext(total), 4500);
+    nextTimer = setTimeout(() => goNext(total), 5500);
     if (sessionVotes % SIGNUP_EVERY === 0) loadPulse(true);
   } catch (err) {
     const code = err && (err.code || err.message) || 'desconocido';
