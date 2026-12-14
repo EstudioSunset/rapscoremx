@@ -1,0 +1,48 @@
+{
+  "fecha": "2026-12-13",
+  "slug": "rap-mexicano-semana-7-13-diciembre-2026",
+  "semana": { "desde": "2026-12-07", "hasta": "2026-12-13" },
+  "titulo": "Rap mexicano esta semana: México subcampeón del mundo y gira de Sabino",
+  "descripcion": "Aczino, Azuky y Jony Beltrán llegan a la final de la Freestyle World Cup en CDMX, Sabino anuncia gira 2027 y Alemán cierra un festival gratis.",
+  "intro": "Semana de freestyle en casa. La selección de Aczino, Azuky y Jony Beltrán ganó en Monterrey y llegó a la final del primer Mundial por selecciones en la Arena CDMX, aunque el título se fue a Argentina. Además, Sabino puso fechas a su gira de 2027 y la CDMX cierra la semana con un festival gratis de rap.",
+  "notas": [
+    {
+      "titulo": "México de Aczino, Azuky y Jony Beltrán es subcampeón de la Freestyle World Cup",
+      "fecha": "2026-12-12",
+      "tipo": "batalla",
+      "texto": "La selección mexicana (Aczino, Azuky y Jony Beltrán) cerró la fase de grupos el jueves 10 en Monterrey con un 6-0 sobre Uruguay y pasó directo a la fase final, aunque antes había perdido con Venezuela en Caracas. El sábado 12, en la Arena CDMX, le ganó 3-1 a Guatemala, 3-1 a Chile y 3-0 a Costa Rica. En la final cayó ante Argentina (Stuart, Mecha y Larrix), 1-5 según Mundo Freestyle. Argentina se llevó 90 mil dólares y México, como subcampeón, 30 mil, de acuerdo con UrbanStreet.",
+      "artistas": ["Aczino"],
+      "fuentes": [
+        { "nombre": "Mundo Freestyle", "url": "https://mundofreestyle.com/argentina-campeona-resultados-de-la-final-de-la-freestyle-world-cup-2026/" },
+        { "nombre": "UrbanStreet", "url": "https://urbanstreet.com.pe/fms-world-cup/argentina-campeon-freestyle-world-cup-2026-camino-titulo/" },
+        { "nombre": "Mundo Freestyle (jornada 3)", "url": "https://mundofreestyle.com/resultados-y-tablas-de-la-jornada-3-de-la-freestyle-world-cup-2026/" }
+      ],
+      "delicado": false
+    },
+    {
+      "titulo": "Sabino anuncia la gira El fin del mundo México 2027",
+      "fecha": "2026-12-07",
+      "tipo": "gira",
+      "texto": "Sabino anunció El fin del mundo México 2027, una gira de ocho ciudades entre marzo y mayo: Toluca (5 de marzo), Puebla (6), León (12), San Luis Potosí (13), Tijuana (9 de abril), Pachuca (23), Querétaro (24) y Mérida (14 de mayo). Los boletos salieron a la venta el jueves 10 de diciembre en la boletera de cada sede. Por ahora no hay fechas en CDMX, Monterrey ni Guadalajara. El nombre de la gira es también el de su próximo disco, que todavía no tiene fecha de salida.",
+      "artistas": ["Sabino"],
+      "fuentes": [
+        { "nombre": "Publimetro", "url": "https://www.publimetro.com.mx/entretenimiento/2026/12/07/sabino-gira-mexico-2027-el-fin-del-mundo-fechas-sedes-y-boletos/" },
+        { "nombre": "Rockeros VIP", "url": "https://www.rockerosvip.com/entrevista/2026/12/10/sabino-el-fin-del-mundo-ya-comenz" }
+      ],
+      "delicado": false
+    },
+    {
+      "titulo": "Alemán, Muelas de Gallo, Adán Cruz y Yoga Fire, gratis en el Monumento a la Revolución",
+      "fecha": "2026-12-13",
+      "tipo": "concierto",
+      "texto": "Este domingo 13 de diciembre el Instituto de la Juventud de la CDMX (INJUVE) hace Ciudad es Juventudes, un festival gratuito de música urbana en el Monumento a la Revolución, con acceso desde las 11:00. En el cartel van Yoga Fire, Muelas de Gallo, Adán Cruz y Alemán, que tiene programado su show de 18:05 a 20:25. También tocan Cachirula y Loojan, Jazz & Flow, Yuyel, DEE, AEXX, Doble Tentación y Benek SZ.",
+      "artistas": ["Alemán", "Muelas de Gallo", "Adán Cruz", "Yoga Fire"],
+      "fuentes": [
+        { "nombre": "Life Boxset", "url": "https://lifeboxset.com/musica/aleman-cachirula-loojan-horarios-concierto-cdmx" },
+        { "nombre": "Posta", "url": "https://www.posta.com.mx/cdmx/concierto-gratis-en-el-monumento-a-la-revolucion-cuando-y-a-que-hora-ver-a-la-cachirula-y-aleman/vl2284520" }
+      ],
+      "delicado": false
+    }
+  ],
+  "cierre": "¿Aczino, Sabino o Alemán? Entra a RapScore y califica a los que se movieron esta semana."
+}
