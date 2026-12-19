@@ -44,8 +44,10 @@
     },
   };
   // Episodios de los reels: misma ronda que vio la gente en Facebook (?ep=<id>). Cada fila = una familia.
+  // tiempos = cuántos tiempos dura cada palabra en el video (opción "Como el reel"; 4 = una por compás).
+  // Con 4/8/16 palabras el episodio usa esa cadencia y solo las primeras familias.
   const EPISODIOS = {
-    calavera: { nombre: 'Rima la palabra con MC Calavera', nivel: 2, familias: [
+    calavera: { nombre: 'Rima la palabra con MC Calavera', nivel: 2, tiempos: 4, familias: [
       ['abismo', 'mismo', 'cinismo', 'sismo'], ['locura', 'altura', 'basura', 'armadura'],
       ['momento', 'cemento', 'talento', 'viento'], ['madrugada', 'mirada', 'espada', 'nada'],
     ] },
