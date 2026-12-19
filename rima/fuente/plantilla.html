@@ -1,0 +1,446 @@
+<!--CABEZA-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&family=Space+Mono:wght@400;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--panel:#151515;--line:#2a2a2a;--ink:#f4f1ea;--dim:#a7a29a;--or:#ff3c00;--am:#ffcc00;--ok:#3ddc84;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+body{min-height:100dvh;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+[hidden]{display:none!important}
+.mono{font-family:'Space Mono',monospace}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!--/CABEZA-->
+<div class="app" id="app">
+<!--BANNER-->
+
+<!-- ═════════ INICIO ═════════ -->
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
+.top a{color:var(--ink);text-decoration:none;font-family:'Bebas Neue';font-size:22px;letter-spacing:.5px}
+.top a b{color:var(--or);font-weight:400}
+.racha{font:700 13px 'Space Mono';color:var(--am);background:#1d1a0a;border:1px solid #3a3210;border-radius:99px;padding:5px 11px}
+.hero{padding:10px 0 4px;text-align:center}
+.hero h1{font:400 clamp(52px,16vw,84px)/.9 'Bebas Neue';margin:6px 0 8px;letter-spacing:1px}
+.hero h1 span{color:var(--or)}
+.hero p{margin:0 auto;max-width:30ch;color:var(--dim);font-size:17px}
+.ep{margin:14px 0 0;padding:10px 14px;border-left:4px solid var(--or);background:var(--panel);font-size:15px;text-align:left}
+.ep b{color:var(--am)}
+.go{display:grid;place-items:center;margin:22px auto 8px;width:min(250px,64vw);aspect-ratio:1;border-radius:50%;border:0;
+  background:radial-gradient(circle at 35% 30%,#ff6a33,var(--or) 55%,#b82a00);box-shadow:0 0 0 10px #ff3c0022,0 0 0 22px #ff3c0012,0 18px 40px #ff3c0040;
+  animation:latido 1.6s ease-in-out infinite;touch-action:manipulation}
+.go:active{transform:scale(.96)}
+.go span{display:block;font:400 clamp(40px,12vw,56px)/.9 'Bebas Neue';color:#fff}
+.go small{display:block;margin-top:6px;font:700 12px 'Space Mono';color:#ffe3d6}
+.go[disabled]{opacity:.6;animation:none}
+@keyframes latido{0%,100%{transform:scale(1)}12%{transform:scale(1.04)}24%{transform:scale(1)}}
+.estado{min-height:22px;text-align:center;font:13px 'Space Mono';color:var(--dim)}
+.ajustes{margin:14px 0 0;display:grid;gap:12px}
+.fila{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px}
+.fila>span{font:700 12px 'Space Mono';color:var(--dim)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;min-height:42px;font-weight:600;font-size:15px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#111}
+.beats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x mandatory}
+.beats button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;min-height:44px;text-align:left}
+.beats button small{display:block;font:11px 'Space Mono';color:var(--dim)}
+.beats button[aria-pressed=true]{border-color:var(--or);background:#2a1208}
+.semana{margin:22px 0 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.semana h2{margin:0 0 10px;font:400 22px 'Bebas Neue';letter-spacing:.5px}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.dias div{font:11px 'Space Mono';color:var(--dim)}
+.dias i{display:block;margin:4px auto 0;width:30px;height:30px;border-radius:50%;border:2px solid var(--line)}
+.dias .si i{background:var(--or);border-color:var(--or)}
+.dias .hoy i{border-color:var(--am)}
+.semana p{margin:10px 0 0;font-size:14px;color:var(--dim)}
+.pie{margin:26px 0 30px;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:14px}
+.pie a{color:var(--dim)}
+</style>
+<section id="inicio" class="wrap" aria-label="Inicio">
+  <header class="top">
+    <a href="{{ROOT}}" data-track="rima_logo">RapScore <b>MX</b></a>
+    <span class="racha" id="racha" hidden></span>
+  </header>
+  <div class="hero">
+    <h1>Rima la <span>palabra</span></h1>
+    <p>Sale una palabra en cada compás. Cierra tu barra con ella antes de que cambie.</p>
+    <div class="ep" id="epAviso" hidden></div>
+  </div>
+  <button class="go" id="btnGo" type="button" aria-describedby="estado">
+    <div><span>Toca y rima</span><small id="goSub">Reto del día</small></div>
+  </button>
+  <div class="estado" id="estado" role="status"></div>
+
+  <div class="ajustes">
+    <div class="fila"><span>Dificultad</span>
+      <div class="seg" id="segDif" role="group" aria-label="Dificultad">
+        <button type="button" data-v="1">Fácil</button><button type="button" data-v="2">Media</button><button type="button" data-v="3">Difícil</button>
+      </div></div>
+    <div class="fila"><span>Velocidad</span>
+      <div class="seg" id="segVel" role="group" aria-label="Velocidad">
+        <button type="button" data-v="lenta">Lenta</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="rapida">Rápida</button>
+      </div></div>
+    <div class="fila"><span>Beat</span><div class="beats" id="beats" role="group" aria-label="Beat"></div></div>
+  </div>
+
+  <div class="semana">
+    <h2>Tu semana</h2>
+    <div class="dias" id="dias"></div>
+    <p id="semanaTxt">Completa una ronda hoy y vuelve mañana: cada día sale un reto nuevo, igual para todos.</p>
+  </div>
+
+  <nav class="pie" aria-label="Más de RapScore">
+    <a href="{{ROOT}}batalla/" data-track="rima_ir_batalla">Batalla contra un rival</a>
+    <a href="{{ROOT}}#freestyle" data-track="rima_ir_lab">Freestyle Lab</a>
+    <a href="{{ROOT}}#ranking" data-track="rima_ir_ranking">Ranking</a>
+    <a href="{{ROOT}}privacidad.html">Privacidad</a>
+  </nav>
+</section>
+
+<!-- ═════════ JUEGO ═════════ -->
+<style>
+#juego{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:max(12px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom))}
+.jtop{display:flex;align-items:center;gap:12px}
+.salir{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-width:44px;min-height:44px;font-size:20px}
+.prog{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .25s linear}
+.mudo{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:44px;padding:0 10px;font:700 12px 'Space Mono'}
+.escena{display:grid;align-content:center;justify-items:center;text-align:center;gap:18px}
+.familia{font:700 13px 'Space Mono';color:var(--dim);min-height:20px}
+.palabra{font:400 clamp(58px,19vw,120px)/.95 'Bebas Neue';letter-spacing:1px;word-break:break-word;max-width:100%}
+.palabra.cuenta{color:var(--am)}
+.palabra.entra{animation:entra .22s ease-out}
+@keyframes entra{from{transform:scale(1.18);opacity:.2}to{transform:none;opacity:1}}
+.tiempos{display:flex;gap:12px}
+.tiempos i{width:16px;height:16px;border-radius:50%;background:var(--line);transition:background .06s}
+.tiempos i.on{background:var(--or)}
+.tiempos i.on.uno{background:var(--am)}
+.sig{font-size:16px;color:var(--dim);min-height:24px}
+.sig b{color:var(--ink);font-weight:600}
+.jpie{text-align:center;font:12px 'Space Mono';color:var(--dim)}
+</style>
+<section id="juego" hidden aria-label="Ronda en curso">
+  <div class="jtop">
+    <button class="salir" id="btnSalir" type="button" aria-label="Salir de la ronda">×</button>
+    <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+    <button class="mudo" id="btnMudo" type="button">Sonido: sí</button>
+  </div>
+  <div class="escena">
+    <div class="familia" id="familia"></div>
+    <div class="palabra" id="palabra" aria-live="polite">Listo</div>
+    <div class="tiempos" id="tiempos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="sig" id="sig"></div>
+  </div>
+  <div class="jpie" id="jpie">Cierra la barra con la palabra</div>
+</section>
+
+<!-- ═════════ FINAL ═════════ -->
+<style>
+#final{padding-bottom:30px}
+#final h2{font:400 clamp(44px,13vw,64px)/.95 'Bebas Neue';margin:22px 0 4px;text-align:center}
+#final h2 span{color:var(--or)}
+.resumen{text-align:center;color:var(--dim);margin:0 0 16px}
+.grupos{display:grid;gap:8px}
+.grupo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px}
+.grupo small{display:block;font:11px 'Space Mono';color:var(--dim)}
+.pregunta{margin:20px 0 0;text-align:center}
+.pregunta p{margin:0 0 10px;font:400 26px 'Bebas Neue';letter-spacing:.5px}
+.opc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opc button{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:56px;font-weight:700;font-size:15px;line-height:1.15}
+.opc button[aria-pressed=true]{background:var(--am);color:#111;border-color:var(--am)}
+.consejo{margin:12px 0 0;min-height:22px;text-align:center;color:var(--am);font-size:15px}
+.acciones{display:grid;gap:10px;margin:18px 0 0}
+.btn{border:0;border-radius:14px;min-height:54px;font:400 24px 'Bebas Neue';letter-spacing:.8px}
+.btn.uno{background:var(--or);color:#fff}
+.btn.dos{background:var(--ink);color:#111}
+.btn.tres{background:none;border:1px solid var(--line);color:var(--ink);font-size:20px}
+.mas{margin:22px 0 0;padding:14px;border:1px dashed #3a3a3a;border-radius:14px;text-align:center}
+.mas a{color:var(--am);font-weight:700}
+.copiado{text-align:center;font:12px 'Space Mono';color:var(--ok);min-height:18px;margin-top:6px}
+</style>
+<section id="final" class="wrap" hidden aria-label="Resultado">
+  <h2>Ronda <span>completa</span></h2>
+  <p class="resumen" id="resumen"></p>
+  <div class="grupos" id="grupos"></div>
+  <div class="pregunta">
+    <p>¿Cuántas cerraste?</p>
+    <div class="opc" id="opc" role="group" aria-label="¿Cuántas cerraste?">
+      <button type="button" data-v="todas">Todas</button><button type="button" data-v="mitad">Más de la mitad</button><button type="button" data-v="trabe">Me trabé</button>
+    </div>
+    <div class="consejo" id="consejo" role="status"></div>
+  </div>
+  <div class="acciones">
+    <button class="btn uno" id="btnOtra" type="button">Nueva ronda</button>
+    <button class="btn dos" id="btnRepetir" type="button">Repetir estas palabras</button>
+    <button class="btn tres" id="btnCompartir" type="button">Reta a un compa</button>
+    <div class="copiado" id="copiado" role="status"></div>
+    <button class="btn tres" id="btnInicio" type="button">Cambiar beat o dificultad</button>
+  </div>
+  <div class="mas">¿Ya te sientes listo? <a href="{{ROOT}}batalla/" data-track="rima_final_batalla">Pelea contra un rival en Batalla →</a></div>
+</section>
+</div>
+
+<script>/*PALABRAS*/</script>
+<script>
+{
+'use strict';
+const ROOT = '{{ROOT}}';
+const $ = s => document.querySelector(s);
+const track = (n, p) => { try { window.rsTrack && window.rsTrack(n, p || {}); } catch (e) {} };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('rp-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('rp-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const UA = navigator.userAgent || '';
+const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|TikTok|musical_ly|Bytedance|Line\//i.test(UA) ? 'yes' : 'no';
+const IOS = /iPhone|iPad|iPod/i.test(UA);
+const qs = new URLSearchParams(location.search);
+
+/* ── fechas locales y reto del día ── */
+const pad = n => String(n).padStart(2, '0');
+const fecha = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const RETO_0 = new Date(2026, 11, 21);  // reto #1 = lunes 21 de diciembre de 2026
+const retoN = () => Math.max(1, Math.floor((new Date(new Date().toDateString()) - RETO_0) / 864e5) + 1);
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function hash(s) { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const mezclar = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ── ajustes ── */
+const VEL = { lenta: { slot: 8, fams: 1 }, normal: { slot: 4, fams: 2 }, rapida: { slot: 2, fams: 4 } };
+const S = Object.assign({ dif: 1, vel: 'normal', beat: 'vinyl-battle' }, store.get('ajustes', {}));
+if (qs.get('dif') && /^[123]$/.test(qs.get('dif'))) S.dif = +qs.get('dif');
+if (VEL[qs.get('vel')]) S.vel = qs.get('vel');
+const EP = (window.RimaPalabras.EPISODIOS || {})[qs.get('ep') || ''] || null;
+const EP_ID = EP ? qs.get('ep') : '';
+if (EP && !qs.get('dif')) S.dif = EP.nivel || S.dif;
+
+/* ── audio: motor del Freestyle Lab ── */
+const FS = window.Freestyle || null;
+const ENG = FS ? new FS.BeatEngine() : null;
+const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { file: ROOT + b.file.replace(/^\.?\//, '') })) : [];
+const RESPALDO = FS ? FS.STYLES_PRACTICE.find(s => s.id === 'boombap') : null;
+if (qs.get('beat') && BEATS.some(b => b.id === qs.get('beat'))) S.beat = qs.get('beat');
+const beatSel = () => BEATS.find(b => b.id === S.beat) || BEATS[0];
+const bajados = new Map();   // id → Promise<ArrayBuffer>
+function prebajar(st) {
+  if (!st || !st.file || bajados.has(st.id)) return;
+  bajados.set(st.id, fetch(st.file).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }));
+  bajados.get(st.id).catch(() => {});
+}
+async function decodificar(st) {
+  ENG.buffers = ENG.buffers || {};
+  if (ENG.buffers[st.id]) return;
+  prebajar(st);
+  const data = (await bajados.get(st.id)).slice(0);
+  const buf = await new Promise((ok, bad) => { const p = ENG.ctx.decodeAudioData(data, ok, bad); if (p && p.then) p.then(ok, bad); });
+  ENG.buffers[st.id] = { buf, off: 0 };
+}
+
+/* ── ronda ── */
+let R = null, ronda = 0, mudo = store.get('mudo', false), raf = 0, ultimaRonda = null, apagado = 0;
+function armarPalabras(modo) {
+  const nf = VEL[S.vel].fams;
+  if (modo === 'episodio') return EP.familias.map(f => f.slice());
+  const r = modo === 'diario' ? rng(hash('rima|' + fecha() + '|' + S.dif)) : Math.random;
+  const fams = window.RimaPalabras.FAMILIAS[S.dif];
+  return mezclar(Object.keys(fams), r).slice(0, nf).map(id => {
+    const l = fams[id].split(',').map(w => w.trim());
+    return [l[0]].concat(mezclar(l.slice(1), r).slice(0, 3));
+  });
+}
+const terminacion = w => window.RimaPalabras.terminacion(w);
+const yaHoyDiario = () => store.get('diario', '') === fecha();
+function modoSiguiente() { return EP && !store.get('ep-' + EP_ID, false) ? 'episodio' : (yaHoyDiario() ? 'libre' : 'diario'); }
+
+async function empezar(opc = {}) {
+  const btn = $('#btnGo');
+  if (R && R.vivo) return;
+  const modo = opc.familias ? opc.modo : modoSiguiente();
+  const familias = opc.familias || armarPalabras(modo);
+  const lista = familias.flatMap((f, fi) => f.map(w => ({ w, fi })));
+  const st = ENG ? beatSel() : null;
+  btn.disabled = true; $('#estado').textContent = 'Cargando beat…';
+  let usado = st;
+  try {
+    if (!ENG) throw new Error('sin motor');
+    clearTimeout(apagado);
+    ENG.init();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    const reanudar = ENG.ctx.resume();
+    try { await decodificar(st); } catch (e) { usado = RESPALDO; track('audio_error', { tipo: 'beat', beat: st.id, in_app: IN_APP }); }
+    await reanudar;
+  } catch (e) {
+    track('audio_error', { tipo: 'motor', in_app: IN_APP });
+    btn.disabled = false; $('#estado').textContent = 'Tu navegador no deja sonar el beat. Ábrelo en Chrome o Safari.';
+    return;
+  }
+  const bpm = usado.bpm, medio = bpm > 115;   // trap: se cuenta a medio tiempo, como en Batalla
+  const slot = modo === 'episodio' ? Math.min(4, VEL[S.vel].slot) : VEL[S.vel].slot;
+  ronda++;
+  R = { vivo: true, modo, familias, lista, slot, medio, bpm, beat: usado.id, total: lista.length * slot, g: -99, t0: Date.now() };
+  ultimaRonda = { modo, familias };
+  ENG.style = usado; ENG.pendingStyle = null;
+  ENG.setBpm(bpm); ENG.setVolume(mudo ? 0 : 0.85);
+  $('#inicio').hidden = true; $('#final').hidden = true; $('#juego').hidden = false;
+  $('#btnMudo').textContent = 'Sonido: ' + (mudo ? 'no' : 'sí');
+  $('#palabra').className = 'palabra cuenta'; $('#palabra').textContent = '¿Listo?';
+  $('#familia').textContent = ''; $('#sig').innerHTML = lista.length ? 'Primera: <b>' + lista[0].w + '</b>' : '';
+  $('#progBar').style.width = '0';
+  $('#jpie').textContent = IOS ? '¿No suena? Quita el modo silencio y sube el volumen' : 'Cierra la barra con la palabra';
+  btn.disabled = false; $('#estado').textContent = '';
+  ENG.start(true);
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle);
+  track('challenge_start', datos({ ronda_n: ronda }));
+}
+function datos(extra) {
+  return Object.assign({ modo: R.modo, ep: EP_ID || '(ninguno)', dificultad: S.dif, velocidad: S.vel, beat: R.beat, bpm: R.bpm,
+    palabras: R.lista.length, reto: retoN(), dias_jugados: (store.get('dias', [])).length, in_app: IN_APP }, extra || {});
+}
+function bucle() {
+  if (!R || !R.vivo) return;
+  const now = ENG.now;
+  while (ENG.events.length && ENG.events[0].t <= now + 0.015) alTiempo(ENG.events.shift());
+  raf = requestAnimationFrame(bucle);
+}
+function alTiempo(ev) {
+  const idx = ev.bar * 4 + ev.beat;      // -4..-1 = cuenta
+  const dots = $('#tiempos').children;
+  if (idx < 0) {
+    const n = -idx;                        // 4,3,2,1
+    $('#palabra').textContent = n === 4 ? '¿Listo?' : String(n);
+    pintar(dots, 4 - n);
+    return;
+  }
+  if (R.medio && idx % 2) return;
+  const g = R.medio ? idx / 2 : idx;
+  R.g = g;
+  if (g >= R.total) return terminar();
+  const i = Math.floor(g / R.slot), dentro = g % R.slot;
+  pintar(dots, g % 4);
+  $('#progBar').style.width = (g / R.total * 100).toFixed(1) + '%';
+  if (dentro === 0) {
+    const it = R.lista[i], el = $('#palabra');
+    el.className = 'palabra'; void el.offsetWidth; el.className = 'palabra entra';
+    el.textContent = it.w;
+    const primeraFam = R.lista.findIndex(x => x.fi === it.fi) === i;
+    const fam = R.familias[it.fi][0];
+    $('#familia').textContent = S.dif === 1 ? 'rima en ' + terminacion(fam) : (primeraFam ? 'familia nueva' : '');
+    const sig = R.lista[i + 1];
+    $('#sig').innerHTML = sig && S.dif < 3 ? 'Sigue: <b>' + sig.w + '</b>' : (sig ? '' : 'Última, ¡ciérrala!');
+  }
+}
+function pintar(dots, k) { for (let j = 0; j < 4; j++) dots[j].className = j === k ? (j === 0 ? 'on uno' : 'on') : ''; }
+
+function apagar(suave) {
+  if (!ENG || !ENG.ctx) return;
+  clearTimeout(apagado);
+  if (suave) { ENG.setVolume(0); apagado = setTimeout(() => ENG.stop(), 700); } else ENG.stop();
+}
+function terminar() {
+  R.vivo = false; cancelAnimationFrame(raf);
+  $('#progBar').style.width = '100%';
+  apagar(true);
+  const hoy = fecha(), dias = store.get('dias', []);
+  if (!dias.includes(hoy)) { dias.push(hoy); store.set('dias', dias.slice(-60)); }
+  if (R.modo === 'diario') store.set('diario', hoy);
+  if (R.modo === 'episodio') store.set('ep-' + EP_ID, true);
+  store.set('rondas', store.get('rondas', 0) + 1);
+  track('challenge_complete', datos({ ronda_n: ronda, segundos: Math.round((Date.now() - R.t0) / 1000) }));
+  mostrarFinal();
+}
+function salir() {
+  if (R && R.vivo) { R.vivo = false; track('challenge_abandon', datos({ tiempo_alcanzado: Math.max(0, R.g), de: R.total })); }
+  cancelAnimationFrame(raf); apagar(false);
+  $('#juego').hidden = true; $('#final').hidden = true; $('#inicio').hidden = false; pintarInicio();
+}
+
+/* ── final ── */
+function mostrarFinal() {
+  $('#juego').hidden = true; $('#final').hidden = false; window.scrollTo(0, 0);
+  const etq = R.modo === 'diario' ? 'Reto del día #' + retoN() : R.modo === 'episodio' ? EP.nombre : 'Ronda libre';
+  $('#resumen').textContent = etq + ' · ' + R.lista.length + ' palabras · ' + ['', 'Fácil', 'Media', 'Difícil'][S.dif];
+  $('#grupos').innerHTML = R.familias.map(f => '<div class="grupo"><small>' + (terminacion(f[0]) ? 'rima en ' + terminacion(f[0]) : 'familia') + '</small>' + f.join(' · ') + '</div>').join('');
+  [...$('#opc').children].forEach(b => b.setAttribute('aria-pressed', 'false'));
+  $('#consejo').textContent = ''; $('#copiado').textContent = '';
+  $('#btnRepetir').textContent = 'Repetir estas palabras';
+}
+const CONSEJO = {
+  todas: () => S.vel !== 'rapida' ? 'Fácil para ti. Prueba la velocidad ' + (S.vel === 'lenta' ? 'normal' : 'rápida') + '.' : (S.dif < 3 ? 'Velocidad rápida dominada. Sube la dificultad.' : 'Nivel máximo. Ya estás para Batalla.'),
+  mitad: () => 'Repite las mismas palabras: la segunda vuelta sale más limpia.',
+  trabe: () => S.vel !== 'lenta' ? 'Baja a velocidad lenta y piensa la barra mientras ves la siguiente palabra.' : 'Lee la palabra que sigue y arma la idea desde el compás anterior.',
+};
+$('#opc').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  [...$('#opc').children].forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $('#consejo').textContent = CONSEJO[b.dataset.v]();
+  store.set('ultimo', b.dataset.v);
+  track('challenge_self_score', datos({ cerro: b.dataset.v }));
+});
+$('#btnOtra').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'nueva' })); empezar(); });
+$('#btnRepetir').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'mismas' })); empezar({ familias: ultimaRonda.familias, modo: ultimaRonda.modo === 'episodio' ? 'episodio' : 'repeticion' }); });
+$('#btnInicio').addEventListener('click', salir);
+$('#btnCompartir').addEventListener('click', async () => {
+  const cerro = store.get('ultimo', '');
+  const que = R.modo === 'diario' ? 'el Reto del día #' + retoN() : R.modo === 'episodio' ? 'las palabras del reel' : 'una ronda';
+  const txt = (cerro === 'todas' ? 'Cerré todas las barras en ' : 'Le entré a ') + que + ' de Rima la palabra (' + ['', 'fácil', 'media', 'difícil'][S.dif] + ', ' + S.vel + '). ¿Tú cuántas cierras?';
+  const metodo = navigator.share ? 'native' : 'whatsapp';
+  const url = 'https://www.rapscoremx.com/rima/?utm_source=' + metodo + '&utm_medium=share&utm_campaign=rima_' + R.modo + (EP_ID ? '&ep=' + EP_ID : '');
+  track('challenge_share', datos({ metodo }));
+  if (navigator.share) { try { await navigator.share({ title: 'Rima la palabra · RapScore MX', text: txt, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(txt + ' ' + url); $('#copiado').textContent = 'Copiado. Pégalo en WhatsApp o Facebook.'; }
+  catch (e) { location.href = 'https://wa.me/?text=' + encodeURIComponent(txt + ' ' + url); }
+});
+
+/* ── inicio ── */
+function racha() {
+  const set = new Set(store.get('dias', [])); let n = 0; const d = new Date();
+  if (!set.has(fecha(d))) d.setDate(d.getDate() - 1);
+  while (set.has(fecha(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function pintarInicio() {
+  const marca = (sel, v) => [...$(sel).children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+  marca('#segDif', S.dif); marca('#segVel', S.vel);
+  $('#beats').innerHTML = BEATS.map(b => '<button type="button" data-v="' + b.id + '" aria-pressed="' + (b.id === S.beat) + '">' + b.name + '<small>' + b.sub + ' · ' + b.bpm + ' BPM</small></button>').join('');
+  const m = modoSiguiente();
+  $('#goSub').textContent = m === 'diario' ? 'Reto del día #' + retoN() : m === 'episodio' ? 'Palabras del reel' : 'Ronda libre';
+  if (EP) { $('#epAviso').hidden = false; $('#epAviso').innerHTML = '<b>Del reel:</b> ' + EP.nombre + '. Juega las mismas palabras que viste en Facebook.'; }
+  const r = racha();
+  $('#racha').hidden = r < 1; $('#racha').textContent = 'Racha: ' + r + (r === 1 ? ' día' : ' días');
+  // semana de lunes a domingo
+  const set = new Set(store.get('dias', [])), hoy = new Date(), lun = new Date(hoy); lun.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
+  let jugados = 0;
+  $('#dias').innerHTML = 'LMMJVSD'.split('').map((l, i) => {
+    const d = new Date(lun); d.setDate(lun.getDate() + i); const f = fecha(d), si = set.has(f); if (si) jugados++;
+    return '<div class="' + (si ? 'si ' : '') + (f === fecha(hoy) ? 'hoy' : '') + '">' + l + '<i></i></div>';
+  }).join('');
+  $('#semanaTxt').textContent = yaHoyDiario()
+    ? (jugados >= 2 ? 'Llevas ' + jugados + ' días esta semana. Mañana sale el reto #' + (retoN() + 1) + '.' : 'Ya hiciste el reto de hoy. Mañana sale el #' + (retoN() + 1) + ', igual para todos.')
+    : 'Completa una ronda hoy y vuelve mañana: cada día sale un reto nuevo, igual para todos.';
+}
+const guardar = () => store.set('ajustes', S);
+$('#segDif').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.dif = +b.dataset.v; guardar(); pintarInicio(); });
+$('#segVel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.vel = b.dataset.v; guardar(); pintarInicio(); });
+$('#beats').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.v === S.beat) return;
+  S.beat = b.dataset.v; guardar(); pintarInicio(); prebajar(beatSel());
+  const st = beatSel(); track('beat_select', { beat: st.id, bpm: st.bpm, in_app: IN_APP });
+});
+$('#btnGo').addEventListener('click', () => empezar());
+$('#btnSalir').addEventListener('click', salir);
+$('#btnMudo').addEventListener('click', () => { mudo = !mudo; store.set('mudo', mudo); ENG && ENG.ctx && ENG.setVolume(mudo ? 0 : 0.85); $('#btnMudo').textContent = 'Sonido: ' + (mudo ? 'no' : 'sí'); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && R && R.vivo) salir(); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a) track('cta_click', { cta: a.dataset.track, section: 'rima' }); });
+
+pintarInicio();
+// El beat (~2 MB) se baja cuando la página ya se pintó, o antes si la persona toca algo: así no frena la primera pantalla.
+const bajarYa = () => prebajar(beatSel());
+addEventListener('pointerdown', bajarYa, { once: true, capture: true });
+if (document.readyState === 'complete') setTimeout(bajarYa, 1200); else addEventListener('load', () => setTimeout(bajarYa, 1200), { once: true });
+track('challenge_view', { modo: modoSiguiente(), ep: EP_ID || '(ninguno)', in_app: IN_APP, dias_jugados: store.get('dias', []).length, utm_campaign: qs.get('utm_campaign') || '(ninguna)' });
+}
+</script>
