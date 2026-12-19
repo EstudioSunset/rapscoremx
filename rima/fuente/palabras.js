@@ -41,6 +41,10 @@
       ifico: 'pacífico,específico,magnífico,terrorífico,prolífico,científico,honorífico,frigorífico',
       erica: 'América,histérica,genérica,quimérica,esférica,numérica,colérica,atmosférica',
       az: 'paz,capaz,voraz,audaz,eficaz,tenaz,disfraz,antifaz,sagaz,rapaz',
+      onico: 'irónico,crónico,armónico,electrónico,icónico,sinfónico,platónico,telefónico,supersónico,histriónico',
+      istico: 'artístico,místico,turístico,estadístico,lingüístico,futurístico,característico,periodístico,humorístico',
+      antico: 'romántico,atlántico,semántico,gigántico,cuántico,pedántico,trasatlántico,nigromántico',
+      itico: 'político,crítico,analítico,paralítico,raquítico,mítico,monolítico,catalítico',
     },
   };
   // Episodios de los reels: misma ronda que vio la gente en Facebook (?ep=<id>). Cada fila = una familia.
@@ -53,7 +57,7 @@
     ] },
   };
   // Cómo se escribe la terminación de cada familia en pantalla ("rima en -ón").
-  const TERM = { on: 'ón', ia: 'ía', eno: 'eño', atico: 'ático', ogico: 'ógico', etico: 'ético', omico: 'ómico', astico: 'ástico', ifico: 'ífico', erica: 'érica' };
+  const TERM = { on: 'ón', ia: 'ía', eno: 'eño', atico: 'ático', ogico: 'ógico', etico: 'ético', omico: 'ómico', astico: 'ástico', ifico: 'ífico', erica: 'érica', onico: 'ónico', istico: 'ístico', antico: 'ántico', itico: 'ítico' };
   const terminacion = palabra => {
     const w = String(palabra).toLowerCase();
     for (const nv of Object.values(FAMILIAS)) for (const [id, l] of Object.entries(nv))
