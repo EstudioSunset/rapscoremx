@@ -45,6 +45,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg button{border:0;background:none;border-radius:9px;min-height:42px;font-weight:600;font-size:15px;color:var(--dim)}
 .seg button[aria-pressed=true]{background:var(--ink);color:#111}
+.cad{margin:-4px 0 0 96px;font-size:14px;line-height:1.35;color:var(--dim)}
+.cad b{color:var(--ink);font-weight:600}
 .beats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x mandatory}
 .beats button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;min-height:44px;text-align:left}
 .beats button small{display:block;font:11px 'Space Mono';color:var(--dim)}
@@ -67,7 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   </header>
   <div class="hero">
     <h1>Rima la <span>palabra</span></h1>
-    <p>Sale una palabra en cada compás. Cierra tu barra con ella antes de que cambie.</p>
+    <p>Sale una palabra al ritmo del beat. Cierra tu barra con ella antes de que cambie.</p>
     <div class="ep" id="epAviso" hidden></div>
   </div>
   <button class="go" id="btnGo" type="button" aria-describedby="estado">
@@ -80,9 +82,10 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="seg" id="segDif" role="group" aria-label="Dificultad">
         <button type="button" data-v="1">Fácil</button><button type="button" data-v="2">Media</button><button type="button" data-v="3">Difícil</button>
       </div></div>
-    <div class="fila"><span>Velocidad</span>
-      <div class="seg" id="segVel" role="group" aria-label="Velocidad">
-        <button type="button" data-v="lenta">Lenta</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="rapida">Rápida</button>
+    <p class="cad" id="cadTxt" role="status"></p>
+    <div class="fila" id="filaRitmo" hidden><span>Ritmo</span>
+      <div class="seg" id="segVel" role="group" aria-label="Ritmo de la ronda">
+        <button type="button" data-v="reel">Como el reel</button><button type="button" data-v="nivel">Por nivel</button>
       </div></div>
     <div class="fila"><span>Beat</span><div class="beats" id="beats" role="group" aria-label="Beat"></div></div>
   </div>
@@ -115,13 +118,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .palabra.cuenta{color:var(--am)}
 .palabra.entra{animation:entra .22s ease-out}
 @keyframes entra{from{transform:scale(1.18);opacity:.2}to{transform:none;opacity:1}}
-.tiempos{display:flex;gap:12px}
+.tiempos{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:300px}
 .tiempos i{width:16px;height:16px;border-radius:50%;background:var(--line);transition:background .06s}
 .tiempos i.on{background:var(--or)}
 .tiempos i.on.uno{background:var(--am)}
 .sig{font-size:16px;color:var(--dim);min-height:24px}
 .sig b{color:var(--ink);font-weight:600}
 .jpie{text-align:center;font:12px 'Space Mono';color:var(--dim)}
+.compas{font:700 13px 'Space Mono';color:var(--dim);min-height:20px}
 </style>
 <section id="juego" hidden aria-label="Ronda en curso">
   <div class="jtop">
@@ -133,6 +137,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="familia" id="familia"></div>
     <div class="palabra" id="palabra" aria-live="polite">Listo</div>
     <div class="tiempos" id="tiempos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="compas" id="compas"></div>
     <div class="sig" id="sig"></div>
   </div>
   <div class="jpie" id="jpie">Cierra la barra con la palabra</div>
@@ -143,44 +148,40 @@ button{font:inherit;color:inherit;cursor:pointer}
 #final{padding-bottom:30px}
 #final h2{font:400 clamp(44px,13vw,64px)/.95 'Bebas Neue';margin:22px 0 4px;text-align:center}
 #final h2 span{color:var(--or)}
-.resumen{text-align:center;color:var(--dim);margin:0 0 16px}
-.grupos{display:grid;gap:8px}
-.grupo{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px}
-.grupo small{display:block;font:11px 'Space Mono';color:var(--dim)}
-.pregunta{margin:20px 0 0;text-align:center}
-.pregunta p{margin:0 0 10px;font:400 26px 'Bebas Neue';letter-spacing:.5px}
-.opc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.opc button{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:56px;font-weight:700;font-size:15px;line-height:1.15}
-.opc button[aria-pressed=true]{background:var(--am);color:#111;border-color:var(--am)}
-.consejo{margin:12px 0 0;min-height:22px;text-align:center;color:var(--am);font-size:15px}
+.pregunta{margin:18px 0 0;text-align:center}
+.pregunta p{margin:0;font:400 30px 'Bebas Neue';letter-spacing:.5px}
+.pregunta small{display:block;color:var(--dim);font-size:15px;margin:2px 0 10px}
+.estrellas{display:flex;justify-content:center;gap:6px}
+.estrellas button{border:0;background:none;min-width:52px;min-height:56px;font-size:42px;line-height:1;color:#3a3a3a;padding:0;touch-action:manipulation}
+.estrellas button.on{color:var(--am)}
+.gracias{min-height:22px;margin:8px 0 0;text-align:center;color:var(--am);font-size:15px}
 .acciones{display:grid;gap:10px;margin:18px 0 0}
 .btn{border:0;border-radius:14px;min-height:54px;font:400 24px 'Bebas Neue';letter-spacing:.8px}
 .btn.uno{background:var(--or);color:#fff}
 .btn.dos{background:var(--ink);color:#111}
 .btn.tres{background:none;border:1px solid var(--line);color:var(--ink);font-size:20px}
-.mas{margin:22px 0 0;padding:14px;border:1px dashed #3a3a3a;border-radius:14px;text-align:center}
-.mas a{color:var(--am);font-weight:700}
+.mini{margin:18px 0 0;display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap}
+.mini button{border:0;background:none;color:var(--dim);text-decoration:underline;min-height:44px;font-size:16px}
 .copiado{text-align:center;font:12px 'Space Mono';color:var(--ok);min-height:18px;margin-top:6px}
 </style>
 <section id="final" class="wrap" hidden aria-label="Resultado">
-  <h2>Ronda <span>completa</span></h2>
-  <p class="resumen" id="resumen"></p>
-  <div class="grupos" id="grupos"></div>
+  <h2>¡<span>Listo</span>!</h2>
   <div class="pregunta">
-    <p>¿Cuántas cerraste?</p>
-    <div class="opc" id="opc" role="group" aria-label="¿Cuántas cerraste?">
-      <button type="button" data-v="todas">Todas</button><button type="button" data-v="mitad">Más de la mitad</button><button type="button" data-v="trabe">Me trabé</button>
+    <p>¿Qué te pareció?</p>
+    <small>Califica las palabras: así sabemos si estuvieron bien.</small>
+    <div class="estrellas" id="estrellas" role="group" aria-label="Califica las palabras de 1 a 5 estrellas">
+      <button type="button" data-v="1" aria-label="1 estrella" aria-pressed="false">★</button><button type="button" data-v="2" aria-label="2 estrellas" aria-pressed="false">★</button><button type="button" data-v="3" aria-label="3 estrellas" aria-pressed="false">★</button><button type="button" data-v="4" aria-label="4 estrellas" aria-pressed="false">★</button><button type="button" data-v="5" aria-label="5 estrellas" aria-pressed="false">★</button>
     </div>
-    <div class="consejo" id="consejo" role="status"></div>
+    <div class="gracias" id="gracias" role="status"></div>
   </div>
   <div class="acciones">
-    <button class="btn uno" id="btnOtra" type="button">Nueva ronda</button>
-    <button class="btn dos" id="btnRepetir" type="button">Repetir estas palabras</button>
-    <button class="btn tres" id="btnCompartir" type="button">Reta a un compa</button>
+    <button class="btn uno" id="btnCompartir" type="button">Comparte con tu clika y rétalos</button>
     <div class="copiado" id="copiado" role="status"></div>
-    <button class="btn tres" id="btnInicio" type="button">Cambiar beat o dificultad</button>
   </div>
-  <div class="mas">¿Ya te sientes listo? <a href="{{ROOT}}batalla/" data-track="rima_final_batalla">Pelea contra un rival en Batalla →</a></div>
+  <div class="mini">
+    <button type="button" id="btnOtra">Otra ronda</button>
+    <button type="button" id="btnInicio">Cambiar nivel o beat</button>
+  </div>
 </section>
 </div>
 
@@ -209,14 +210,34 @@ function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>>
 function hash(s) { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 const mezclar = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/* ── ajustes ── */
-const VEL = { lenta: { slot: 8, fams: 1 }, normal: { slot: 4, fams: 2 }, rapida: { slot: 2, fams: 4 } };
-const S = Object.assign({ dif: 1, vel: 'normal', beat: 'vinyl-battle' }, store.get('ajustes', {}));
+/* ── ajustes ──
+   La dificultad decide las palabras Y el ritmo (decisión de Adn, 19 dic 2026: con una palabra
+   cada 2 tiempos había saturación de rimas). Rondas largas de 32 compases (~1.5 min a 85 BPM):
+   "el tiempo no es limitante, no quieren parar a cada 20 segundos". El BPM nunca cambia.
+   slot = tiempos que dura cada palabra; cada familia trae 4 palabras. */
+const COMPASES = 32;
+const NIVEL = {
+  1: { slot: 16, cad: 'una palabra cada 4 compases', nota: 'Rimas comunes y tiempo de sobra para armar la barra.' },
+  2: { slot: 8,  cad: 'una palabra cada 2 compases', nota: 'Rimas menos obvias, como cae la rima en una barra.' },
+  3: { slot: 4,  cad: 'una palabra por compás', nota: 'Esdrújulas difíciles de rimar en consonante, sin pistas.' },
+};
+Object.values(NIVEL).forEach(n => { n.fams = COMPASES * 4 / n.slot / 4; });   // 2 · 4 · 8 familias
+const S = Object.assign({ dif: 1, beat: 'vinyl-battle' }, store.get('ajustes', {}));
+if (!NIVEL[S.dif]) S.dif = 1;
 if (qs.get('dif') && /^[123]$/.test(qs.get('dif'))) S.dif = +qs.get('dif');
-if (VEL[qs.get('vel')]) S.vel = qs.get('vel');
 const EP = (window.RimaPalabras.EPISODIOS || {})[qs.get('ep') || ''] || null;
 const EP_ID = EP ? qs.get('ep') : '';
 if (EP && !qs.get('dif')) S.dif = EP.nivel || S.dif;
+// "Como el reel" = mismas palabras y mismo ritmo que el video (opción aparte, la de inicio con ?ep=).
+// "Por nivel" = el episodio con el ritmo de la dificultad elegida y solo sus primeras familias.
+let comoReel = !!EP;
+const hayReel = () => !!EP && modoSiguiente() === 'episodio';
+const usaReel = modo => modo === 'episodio' && comoReel;
+const slotPara = modo => usaReel(modo) ? (EP.tiempos || 4) : NIVEL[S.dif].slot;
+const velEtq = modo => usaReel(modo) ? 'reel' : 'nivel';
+function cadenciaTxt(slot) {
+  return slot >= 8 ? 'una cada ' + slot / 4 + ' compases' : slot === 4 ? 'una por compás' : 'una cada ' + slot + ' tiempos';
+}
 
 /* ── audio: motor del Freestyle Lab ── */
 const FS = window.Freestyle || null;
@@ -243,8 +264,8 @@ async function decodificar(st) {
 /* ── ronda ── */
 let R = null, ronda = 0, mudo = store.get('mudo', false), raf = 0, ultimaRonda = null, apagado = 0;
 function armarPalabras(modo) {
-  const nf = VEL[S.vel].fams;
-  if (modo === 'episodio') return EP.familias.map(f => f.slice());
+  const nf = NIVEL[S.dif].fams;
+  if (modo === 'episodio') return (usaReel(modo) ? EP.familias : EP.familias.slice(0, nf)).map(f => f.slice());
   const r = modo === 'diario' ? rng(hash('rima|' + fecha() + '|' + S.dif)) : Math.random;
   const fams = window.RimaPalabras.FAMILIAS[S.dif];
   return mezclar(Object.keys(fams), r).slice(0, nf).map(id => {
@@ -279,17 +300,18 @@ async function empezar(opc = {}) {
     return;
   }
   const bpm = usado.bpm, medio = bpm > 115;   // trap: se cuenta a medio tiempo, como en Batalla
-  const slot = modo === 'episodio' ? Math.min(4, VEL[S.vel].slot) : VEL[S.vel].slot;
+  const slot = opc.slot || slotPara(modo);
+  const vel = opc.vel || velEtq(modo);
   ronda++;
-  R = { vivo: true, modo, familias, lista, slot, medio, bpm, beat: usado.id, total: lista.length * slot, g: -99, t0: Date.now() };
-  ultimaRonda = { modo, familias };
+  R = { vivo: true, modo, familias, lista, slot, vel, medio, bpm, beat: usado.id, total: lista.length * slot, g: -99, t0: Date.now() };
+  ultimaRonda = { modo, familias, slot, vel };
   ENG.style = usado; ENG.pendingStyle = null;
   ENG.setBpm(bpm); ENG.setVolume(mudo ? 0 : 0.85);
   $('#inicio').hidden = true; $('#final').hidden = true; $('#juego').hidden = false;
   $('#btnMudo').textContent = 'Sonido: ' + (mudo ? 'no' : 'sí');
   $('#palabra').className = 'palabra cuenta'; $('#palabra').textContent = '¿Listo?';
   $('#familia').textContent = ''; $('#sig').innerHTML = lista.length ? 'Primera: <b>' + lista[0].w + '</b>' : '';
-  $('#progBar').style.width = '0';
+  $('#progBar').style.width = '0'; $('#compas').textContent = '';
   $('#jpie').textContent = IOS ? '¿No suena? Quita el modo silencio y sube el volumen' : 'Cierra la barra con la palabra';
   btn.disabled = false; $('#estado').textContent = '';
   ENG.start(true);
@@ -297,7 +319,7 @@ async function empezar(opc = {}) {
   track('challenge_start', datos({ ronda_n: ronda }));
 }
 function datos(extra) {
-  return Object.assign({ modo: R.modo, ep: EP_ID || '(ninguno)', dificultad: S.dif, velocidad: S.vel, beat: R.beat, bpm: R.bpm,
+  return Object.assign({ modo: R.modo, ep: EP_ID || '(ninguno)', dificultad: S.dif, velocidad: R.vel, cadencia: R.slot, beat: R.beat, bpm: R.bpm,
     palabras: R.lista.length, reto: retoN(), dias_jugados: (store.get('dias', [])).length, in_app: IN_APP }, extra || {});
 }
 function bucle() {
@@ -312,7 +334,7 @@ function alTiempo(ev) {
   if (idx < 0) {
     const n = -idx;                        // 4,3,2,1
     $('#palabra').textContent = n === 4 ? '¿Listo?' : String(n);
-    pintar(dots, 4 - n);
+    pintar(dots, 4 - n, false);
     return;
   }
   if (R.medio && idx % 2) return;
@@ -320,8 +342,10 @@ function alTiempo(ev) {
   R.g = g;
   if (g >= R.total) return terminar();
   const i = Math.floor(g / R.slot), dentro = g % R.slot;
-  pintar(dots, g % 4);
+  pintar(dots, g % 4, g % R.slot === 0);
   $('#progBar').style.width = (g / R.total * 100).toFixed(1) + '%';
+  const faltan = (R.slot - (g % R.slot)) / 4;
+  $('#compas').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4 + (R.slot > 4 && R.lista[Math.floor(g / R.slot) + 1] ? ' · cambia en ' + Math.ceil(faltan) : '');
   if (dentro === 0) {
     const it = R.lista[i], el = $('#palabra');
     el.className = 'palabra'; void el.offsetWidth; el.className = 'palabra entra';
@@ -333,7 +357,8 @@ function alTiempo(ev) {
     $('#sig').innerHTML = sig && S.dif < 3 ? 'Sigue: <b>' + sig.w + '</b>' : (sig ? '' : 'Última, ¡ciérrala!');
   }
 }
-function pintar(dots, k) { for (let j = 0; j < 4; j++) dots[j].className = j === k ? (j === 0 ? 'on uno' : 'on') : ''; }
+// 4 puntos = tiempos del compás; amarillo = entra palabra nueva.
+function pintar(dots, k, nueva) { for (let j = 0; j < 4; j++) dots[j].className = j === k ? (nueva ? 'on uno' : 'on') : ''; }
 
 function apagar(suave) {
   if (!ENG || !ENG.ctx) return;
@@ -361,32 +386,22 @@ function salir() {
 /* ── final ── */
 function mostrarFinal() {
   $('#juego').hidden = true; $('#final').hidden = false; window.scrollTo(0, 0);
-  const etq = R.modo === 'diario' ? 'Reto del día #' + retoN() : R.modo === 'episodio' ? EP.nombre : 'Ronda libre';
-  $('#resumen').textContent = etq + ' · ' + R.lista.length + ' palabras · ' + ['', 'Fácil', 'Media', 'Difícil'][S.dif];
-  $('#grupos').innerHTML = R.familias.map(f => '<div class="grupo"><small>' + (terminacion(f[0]) ? 'rima en ' + terminacion(f[0]) : 'familia') + '</small>' + f.join(' · ') + '</div>').join('');
-  [...$('#opc').children].forEach(b => b.setAttribute('aria-pressed', 'false'));
-  $('#consejo').textContent = ''; $('#copiado').textContent = '';
-  $('#btnRepetir').textContent = 'Repetir estas palabras';
+  pintarEstrellas(0); $('#gracias').textContent = ''; $('#copiado').textContent = '';
 }
-const CONSEJO = {
-  todas: () => S.vel !== 'rapida' ? 'Fácil para ti. Prueba la velocidad ' + (S.vel === 'lenta' ? 'normal' : 'rápida') + '.' : (S.dif < 3 ? 'Velocidad rápida dominada. Sube la dificultad.' : 'Nivel máximo. Ya estás para Batalla.'),
-  mitad: () => 'Repite las mismas palabras: la segunda vuelta sale más limpia.',
-  trabe: () => S.vel !== 'lenta' ? 'Baja a velocidad lenta y piensa la barra mientras ves la siguiente palabra.' : 'Lee la palabra que sigue y arma la idea desde el compás anterior.',
-};
-$('#opc').addEventListener('click', e => {
+// Cierre pedido por Adn (19 dic 2026): "Listo, ¿qué te pareció?" con estrellas para saber si las
+// palabras estuvieron bien, y compartir para retar a la clika. Se mide una vez por ronda.
+function pintarEstrellas(n) { [...$('#estrellas').children].forEach((b, i) => { b.classList.toggle('on', i < n); b.setAttribute('aria-pressed', String(i + 1 === n)); }); }
+$('#estrellas').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  [...$('#opc').children].forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  $('#consejo').textContent = CONSEJO[b.dataset.v]();
-  store.set('ultimo', b.dataset.v);
-  track('challenge_self_score', datos({ cerro: b.dataset.v }));
+  const n = +b.dataset.v; pintarEstrellas(n);
+  $('#gracias').textContent = n >= 4 ? '¡Gracias! Seguimos con palabras así.' : '¡Gracias! Vamos a mejorar las palabras.';
+  if (!R.calificada) { R.calificada = true; track('challenge_rating', datos({ estrellas: n })); }
 });
 $('#btnOtra').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'nueva' })); empezar(); });
-$('#btnRepetir').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'mismas' })); empezar({ familias: ultimaRonda.familias, modo: ultimaRonda.modo === 'episodio' ? 'episodio' : 'repeticion' }); });
 $('#btnInicio').addEventListener('click', salir);
 $('#btnCompartir').addEventListener('click', async () => {
-  const cerro = store.get('ultimo', '');
   const que = R.modo === 'diario' ? 'el Reto del día #' + retoN() : R.modo === 'episodio' ? 'las palabras del reel' : 'una ronda';
-  const txt = (cerro === 'todas' ? 'Cerré todas las barras en ' : 'Le entré a ') + que + ' de Rima la palabra (' + ['', 'fácil', 'media', 'difícil'][S.dif] + ', ' + S.vel + '). ¿Tú cuántas cierras?';
+  const txt = 'Le entré a ' + que + ' de Rima la palabra en nivel ' + ['', 'fácil', 'medio', 'difícil'][S.dif] + '. ¿Aguantas? Te reto:';
   const metodo = navigator.share ? 'native' : 'whatsapp';
   const url = 'https://www.rapscoremx.com/rima/?utm_source=' + metodo + '&utm_medium=share&utm_campaign=rima_' + R.modo + (EP_ID ? '&ep=' + EP_ID : '');
   track('challenge_share', datos({ metodo }));
@@ -404,7 +419,17 @@ function racha() {
 }
 function pintarInicio() {
   const marca = (sel, v) => [...$(sel).children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
-  marca('#segDif', S.dif); marca('#segVel', S.vel);
+  const reel = hayReel();
+  $('#filaRitmo').hidden = !reel;
+  marca('#segDif', S.dif); marca('#segVel', comoReel ? 'reel' : 'nivel');
+  const st = beatSel(), bpmEf = st ? (st.bpm > 115 ? st.bpm / 2 : st.bpm) : 90;
+  const N = NIVEL[S.dif], conReel = reel && comoReel;
+  const nPal = conReel ? EP.familias.length * 4 : (reel ? Math.min(N.fams, EP.familias.length) : N.fams) * 4;
+  const slot = reel ? slotPara('episodio') : N.slot;
+  const seg = Math.round(nPal * slot * 60 / bpmEf);
+  $('#cadTxt').innerHTML = conReel
+    ? '<b>Como el reel:</b> las ' + nPal + ' palabras del video, ' + cadenciaTxt(slot) + ' · ~' + seg + ' s'
+    : '<b>' + N.cad[0].toUpperCase() + N.cad.slice(1) + '</b> · ' + nPal + ' palabras · ~' + seg + ' s. ' + N.nota;
   $('#beats').innerHTML = BEATS.map(b => '<button type="button" data-v="' + b.id + '" aria-pressed="' + (b.id === S.beat) + '">' + b.name + '<small>' + b.sub + ' · ' + b.bpm + ' BPM</small></button>').join('');
   const m = modoSiguiente();
   $('#goSub').textContent = m === 'diario' ? 'Reto del día #' + retoN() : m === 'episodio' ? 'Palabras del reel' : 'Ronda libre';
@@ -424,7 +449,11 @@ function pintarInicio() {
 }
 const guardar = () => store.set('ajustes', S);
 $('#segDif').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.dif = +b.dataset.v; guardar(); pintarInicio(); });
-$('#segVel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.vel = b.dataset.v; guardar(); pintarInicio(); });
+$('#segVel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  comoReel = b.dataset.v === 'reel';
+  pintarInicio();
+});
 $('#beats').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.dataset.v === S.beat) return;
   S.beat = b.dataset.v; guardar(); pintarInicio(); prebajar(beatSel());
