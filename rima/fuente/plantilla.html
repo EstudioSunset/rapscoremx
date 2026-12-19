@@ -125,6 +125,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sig{font-size:16px;color:var(--dim);min-height:24px}
 .sig b{color:var(--ink);font-weight:600}
 .jpie{text-align:center;font:12px 'Space Mono';color:var(--dim)}
+.compas{font:700 13px 'Space Mono';color:var(--dim);min-height:20px}
 </style>
 <section id="juego" hidden aria-label="Ronda en curso">
   <div class="jtop">
@@ -136,6 +137,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="familia" id="familia"></div>
     <div class="palabra" id="palabra" aria-live="polite">Listo</div>
     <div class="tiempos" id="tiempos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="compas" id="compas"></div>
     <div class="sig" id="sig"></div>
   </div>
   <div class="jpie" id="jpie">Cierra la barra con la palabra</div>
@@ -179,6 +181,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="acciones">
     <button class="btn uno" id="btnOtra" type="button">Nueva ronda</button>
     <button class="btn dos" id="btnRepetir" type="button">Repetir estas palabras</button>
+    <button class="btn tres" id="btnSubir" type="button" hidden>Subir nivel</button>
     <button class="btn tres" id="btnCompartir" type="button">Reta a un compa</button>
     <div class="copiado" id="copiado" role="status"></div>
     <button class="btn tres" id="btnInicio" type="button">Cambiar beat o dificultad</button>
@@ -312,7 +315,7 @@ async function empezar(opc = {}) {
   $('#btnMudo').textContent = 'Sonido: ' + (mudo ? 'no' : 'sí');
   $('#palabra').className = 'palabra cuenta'; $('#palabra').textContent = '¿Listo?';
   $('#familia').textContent = ''; $('#sig').innerHTML = lista.length ? 'Primera: <b>' + lista[0].w + '</b>' : '';
-  $('#progBar').style.width = '0';
+  $('#progBar').style.width = '0'; $('#compas').textContent = '';
   $('#jpie').textContent = IOS ? '¿No suena? Quita el modo silencio y sube el volumen' : 'Cierra la barra con la palabra';
   btn.disabled = false; $('#estado').textContent = '';
   ENG.start(true);
@@ -345,6 +348,7 @@ function alTiempo(ev) {
   const i = Math.floor(g / R.slot), dentro = g % R.slot;
   pintar(dots, g % dots.length, R.slot);
   $('#progBar').style.width = (g / R.total * 100).toFixed(1) + '%';
+  $('#compas').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4;
   if (dentro === 0) {
     const it = R.lista[i], el = $('#palabra');
     el.className = 'palabra'; void el.offsetWidth; el.className = 'palabra entra';
@@ -390,6 +394,14 @@ function mostrarFinal() {
   [...$('#opc').children].forEach(b => b.setAttribute('aria-pressed', 'false'));
   $('#consejo').textContent = ''; $('#copiado').textContent = '';
   $('#btnRepetir').textContent = 'Repetir estas palabras';
+  const sub = siguienteNivel();
+  $('#btnSubir').hidden = !sub; if (sub) $('#btnSubir').textContent = 'Subir nivel: ' + sub.txt;
+}
+// Subir nivel = primero dificultad (Fácil → Media → Difícil); en Difícil, más palabras (4 → 8 → 16).
+function siguienteNivel() {
+  if (S.dif < 3) return { dif: S.dif + 1, vel: S.vel, txt: ['', '', 'Media', 'Difícil'][S.dif + 1] };
+  const orden = ['lenta', 'normal', 'rapida'], i = orden.indexOf(S.vel);
+  return i >= 0 && i < 2 ? { dif: 3, vel: orden[i + 1], txt: VEL[orden[i + 1]].n + ' palabras' } : null;
 }
 const CONSEJO = {
   todas: () => S.dif < 3 ? 'Fácil para ti. Sube la dificultad.' : (R.slot > 2 ? 'Prueba con ' + (R.slot >= 8 ? '8' : '16') + ' palabras: menos tiempo para cada barra.' : 'Nivel máximo. Ya estás para Batalla.'),
@@ -405,6 +417,11 @@ $('#opc').addEventListener('click', e => {
 });
 $('#btnOtra').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'nueva' })); empezar(); });
 $('#btnRepetir').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'mismas' })); empezar({ familias: ultimaRonda.familias, slot: ultimaRonda.slot, vel: ultimaRonda.vel, modo: ultimaRonda.modo === 'episodio' ? 'episodio' : 'repeticion' }); });
+$('#btnSubir').addEventListener('click', () => {
+  const sub = siguienteNivel(); if (!sub) return;
+  track('challenge_replay', datos({ tipo: 'subir' }));
+  S.dif = sub.dif; S.vel = sub.vel; comoReel = false; guardar(); empezar();
+});
 $('#btnInicio').addEventListener('click', salir);
 $('#btnCompartir').addEventListener('click', async () => {
   const cerro = store.get('ultimo', '');
