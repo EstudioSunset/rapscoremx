@@ -1,0 +1,48 @@
+{
+  "fecha": "2026-12-20",
+  "slug": "rap-mexicano-semana-14-20-diciembre-2026",
+  "semana": { "desde": "2026-12-14", "hasta": "2026-12-20" },
+  "titulo": "Rap mexicano esta semana: Malvinas, Flaco del Barrio y Akil Ammar",
+  "descripcion": "La rima de Jony Beltrán sobre las Malvinas sigue dando de qué hablar, Flaco del Barrio festeja 20 años en Hermosillo y Akil Ammar celebra 25 en CDMX.",
+  "intro": "Semana tranquila antes de las fiestas, pero con plática. El cruce por las Malvinas en la final del Mundial de freestyle se volvió tema en México y Argentina. Y dos veteranos celebran aniversario en vivo: Flaco del Barrio en Hermosillo y Akil Ammar en la capital.",
+  "notas": [
+    {
+      "titulo": "Jony Beltrán, Larrix y Aczino: el cruce por las Malvinas que dejó la final del Mundial de freestyle",
+      "fecha": "2026-12-14",
+      "tipo": "batalla",
+      "texto": "Después de la final de la Freestyle World Cup en la Arena CDMX, que Argentina le ganó 5-1 a México, el tema fue un cruce en la ronda de 3 contra 3. Según Infobae y UrbanStreet, Jony Beltrán rimó sobre la derrota argentina en la guerra de las Malvinas y recordó una batalla de 2013 en Argentina donde perdió por mencionarlas. Larrix contestó que le molestaba como argentino y sacó el tema de Texas; Aczino le respondió que Texas está lleno de mexicanos. En redes, la afición se dividió sobre los límites de los temas históricos en una batalla. México había sumado su único punto con Azuky, que le ganó a Mecha.",
+      "artistas": ["Aczino"],
+      "fuentes": [
+        { "nombre": "Infobae", "url": "https://www.infobae.com/teleshow/2026/12/14/burlate-de-las-malvinas-el-cruce-que-sacudio-la-final-de-la-freestyle-world-cup-entre-argentina-y-mexico/" },
+        { "nombre": "UrbanStreet", "url": "https://urbanstreet.com.pe/fms-world-cup/jony-beltran-larrix-cruce-malvinas-final/" },
+        { "nombre": "Minuto Uno", "url": "https://www.minutouno.com/espectaculos/polemica-malvinas-la-final-freestyle-argentina-y-mexico-n6355708" }
+      ],
+      "delicado": false
+    },
+    {
+      "titulo": "Flaco del Barrio celebra 20 años de rap con concierto gratis en Hermosillo",
+      "fecha": "2026-12-19",
+      "tipo": "concierto",
+      "texto": "El rapero sonorense Flaco del Barrio (Iván Celaya) festejó 20 años de carrera el sábado 19 de diciembre con un concierto gratuito en el centro de Hermosillo, en la avenida Sonora 44. Empezó en 2006 con el grupo Barrio Mexicano, que se pausó en 2017, y desde entonces sigue solo. El show fue con banda en vivo, con trompeta, trombón y batería, y canciones de las dos etapas. Hubo invitados locales como Yorking (Homeboys), Campu y Annel Beltrán, y el cierre fue con Capiruchos. Su lanzamiento más reciente es Para qué me invitan.",
+      "artistas": [],
+      "fuentes": [
+        { "nombre": "El Imparcial", "url": "https://www.elimparcial.com/espectaculos/2026/12/18/el-flaco-del-barrio-celebra-20-anos-de-rap/" },
+        { "nombre": "Noro", "url": "https://noro.mx/industrias-creativas/flaco-barrio-rap-hermosillo-sonora/" }
+      ],
+      "delicado": false
+    },
+    {
+      "titulo": "Akil Ammar festeja 25 años de trayectoria en el Multiforo Alicia",
+      "fecha": "2026-12-20",
+      "tipo": "concierto",
+      "texto": "Akil Ammar, una de las voces del rap consciente de la Ciudad de México, se presenta este domingo 20 de diciembre en el Multiforo Alicia. De acuerdo con adn40, el rapero celebra 25 años de trayectoria con esta fecha, y 24 Horas la incluyó en la agenda de conciertos del fin de semana en la capital como la presentación de rap. Las notas no dan hora ni precio.",
+      "artistas": ["Akil Ammar"],
+      "fuentes": [
+        { "nombre": "adn40", "url": "https://www.adn40.mx/tiempo-libre/2026-12-20/conciertos-en-cdmx-este-20-de-diciembre-ricardo-arjona-javiera-mena-y-evento-gratis-en-el-zocalo/" },
+        { "nombre": "24 Horas", "url": "https://24-horas.mx/vida/que-hacer-en-cdmx-estos-son-los-conciertos-que-habra-el-19-y-20-de-diciembre/" }
+      ],
+      "delicado": false
+    }
+  ],
+  "cierre": "¿Aczino o Akil Ammar? Entra a RapScore y califica a los que se movieron esta semana."
+}
