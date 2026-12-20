@@ -1673,8 +1673,8 @@ body.no-hero .ticker { transform: none; margin: 0; width: 100%; }
 </style>
 <script src="letras.js?v=20261011" defer></script>
 <script src="letras-share.js?v=20261017" defer></script>
-<script src="freestyle.js?v=20261011" defer></script>
-<script src="freestyle-ui.js?v=20261017b" defer></script>
+<script src="freestyle.js?v=20261219" defer></script>
+<script src="freestyle-ui.js?v=20261219" defer></script>
 <script type="module" src="duelos.js?v=20261210"></script>
 <script src="barra.js?v=20261210" defer></script>
 <style>
@@ -1712,6 +1712,11 @@ body.no-hero .ticker { transform: none; margin: 0; width: 100%; }
 .duel-pulse .dp-empty { display: block; grid-column: 1 / -1; font-size: 13px; line-height: 1.5; border: 0; }
 .duel-note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .nh-sub-m { display: none; }
+/* Jugar a Rima la palabra (19 dic 2026, decisión de Adn: destacar Jugar sin quitar el ranking).
+   En escritorio el botón principal va en .nh-ctas; .nh-play es la versión de celular. */
+.nh-play { display: none; }
+.nh-how { background: none; border: 0; padding: 0; color: var(--accent2); font: inherit; text-decoration: underline; cursor: pointer; }
+a.nh-btn { text-decoration: none; }
 /* Resultado del duelo: % de duelos ganados por cada uno (dic 2026) */
 .duel-bars { margin: 10px 0 2px; display: grid; gap: 8px; }
 .duel-bar { display: grid; grid-template-columns: minmax(0, 9em) 1fr 3.2em; gap: 10px; align-items: center; font-size: 14px; }
@@ -2019,6 +2024,12 @@ body .pop-list li { font-size: 15px; }
      En celular el hero es solo título + una línea; los botones los cubre la barra de abajo (barra.js). */
   .nh-hero .nh-sub, .nh-hero .nh-ctas, .nh-hero .nh-stats { display: none; }
   .nh-sub-m { display: block; margin-top: 10px; font-size: 15px; line-height: 1.5; color: #cfc9bf; }
+  .nh-play { display: flex; flex-direction: column; justify-content: center; gap: 2px; margin-top: 14px; min-height: 64px; padding: 10px 18px;
+    background: var(--accent); color: #000; text-decoration: none; border: 2px solid var(--accent); }
+  .nh-play:active { filter: brightness(1.1); }
+  .nh-play-t { font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1; letter-spacing: 1px; }
+  .nh-play-t::after { content: " ›"; }
+  .nh-play-s { font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 600; line-height: 1.3; }
   .nh-how { background: none; border: 0; padding: 0; color: var(--accent2); font: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; }
   .nh-hero-inner { padding: 18px 16px 14px; }
   .nh-title { font-size: 42px; }
@@ -2071,11 +2082,12 @@ body .pop-list li { font-size: 15px; }
   <div class="nh-hero-inner">
     <span class="nh-kicker">Lo decidimos todos</span>
     <h1 class="nh-title">El ranking<br><em>del rap mexicano.</em></h1>
-    <p class="nh-sub-m">Aquí no decide un jurado: decides tú. Empieza con un duelo. <button type="button" class="nh-how" data-track="hero_como_funciona_m" onclick="document.getElementById('welcomeModal').classList.add('open')">¿Cómo funciona?</button></p>
-    <p class="nh-sub">Califica a los raperos mexicanos del 1 al 10 en Flow, Lírica, Contenido, Versatilidad, Hooks e Impacto. Sin jurado ni favoritos: el ranking sale de los votos de la gente.</p>
+    <p class="nh-sub-m">Aquí no decide un jurado: decides tú. <button type="button" class="nh-how" data-track="hero_como_funciona_m" onclick="document.getElementById('welcomeModal').classList.add('open')">¿Cómo funciona?</button></p>
+    <a class="nh-play" href="rima/" data-track="home_jugar_rima"><span class="nh-play-t">Jugar a Rima la palabra</span><span class="nh-play-s">Beats de la casa · gratis y sin cuenta</span></a>
+    <p class="nh-sub">Califica a los raperos mexicanos del 1 al 10 en Flow, Lírica, Contenido, Versatilidad, Hooks e Impacto. Sin jurado ni favoritos: el ranking sale de los votos de la gente. <button type="button" class="nh-how" data-track="hero_como_funciona" onclick="document.getElementById('welcomeModal').classList.add('open')">¿Cómo funciona?</button></p>
     <div class="nh-ctas">
-      <button type="button" class="nh-btn" data-track="hero_ver_ranking" onclick="scrollToRanking()">Ver ranking <span aria-hidden="true">›</span></button>
-      <button type="button" class="nh-btn ghost" data-track="hero_como_funciona" onclick="document.getElementById('welcomeModal').classList.add('open')">Cómo funciona</button>
+      <a class="nh-btn" href="rima/" data-track="home_jugar_rima">Jugar a Rima la palabra <span aria-hidden="true">›</span></a>
+      <button type="button" class="nh-btn ghost" data-track="hero_ver_ranking" onclick="scrollToRanking()">Ver ranking</button>
     </div>
     <div class="nh-stats" id="nhStats"></div>
   </div>
@@ -2377,6 +2389,7 @@ body .pop-list li { font-size: 15px; }
       <a href="#" onclick="openSuggest();return false">Agregar rapero</a>
       <a href="#letras" onclick="goTo('letras');return false">Letras</a>
       <a href="#freestyle" onclick="goTo('freestyle');return false">Freestyle Lab</a>
+      <a href="mc-calavera/" data-track="footer_mc_calavera">Desafía a MC Calavera · Muy pronto</a>
       <a href="privacidad.html">Aviso de privacidad</a>
     </div>
     <div class="sf-social">

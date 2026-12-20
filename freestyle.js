@@ -143,7 +143,8 @@
   // del servidor (contributors/{uid}.ratings, validado en firestore.rules), no del celular.
   // El loop se corta por BPM × compases y se salta el silencio inicial de los MP3, así que repite sin brincos.
   // Los beats en archivo no permiten cambiar el BPM (cambiaría el tono).
-  const UNLOCK_RATINGS = 5;
+  // Dic 2026: Adn quitó el candado (antes se pedían 5 calificaciones). Con 0 todos los beats de la casa quedan libres.
+  const UNLOCK_RATINGS = 0;
   const HOUSE_PRODUCER = 'RapScore MX';   // crédito de los beats de la casa
   // Beats completos exportados desde el DAW: el compás 1 empieza en el segundo 0 (offset 0) y el BPM es el del productor.
   // Se repite de loopFrom a loopTo (compases) para saltar la intro suave y el fade final.

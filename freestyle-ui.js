@@ -125,7 +125,7 @@
     const need = F.UNLOCK_RATINGS, done = Math.min(r, need), all = F.HOUSE_BEATS.every(unlocked);
     h.hidden = false;
     h.innerHTML = all
-      ? `<b>Beats de la casa desbloqueados</b><span>${F.HOUSE_PRODUCER ? 'Producidos por ' + escH(F.HOUSE_PRODUCER) + '. ' : ''}Gracias por calificar.</span>`
+      ? `<b>Beats de la casa</b><span>${F.HOUSE_PRODUCER ? 'Beats originales de ' + escH(F.HOUSE_PRODUCER) + '. ' : ''}${need ? 'Gracias por calificar.' : 'Libres para todos.'}</span>`
       : `<b>🔒 Beats de la casa</b><span>${F.HOUSE_PRODUCER ? 'Beats originales de ' + escH(F.HOUSE_PRODUCER) + '. ' : 'Beats originales. '}Se desbloquean al calificar ${need} raperos.</span>
          <div class="fl-house-bar"><i style="width:${done / need * 100}%"></i></div>
          <span class="fl-house-n">${window.RS_USER ? `Llevas ${done} de ${need}` : 'Necesitas una cuenta para calificar'}</span>
