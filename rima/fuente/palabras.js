@@ -50,10 +50,22 @@
   // Episodios de los reels: misma ronda que vio la gente en Facebook (?ep=<id>). Cada fila = una familia.
   // tiempos = cuántos tiempos dura cada palabra en el video (opción "Como el reel"; 4 = una por compás).
   // Con 4/8/16 palabras el episodio usa esa cadencia y solo las primeras familias.
+  // libre: true = formato "¿Aguantas 32 barras?": una palabra suelta cada 4 compases (no son familias
+  //   de rima; cada fila trae 1 palabra y el jugador rima con ella sus 4 barras). Solo "Como el reel".
+  // beat = beat de la casa más parecido al del video (provisional hasta tener el loop del reel).
+  // Las palabras salen de los datos del reel en Drive (codex/proyecto/props/*.json, 21 dic 2026).
   const EPISODIOS = {
     calavera: { nombre: 'Rima la palabra con MC Calavera', nivel: 2, tiempos: 4, familias: [
       ['abismo', 'mismo', 'cinismo', 'sismo'], ['locura', 'altura', 'basura', 'armadura'],
       ['momento', 'cemento', 'talento', 'viento'], ['madrugada', 'mirada', 'espada', 'nada'],
+    ] },
+    // Reel "¿Aguantas 32 barras?" · Dusty Breakbeat 87 BPM (props/rima-32.json)
+    'rima-32-calavera': { nombre: '¿Aguantas 32 barras?', nivel: 1, tiempos: 16, libre: true, beat: 'vinyl-battle', familias: [
+      ['fuego'], ['calle'], ['sueño'], ['vida'], ['miedo'], ['barrio'], ['corazón'], ['libertad'],
+    ] },
+    // Reel "¿Aguantas 32 barras?" versión Trapsoul · 75 BPM (props/trapsoul.json)
+    'rima-trapsoul': { nombre: '¿Aguantas 32 barras? · Trapsoul', nivel: 1, tiempos: 16, libre: true, beat: 'guitar-loop', familias: [
+      ['luna'], ['beso'], ['distancia'], ['frío'], ['silencio'], ['herida'], ['perdón'], ['amanecer'],
     ] },
   };
   // Cómo se escribe la terminación de cada familia en pantalla ("rima en -ón").

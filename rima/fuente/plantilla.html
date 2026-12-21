@@ -230,7 +230,7 @@ const EP_ID = EP ? qs.get('ep') : '';
 if (EP && !qs.get('dif')) S.dif = EP.nivel || S.dif;
 // "Como el reel" = mismas palabras y mismo ritmo que el video (opción aparte, la de inicio con ?ep=).
 // "Por nivel" = el episodio con el ritmo de la dificultad elegida y solo sus primeras familias.
-let comoReel = !!EP;
+let comoReel = !!EP;   // con EP.libre siempre queda en "Como el reel"
 const hayReel = () => !!EP && modoSiguiente() === 'episodio';
 const usaReel = modo => modo === 'episodio' && comoReel;
 const slotPara = modo => usaReel(modo) ? (EP.tiempos || 4) : NIVEL[S.dif].slot;
@@ -245,6 +245,7 @@ const ENG = FS ? new FS.BeatEngine() : null;
 const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { file: ROOT + b.file.replace(/^\.?\//, '') })) : [];
 const RESPALDO = FS ? FS.STYLES_PRACTICE.find(s => s.id === 'boombap') : null;
 if (qs.get('beat') && BEATS.some(b => b.id === qs.get('beat'))) S.beat = qs.get('beat');
+else if (EP && EP.beat && BEATS.some(b => b.id === EP.beat)) S.beat = EP.beat;   // el del reel (no se guarda si no lo cambian)
 const beatSel = () => BEATS.find(b => b.id === S.beat) || BEATS[0];
 const bajados = new Map();   // id → Promise<ArrayBuffer>
 function prebajar(st) {
@@ -352,7 +353,8 @@ function alTiempo(ev) {
     el.textContent = it.w;
     const primeraFam = R.lista.findIndex(x => x.fi === it.fi) === i;
     const fam = R.familias[it.fi][0];
-    $('#familia').textContent = S.dif === 1 ? 'rima en ' + terminacion(fam) : (primeraFam ? 'familia nueva' : '');
+    $('#familia').textContent = R.familias[it.fi].length === 1 ? 'Palabra ' + (i + 1) + ' de ' + R.lista.length + ' · rima con ella'
+      : S.dif === 1 ? 'rima en ' + terminacion(fam) : (primeraFam ? 'familia nueva' : '');
     const sig = R.lista[i + 1];
     $('#sig').innerHTML = sig && S.dif < 3 ? 'Sigue: <b>' + sig.w + '</b>' : (sig ? '' : 'Última, ¡ciérrala!');
   }
@@ -420,11 +422,11 @@ function racha() {
 function pintarInicio() {
   const marca = (sel, v) => [...$(sel).children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
   const reel = hayReel();
-  $('#filaRitmo').hidden = !reel;
+  $('#filaRitmo').hidden = !reel || !!EP.libre;   // palabras sueltas: solo "Como el reel"
   marca('#segDif', S.dif); marca('#segVel', comoReel ? 'reel' : 'nivel');
   const st = beatSel(), bpmEf = st ? (st.bpm > 115 ? st.bpm / 2 : st.bpm) : 90;
   const N = NIVEL[S.dif], conReel = reel && comoReel;
-  const nPal = conReel ? EP.familias.length * 4 : (reel ? Math.min(N.fams, EP.familias.length) : N.fams) * 4;
+  const nPal = conReel ? EP.familias.reduce((a, f) => a + f.length, 0) : (reel ? Math.min(N.fams, EP.familias.length) : N.fams) * 4;
   const slot = reel ? slotPara('episodio') : N.slot;
   const seg = Math.round(nPal * slot * 60 / bpmEf);
   $('#cadTxt').innerHTML = conReel
