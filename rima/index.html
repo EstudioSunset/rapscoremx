@@ -317,6 +317,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   // libre: true = formato "¿Aguantas 32 barras?": una palabra suelta cada 4 compases (no son familias
   //   de rima; cada fila trae 1 palabra y el jugador rima con ella sus 4 barras). Solo "Como el reel".
   // beat = beat de la casa más parecido al del video (provisional hasta tener el loop del reel).
+  // beatReel: true = ese beat SÍ es el del video; sin esto el hub avisa «Beat alternativo».
   // Las palabras salen de los datos del reel en Drive (codex/proyecto/props/*.json, 21 dic 2026).
   const EPISODIOS = {
     calavera: { nombre: 'Rima la palabra con MC Calavera', nivel: 2, tiempos: 4, familias: [
@@ -351,6 +352,7 @@ const ROOT = '../';
 // HUB = esta misma página armada como centro de entrenamiento (/entrena/): agrega modalidad y duración.
 // En /rima/ vale false y el juego se comporta igual que siempre. Lo pone build.js.
 const HUB = false;
+const VP = /*VP*/false;   // copia de vista previa: al compartir no manda la URL pública
 const $ = s => document.querySelector(s);
 const track = (n, p) => { try { window.rsTrack && window.rsTrack(n, p || {}); } catch (e) {} };
 const store = {
@@ -390,8 +392,14 @@ if (!HUB || !DURS.includes(S.dur)) S.dur = 32;
 const famsN = () => S.dur / NIVEL[S.dif].slot;          // familias de 4 palabras: con 32 compases, 2 · 4 · 8
 if (!NIVEL[S.dif]) S.dif = 1;
 if (qs.get('dif') && /^[123]$/.test(qs.get('dif'))) S.dif = +qs.get('dif');
-const EP = HUB ? null : (window.RimaPalabras.EPISODIOS || {})[qs.get('ep') || ''] || null;
-const EP_ID = EP ? qs.get('ep') : '';
+const EP_PIDE = qs.get('ep') || (VP && location.hash.startsWith('#ep-') ? location.hash.slice(4) : '');
+const EP = Object.hasOwn(window.RimaPalabras.EPISODIOS || {}, EP_PIDE) ? window.RimaPalabras.EPISODIOS[EP_PIDE] : null;
+const EP_ID = EP ? EP_PIDE : '';
+// Hub: el link de un reel abre su episodio listo para jugarse, aunque ya lo haya jugado antes.
+// Se suelta al terminarlo o al cambiar modo, nivel o duración (ya no sería la ronda del reel).
+let epHub = HUB && !!EP;
+if (epHub) S.mod = 'rima';
+if (HUB && /^[01]$/.test(qs.get('apoyo') || '')) S.guia = +qs.get('apoyo');
 if (EP && !qs.get('dif')) S.dif = EP.nivel || S.dif;
 // "Como el reel" = mismas palabras y mismo ritmo que el video (opción aparte, la de inicio con ?ep=).
 // "Por nivel" = el episodio con el ritmo de la dificultad elegida y solo sus primeras familias.
@@ -456,8 +464,9 @@ function armarPalabras(modo) {
 const terminacion = w => window.RimaPalabras.terminacion(w);
 const yaHoyDiario = () => store.get('diario', '') === fecha();
 function modoSiguiente() {
+  if (epHub) return 'episodio';
   if (HUB && (S.mod !== 'rima' || S.dur !== 32)) return 'libre';   // el reto del día es igual para todos: 32 compases
-  return EP && !store.get('ep-' + EP_ID, false) ? 'episodio' : (yaHoyDiario() ? 'libre' : 'diario'); }
+  return !HUB && EP && !store.get('ep-' + EP_ID, false) ? 'episodio' : (yaHoyDiario() ? 'libre' : 'diario'); }
 
 async function empezar(opc = {}) {
   const btn = $('#btnGo');
@@ -485,7 +494,7 @@ async function empezar(opc = {}) {
   const slot = opc.slot || slotPara(modo);
   const vel = opc.vel || velEtq(modo);
   ronda++;
-  R = { vivo: true, modo, familias, lista, slot, vel, medio, bpm, beat: usado.id, mod: S.mod, dur: S.dur, total: lista.length ? lista.length * slot : S.dur * 4, g: -99, t0: Date.now() };
+  R = { vivo: true, modo, familias, lista, slot, vel, medio, bpm, beat: usado.id, mod: S.mod, dif: S.dif, dur: modo === 'episodio' ? lista.length * slot / 4 : S.dur, total: lista.length ? lista.length * slot : S.dur * 4, g: -99, t0: Date.now() };
   ultimaRonda = { modo, familias, slot, vel };
   ENG.style = usado; ENG.pendingStyle = null;
   ENG.setBpm(bpm); ENG.setVolume(mudo ? 0 : 0.85);
@@ -495,7 +504,7 @@ async function empezar(opc = {}) {
   $('#palabra').className = 'palabra cuenta'; $('#palabra').style.fontSize = ''; $('#palabra').textContent = '¿Listo?';
   $('#familia').textContent = ''; $('#sig').innerHTML = lista.length ? 'Primera: <b>' + lista[0].w + '</b>' : 'Sin palabras: tú llevas el tema';
   $('#progBar').style.width = '0'; $('#compas').textContent = '';
-  $('#jpie').textContent = IOS ? '¿No suena? Quita el modo silencio y sube el volumen' : lista.length ? 'Cierra la barra con la palabra' : 'Suelta lo que traigas';
+  $('#jpie').textContent = IOS ? '¿No suena? Quita el modo silencio y sube el volumen' : !lista.length ? 'Suelta lo que traigas' : S.mod === 'libre' ? 'Palabra de apoyo: úsala o ignórala' : 'Cierra la barra con la palabra';
   btn.disabled = false; $('#estado').textContent = '';
   ENG.start(true);
   cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle);
@@ -528,8 +537,12 @@ function alTiempo(ev) {
   pintar(dots, g % 4, g % R.slot === 0);
   $('#progBar').style.width = (g / R.total * 100).toFixed(1) + '%';
   const faltan = (R.slot - (g % R.slot)) / 4;
-  if (HUB) $('#compasHub').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4;
-  else $('#compas').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4 + (R.slot > 4 && R.lista[Math.floor(g / R.slot) + 1] ? ' · cambia en ' + Math.ceil(faltan) : '');
+  if (HUB) {
+    $('#compasHub').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4;
+    const c = Math.ceil(faltan);         // los 4 puntos son el pulso; este texto avisa cuándo cambia la palabra
+    $('#compas').textContent = !R.lista.length || R.slot <= 4 ? '' : c === 1 ? 'Último compás' : (i + 1 < R.lista.length ? 'Cambio en ' : 'Termina en ') + c + ' compases';
+  }
+  if (!HUB) $('#compas').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4 + (R.slot > 4 && R.lista[Math.floor(g / R.slot) + 1] ? ' · cambia en ' + Math.ceil(faltan) : '');
   if (!R.lista.length) {               // Libre sin palabras: solo el conteo de barras
     if (g % 4 === 0) { const n = g / 4 + 1; ponPalabra(String(n)); $('#familia').textContent = 'Tu barra'; $('#sig').textContent = n % 4 === 0 ? 'Cierra la cuarta' : ''; }
     return;
@@ -568,7 +581,7 @@ function terminar() {
   const hoy = fecha(), dias = store.get('dias', []);
   if (!dias.includes(hoy)) { dias.push(hoy); store.set('dias', dias.slice(-60)); }
   if (R.modo === 'diario') store.set('diario', hoy);
-  if (R.modo === 'episodio') store.set('ep-' + EP_ID, true);
+  if (R.modo === 'episodio') { store.set('ep-' + EP_ID, true); epHub = false; }
   store.set('rondas', store.get('rondas', 0) + 1);
   track('challenge_complete', datos({ ronda_n: ronda, segundos: Math.round((Date.now() - R.t0) / 1000) }));
   mostrarFinal();
@@ -616,18 +629,41 @@ if (HUB) {
   $('#btnVolver').addEventListener('click', () => { vista('home'); $('#btnAjustar').focus({ preventScroll: true }); });
   $('#btnVolver2').addEventListener('click', salir);
 }
-$('#btnCompartir').addEventListener('click', async () => {
+$('#btnCompartir').addEventListener('click', () => HUB ? compartirHub() : compartirRima());
+async function compartirRima() {
   const que = R.modo === 'diario' ? 'el Reto del día #' + retoN() : R.modo === 'episodio' ? 'las palabras del reel' : 'una ronda';
-  let txt = 'Le entré a ' + que + ' de Rima la palabra en nivel ' + ['', 'fácil', 'medio', 'difícil'][S.dif] + '. ¿Aguantas? Te reto:';
-  if (HUB && R.mod === 'imposible') txt = 'Le entré al Nivel Imposible de RapScore MX: ' + R.dur + ' barras. ¿Aguantas? Te reto:';
-  if (HUB && R.mod === 'libre') txt = 'Me aventé ' + R.dur + ' barras libres en RapScore MX. ¿Tú cuántas aguantas?';
+  const txt = 'Le entré a ' + que + ' de Rima la palabra en nivel ' + ['', 'fácil', 'medio', 'difícil'][S.dif] + '. ¿Aguantas? Te reto:';
   const metodo = navigator.share ? 'native' : 'whatsapp';
-  const url = 'https://www.rapscoremx.com/' + (HUB ? 'entrena/?modo=' + R.mod + '&dur=' + R.dur + '&' : 'rima/?') + 'utm_source=' + metodo + '&utm_medium=share&utm_campaign=' + (HUB ? 'hub_' + R.mod : 'rima_' + R.modo) + (EP_ID ? '&ep=' + EP_ID : '');
+  const url = 'https://www.rapscoremx.com/rima/?utm_source=' + metodo + '&utm_medium=share&utm_campaign=rima_' + R.modo + (EP_ID ? '&ep=' + EP_ID : '');
   track('challenge_share', datos({ metodo }));
   if (navigator.share) { try { await navigator.share({ title: 'Rima la palabra · RapScore MX', text: txt, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(txt + ' ' + url); $('#copiado').textContent = 'Copiado. Pégalo en WhatsApp o Facebook.'; }
   catch (e) { location.href = 'https://wa.me/?text=' + encodeURIComponent(txt + ' ' + url); }
-});
+}
+
+// Hub: el link lleva la misma configuración de la ronda (modo, nivel, duración, beat y apoyo) o el mismo episodio.
+// Se mide aparte: share_tap = tocó el botón, challenge_share = compartió o copió, share_cancel = cerró el menú.
+async function compartirHub() {
+  const nom = $('.mod[data-v=' + R.mod + '] b').textContent, ep = R.modo === 'episodio';
+  const q = new URLSearchParams(ep ? { ep: EP_ID } : { modo: R.mod, dur: R.dur });
+  if (!ep && R.mod === 'rima') q.set('dif', R.dif);
+  if (!ep && R.mod === 'libre') q.set('apoyo', R.lista.length ? 1 : 0);
+  q.set('beat', S.beat);
+  const con = navigator.share ? 'native' : 'copiar';
+  q.set('utm_source', con); q.set('utm_medium', 'share'); q.set('utm_campaign', 'hub_' + (ep ? 'episodio' : R.mod));
+  const txt = ep ? 'Me aventé las palabras del reel «' + EP.nombre + '». Te reto:'
+    : 'Me aventé ' + R.dur + ' compases en ' + nom + (R.mod === 'rima' ? ' (' + ['', 'fácil', 'media', 'difícil'][R.dif] + ')' : '') + '. Juega con mi configuración, ¿aguantas?';
+  const url = 'https://www.rapscoremx.com/entrena/?' + q;
+  track('share_tap', datos({ metodo: con }));
+  if (navigator.share && !VP) {
+    try { await navigator.share({ title: nom + ' · RapScore MX', text: txt, url }); track('challenge_share', datos({ metodo: 'native' })); return; }
+    catch (e) { if (e && e.name === 'AbortError') { track('share_cancel', datos({ metodo: 'native' })); return; } }
+  }
+  try {
+    await navigator.clipboard.writeText(VP ? txt : txt + ' ' + url); track('challenge_share', datos({ metodo: 'copiar' }));
+    $('#copiado').textContent = VP ? 'Texto copiado. El link se agrega cuando se publique.' : 'Copiado. Pégalo en WhatsApp o Facebook.';
+  } catch (e) { $('#copiado').textContent = VP ? txt : txt + ' ' + url; }
+}
 
 /* ── inicio ── */
 function racha() {
@@ -654,21 +690,28 @@ function pintarInicio() {
     $('#app').dataset.mod = S.mod;
     marca('#mods', S.mod); marca('#segDur', S.dur); marca('#segGuia', S.guia);
     $('#filaDif').hidden = S.mod !== 'rima'; $('#filaGuia').hidden = S.mod !== 'libre';
+    const compases = epHub ? nPal * slot / 4 : S.dur, cada = S.mod === 'rima' ? N.slot / 4 : 4;
+    const cuenta = S.mod === 'libre' && !S.guia ? '' : ' <b>' + S.dur / cada + ' palabras · ' + S.dur + ' compases.</b>';
     const que = S.mod === 'rima' ? N.cad[0].toUpperCase() + N.cad.slice(1) + '.</b> ' + N.nota
-      : S.mod === 'imposible' ? 'Una palabra larga cada 4 compases.</b> El beat va normal; lo difícil es la palabra.'
+      : S.mod === 'imposible' ? 'Una esdrújula cada 4 compases.</b> El beat va normal; lo difícil es la palabra.'
       : S.guia ? 'Una palabra de apoyo cada 4 compases.</b> Úsala o ignórala.' : 'Sin palabras.</b> Solo ves en qué barra vas.';
-    $('#cadTxt').innerHTML = '<b>' + que;
+    $('#cadTxt').innerHTML = epHub ? '<b>Ronda del reel:</b> ' + nPal + ' palabras · ' + compases + ' compases. Si cambias nivel o duración, juegas otra ronda.' : '<b>' + que + cuenta;
     const dibujo = $('.mod[data-v=' + S.mod + '] svg').outerHTML, nom = $('.mod[data-v=' + S.mod + '] b').textContent;
     document.querySelectorAll('.modoNom').forEach(e => { e.innerHTML = dibujo + nom; });
     $('#ajTxt').textContent = (S.mod === 'rima' ? ['', 'Fácil', 'Media', 'Difícil'][S.dif] : S.mod === 'imposible' ? 'Cada 4 compases' : S.guia ? 'Con apoyo' : 'Sin palabras') + ' ›';
-    $('#brief').textContent = (modoSiguiente() === 'diario' ? 'Reto del día #' + retoN() + ' · ' : '') + (st ? st.name + ' · ' + st.bpm + ' BPM · ' : '') + S.dur + ' compases';
-    HUB_SUB = 'Empezar · ' + mmss(S.dur * 4 * 60 / bpmEf);
+    $('#brief').textContent = (modoSiguiente() === 'diario' ? 'Reto del día #' + retoN() + ' · ' : '') + (st ? st.name + ' · ' + st.bpm + ' BPM · ' : '') + compases + ' compases';
+    $('#ajTxt').textContent = epHub ? 'Como el reel ›' : $('#ajTxt').textContent;
+    HUB_SUB = 'Empezar · ' + mmss(compases * 4 * 60 / bpmEf);
   }
   $('#beats').innerHTML = BEATS.map(b => '<button type="button" data-v="' + b.id + '" aria-pressed="' + (b.id === S.beat) + '">' + (HUB ? '<span>' + (b.id === S.beat ? '✓ ' : '') + b.name + '</span>' : b.name) + '<small>' + (HUB ? '' : b.sub + ' · ') + b.bpm + ' BPM</small></button>').join('');
   const m = modoSiguiente();
   $('#goSub').textContent = m === 'diario' ? 'Reto del día #' + retoN() : m === 'episodio' ? 'Palabras del reel' : 'Ronda libre';
   if (HUB) $('#goSub').textContent = HUB_SUB;
-  if (EP) { $('#epAviso').hidden = false; $('#epAviso').innerHTML = '<b>Del reel:</b> ' + EP.nombre + '. Juega las mismas palabras que viste en Facebook.'; }
+  if (HUB) {
+    $('#epAviso').hidden = !epHub && !(EP_PIDE && !EP);
+    $('#epAviso').innerHTML = epHub ? '<b>Del reel: ' + EP.nombre + '</b> Las mismas palabras, con el mismo ritmo.' + (EP.beatReel && S.beat === EP.beat ? '' : ' Beat alternativo.')
+      : '<b>Ese episodio no está disponible.</b> Elige un modo y arma otra ronda.';
+  } else if (EP) { $('#epAviso').hidden = false; $('#epAviso').innerHTML = '<b>Del reel:</b> ' + EP.nombre + '. Juega las mismas palabras que viste en Facebook.'; }
   const r = racha();
   $('#racha').hidden = r < 1; $('#racha').textContent = 'Racha: ' + r + (r === 1 ? ' día' : ' días');
   // semana de lunes a domingo
@@ -683,11 +726,11 @@ function pintarInicio() {
     : 'Completa una ronda hoy y vuelve mañana: cada día sale un reto nuevo, igual para todos.';
 }
 const guardar = () => store.set(HUB ? 'hub' : 'ajustes', HUB ? S : { dif: S.dif, beat: S.beat });
-$('#segDif').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.dif = +b.dataset.v; guardar(); pintarInicio(); });
+$('#segDif').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.dif = +b.dataset.v; epHub = false; guardar(); pintarInicio(); });
 if (HUB) {
   const elige = (sel, k, num) => $(sel).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    S[k] = num ? +b.dataset.v : b.dataset.v; guardar(); pintarInicio();
+    S[k] = num ? +b.dataset.v : b.dataset.v; epHub = false; guardar(); pintarInicio();
     if (k === 'mod') track('mode_select', { modalidad: S.mod, in_app: IN_APP });
   });
   elige('#mods', 'mod'); elige('#segDur', 'dur', 1); elige('#segGuia', 'guia', 1);

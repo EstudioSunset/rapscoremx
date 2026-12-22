@@ -93,7 +93,7 @@ if (vp) {
   // freestyle.js con los beats en MP3 (el visor no revisa M4A)
   const fsjs = fs.readFileSync(path.join(repo, 'freestyle.js'), 'utf8').replace(/beats\/([A-Za-z-]+)\.m4a/g, 'beats/$1.mp3');
   let html = pagina({ root: '', med, banner, robots: '<meta name="robots" content="noindex">', hub: process.argv.includes('--hub') })
-    .replace(`freestyle.js?v=${V}`, 'freestyle.js');
+    .replace(`freestyle.js?v=${V}`, 'freestyle.js').replace('/*VP*/false', 'true');
   fs.writeFileSync(path.join(vp, 'index.html'), html);
   fs.writeFileSync(path.join(vp, 'freestyle.js'), fsjs);
   if (process.argv.includes('--hub')) copiarHub(vp);

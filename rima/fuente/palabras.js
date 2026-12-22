@@ -53,6 +53,7 @@
   // libre: true = formato "¿Aguantas 32 barras?": una palabra suelta cada 4 compases (no son familias
   //   de rima; cada fila trae 1 palabra y el jugador rima con ella sus 4 barras). Solo "Como el reel".
   // beat = beat de la casa más parecido al del video (provisional hasta tener el loop del reel).
+  // beatReel: true = ese beat SÍ es el del video; sin esto el hub avisa «Beat alternativo».
   // Las palabras salen de los datos del reel en Drive (codex/proyecto/props/*.json, 21 dic 2026).
   const EPISODIOS = {
     calavera: { nombre: 'Rima la palabra con MC Calavera', nivel: 2, tiempos: 4, familias: [

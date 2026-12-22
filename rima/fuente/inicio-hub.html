@@ -53,6 +53,8 @@ html,body{background:#060709;color:var(--ink);font:16px/1.35 Arial,'Liberation S
 .app .go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;cursor:pointer}
 .app .go svg{width:18px;height:18px}
 .estado{text-align:center;font-size:14px;color:var(--am);padding-bottom:6px}.estado:empty{display:none}
+.ep{margin:12px 0 0;padding:10px 12px;border:1px solid var(--ac);border-radius:10px;background:color-mix(in srgb,var(--ac) 12%,var(--panel));font-size:15px}
+.ep b{display:block}
 /* juego */
 .app #juego{max-width:470px;margin:auto;background:var(--bg);padding:max(9px,env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));grid-template-rows:auto 1fr auto auto}
 .app .jtop{display:grid;grid-template-columns:auto 1fr auto;gap:12px 8px}
@@ -60,6 +62,7 @@ html,body{background:#060709;color:var(--ink);font:16px/1.35 Arial,'Liberation S
 .app .salir,.app .mudo{border-radius:10px;font:700 14px Arial,sans-serif;border-color:var(--line)}
 .app .prog{grid-column:1/-1;order:1;background:#30333d}
 .jdat{grid-column:1/-1;order:2;display:flex;justify-content:space-between;font-size:15px}.jdat span{color:var(--dim)}
+.app .escena .compas{min-height:22px}
 .app .compas{font:700 15px Arial,sans-serif;color:var(--ink)}
 .app .escena{grid-template-columns:minmax(0,1fr);gap:14px;margin:0 -16px;padding:0 16px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--ac) 12%,var(--bg)),transparent 72%)}
 .app .familia{font:700 15px Arial,sans-serif;color:var(--ac)}
@@ -84,6 +87,8 @@ html,body{background:#060709;color:var(--ink);font:16px/1.35 Arial,'Liberation S
 .app .mini{margin-top:0}.app .mini button{color:var(--ink);font-weight:700;text-decoration:none}
 @media(max-height:700px){.top{height:50px}.app .hero h1{font-size:38px}.app .hero{min-height:134px}.app .mod{min-height:99px;padding:9px}.lab{margin:10px 0 7px}.sticker{width:92px;height:92px}.stats{margin:10px 0;padding:9px 6px}}
 @media(min-height:760px){.app .hero{min-height:180px}.app .hero h1{margin-top:18px}.app .mod{padding:15px 13px}}
+/* pantallas muy bajas (teléfono acostado): el botón deja de estar fijo para no tapar nada */
+@media(max-height:440px){.app .barra{position:static;transform:none;width:auto;margin:16px -16px 0}.app #inicio,.app #final{padding-bottom:0}.app .escena{gap:4px}.app .jpie{display:none}.app .palabra{font-size:44px}.app #juego{overflow-y:auto}}
 </style>
 <section id="inicio" class="wrap" aria-label="Inicio">
  <div id="vHome">
@@ -92,6 +97,7 @@ html,body{background:#060709;color:var(--ink);font:16px/1.35 Arial,'Liberation S
     <a href="{{ROOT}}#ranking" data-track="hub_ir_ranking"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 26v-9h5v9zM14 26V9h5v17zM24 26V4h5v22z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> Ranking</a>
   </header>
   <div class="hero"><h1>Entrena <em>tu flow</em></h1><p>Desde el primer beat.<br>Sin registro.</p></div>
+  <div class="ep" id="epAviso" role="status" hidden></div>
   <span class="lab" id="labMods">Elige tu modo</span>
   <div class="mods" id="mods" role="group" aria-labelledby="labMods">
     <button class="mod" type="button" data-v="rima"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 5h23v16H16l-8 6 1-6H4z M9 11h13M9 15h8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><b>Rima la palabra</b><small>Cierra la barra con la palabra.</small></button>
@@ -127,7 +133,7 @@ html,body{background:#060709;color:var(--ink);font:16px/1.35 Arial,'Liberation S
   <span class="lab">Duración en compases</span><div class="seg" id="segDur" role="group" aria-label="Duración en compases">
     <button type="button" data-v="16">16</button><button type="button" data-v="32">32</button><button type="button" data-v="64">64</button></div>
   <p class="cad" id="cadTxt" role="status"></p>
-  <div id="filaRitmo" hidden><div id="segVel"></div></div><div id="epAviso" hidden></div>
+  <div id="filaRitmo" hidden><div id="segVel"></div></div>
   <span class="lab">Beat</span><div class="beats" id="beats" role="group" aria-label="Beat"></div>
  </div>
  <div class="barra">
