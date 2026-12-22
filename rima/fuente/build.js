@@ -1,6 +1,5 @@
 // Desde la raíz del repo:  node rima/fuente/validar.js && node rima/fuente/build.js .
-// Escribe rima/index.html y entrena/index.html (no editarlos a mano). Las dos salen de plantilla.html:
-// /entrena/ cambia la pantalla de inicio por inicio-hub.html y prende HUB (modalidades y duración).
+// Escribe rima/index.html (no editarlo a mano). El piloto V1 del hub (HUB, inicio-hub.html) solo sale con --vista-previa <carpeta> --hub.
 // Con --vista-previa <carpeta> [--hub] escribe además una copia sin medición, con freestyle.js y los beats al lado (para probarla fuera del sitio).
 const fs = require('fs'), path = require('path');
 const d = __dirname, repo = process.argv[2];
@@ -78,12 +77,7 @@ const sitio = pagina({ root: '../', med: MEDICION, banner: '', robots: '' });
 fs.mkdirSync(path.join(repo, 'rima'), { recursive: true });
 fs.writeFileSync(path.join(repo, 'rima', 'index.html'), sitio);
 console.log('rima/index.html', sitio.length, 'bytes');
-// noindex mientras sea prueba: se quita cuando Adn decida lanzarlo (y se agrega a PAGINAS_FIJAS del sitemap).
-const hub = pagina({ root: '../', med: MEDICION, banner: '', robots: '<meta name="robots" content="noindex">', hub: true });
-fs.mkdirSync(path.join(repo, 'entrena'), { recursive: true });
-fs.writeFileSync(path.join(repo, 'entrena', 'index.html'), hub);
-copiarHub(path.join(repo, 'entrena'));
-console.log('entrena/index.html', hub.length, 'bytes');
+// Desde la V2 (rama hub-v2) /entrena/ es una app aparte: la arma entrena/fuente/build.js.
 
 if (vp) {
   fs.mkdirSync(path.join(vp, 'beats'), { recursive: true });

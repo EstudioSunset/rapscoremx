@@ -1,22 +1,24 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Entrena tu flow: práctica de freestyle gratis | RapScore MX</title>
-<meta name="description" content="Practica freestyle desde el celular: elige modalidad, nivel, beat y duración. Rima la palabra, Nivel Imposible y modo libre. Gratis y sin registro.">
+<meta name="description" content="Practica freestyle desde el celular: elige tu beat, elige tus palabras y cierra la barra. Beats originales, reto del día y sin registro.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://www.rapscoremx.com/entrena/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RapScore MX">
 <meta property="og:locale" content="es_MX">
 <meta property="og:title" content="Entrena tu flow en RapScore MX">
-<meta property="og:description" content="Elige modalidad, suelta el beat y cierra la barra. Gratis y sin registro.">
+<meta property="og:description" content="Elige tu beat, elige tus palabras y cierra la barra. Gratis y sin registro.">
 <meta property="og:url" content="https://www.rapscoremx.com/entrena/">
 <meta property="og:image" content="https://www.rapscoremx.com/images/og-rapscore.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../images/rs-favicon.png">
+<link rel="preload" href="letras/barlow-condensed-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=20261222">
 <!-- ═══ MEDICIÓN: igual que index.html (GA4 G-D6QMGC5N67 vía Firebase + Microsoft Clarity) ═══ -->
 <script>
 window.RS_SITIO = true;
@@ -73,250 +75,95 @@ try {
 </script>
 
 <script src="../freestyle.js?v=20261219"></script>
-<style>
-:root{--bg:#0a0a0a;--panel:#151515;--line:#2a2a2a;--ink:#f4f1ea;--dim:#a7a29a;--or:#ff3c00;--am:#ffcc00;--ok:#3ddc84;color-scheme:dark}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
-body{min-height:100dvh;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--am);outline-offset:2px}
-[hidden]{display:none!important}
-.mono{font-family:'Space Mono',monospace}
-.wrap{max-width:520px;margin:0 auto;padding:0 18px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
 </head>
 <body>
 <div class="app" id="app">
 
-
-<link rel="preload" href="fuentes/BarlowCondensed_700Bold_Italic.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="hub01.css?v=20261221">
-<style>
-/* Hub de entrenamiento (HUB01). Colores, letras y arte de ChatGPT Diseño: hub/hub01.css (HUB01-D v1).
-   Aquí solo va el acomodo de las pantallas, tomado de su maqueta (demo.css). */
-html,body{background:#060709;color:var(--ink);font:16px/1.35 Arial,'Liberation Sans',sans-serif}
-.app{max-width:470px;margin:auto;min-height:100dvh;background:var(--bg)}
-.app .wrap{max-width:none;padding:0 16px}
-.app svg{height:21px;width:21px;vertical-align:middle;flex:none}
-.app button{touch-action:manipulation}
-#inicio{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;justify-content:space-between;height:60px;border-bottom:1px solid #292b31}
-.top img{width:138px;display:block}
-.top a{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
-.top a svg{width:16px}
-.app .hero{margin:0 -16px;padding:0 16px;min-height:153px}
-.app .hero h1{margin:10px 0 9px}.app .hero em{display:block;font-size:1.28em}
-.app .hero p{font-size:15px}
-.app .hero:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#0d0e11 12%,#0d0e11de 35%,transparent 62%)}
-.app h2{font:italic 700 38px/1 var(--display);text-transform:uppercase;letter-spacing:-.5px;margin:0}
-.lab{display:block;margin:15px 0 10px;font-weight:700;font-size:15px}
-.mods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.app .mod svg{width:25px;height:25px}
-.app .mod small svg{width:15px;height:15px;margin-right:5px}
-.action{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700}
-.action span+span{color:var(--ac)}
-.brief{margin:7px 2px 0;font-size:14px;color:var(--dim)}
-.cab{display:flex;align-items:center;justify-content:space-between;gap:8px;height:62px}
-.cab i{width:44px}
-.square{display:grid;place-items:center;min-width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.mode{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ac);font:700 18px var(--display);letter-spacing:.5px;text-transform:uppercase}
-.mode svg{color:var(--ac)}
-.ajustes .lab{margin:18px 0 7px}
-.seg{display:flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.seg button{flex:1;border:0;background:none;border-radius:7px;font-size:16px}
-.cad{margin:10px 0 0;font-size:15px;color:var(--dim)}.cad b{color:var(--ink)}
-.beats{display:grid;gap:6px}
-.beats button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px;text-align:left}
-.beats small{font-size:14px;color:var(--dim);white-space:nowrap}
-.semana,.rank{margin:26px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.app .semana h2,.app .rank h2{font-size:26px;margin-bottom:10px}
-.semana h2{display:flex;justify-content:space-between;align-items:center}
-.racha{font:700 14px Arial,sans-serif;letter-spacing:0;text-transform:none;color:var(--am)}
-.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
-.dias div{font-size:13px;color:var(--dim)}
-.dias i{display:block;margin:4px auto 0;width:30px;height:30px;border-radius:50%;border:2px solid var(--line)}
-.dias .si i{background:var(--ac);border-color:var(--ac)}.dias .hoy i{border-color:var(--am)}
-.semana p,.rank p{margin:10px 0 0;font-size:15px;color:var(--dim)}.rank p{margin:0 0 6px}
-.rank a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px;color:var(--ink);font-weight:700}
-.pie{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:0 18px;font-size:14px}
-.pie a{color:var(--dim);display:inline-flex;align-items:center;min-height:44px}
-.app .barra{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:4;width:min(100%,470px);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-.app .go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;cursor:pointer}
-.app .go svg{width:18px;height:18px}
-.estado{text-align:center;font-size:14px;color:var(--am);padding-bottom:6px}.estado:empty{display:none}
-.ep{margin:12px 0 0;padding:10px 12px;border:1px solid var(--ac);border-radius:10px;background:color-mix(in srgb,var(--ac) 12%,var(--panel));font-size:15px}
-.ep b{display:block}
-/* juego */
-.app #juego{max-width:470px;margin:auto;background:var(--bg);padding:max(9px,env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));grid-template-rows:auto 1fr auto auto}
-.app .jtop{display:grid;grid-template-columns:auto 1fr auto;gap:12px 8px}
-.app .salir{width:44px;font-size:20px!important}
-.app .salir,.app .mudo{border-radius:10px;font:700 14px Arial,sans-serif;border-color:var(--line)}
-.app .prog{grid-column:1/-1;order:1;background:#30333d}
-.jdat{grid-column:1/-1;order:2;display:flex;justify-content:space-between;font-size:15px}.jdat span{color:var(--dim)}
-.app .escena .compas{min-height:22px}
-.app .compas{font:700 15px Arial,sans-serif;color:var(--ink)}
-.app .escena{grid-template-columns:minmax(0,1fr);gap:14px;margin:0 -16px;padding:0 16px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--ac) 12%,var(--bg)),transparent 72%)}
-.app .familia{font:700 15px Arial,sans-serif;color:var(--ac)}
-.app .palabra.cuenta{color:var(--am)}
-.app .tiempos{gap:7px;max-width:none}
-.app .tiempos i{height:9px;width:28px;border-radius:3px;background:#464955}
-.app .tiempos i.on.uno{background:var(--am)}
-.app .sig{font-size:17px}
-.app .jpie{font:14px Arial,sans-serif;padding:10px 0}
-/* cierre */
-.app #final{text-align:center;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-.sticker{width:130px;height:130px;margin:6px auto 2px;display:block;object-fit:contain}
-.app #final h2{font:italic 700 54px/1 var(--display);margin:0;text-transform:uppercase}
-.stats{display:flex;justify-content:space-evenly;margin:14px 0;padding:14px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.stats b{display:block;color:var(--ac);font:italic 700 34px/1.15 var(--display)}.stats span{font-size:14px}
-.app .pregunta{margin-top:16px}.app .pregunta p{font:700 17px Arial,sans-serif;letter-spacing:0}
-.app .pregunta small{display:none}
-.app .estrellas button{color:#999ead}.app .estrellas button.on{color:var(--am)}
-.app .gracias{margin:2px 0 0;color:var(--dim)}
-.app .acciones{margin-top:12px}
-.app #final .btn.uno{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:700 16px Arial,sans-serif;text-transform:none;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px}
-.app .mini{margin-top:0}.app .mini button{color:var(--ink);font-weight:700;text-decoration:none}
-@media(max-height:700px){.top{height:50px}.app .hero h1{font-size:38px}.app .hero{min-height:134px}.app .mod{min-height:99px;padding:9px}.lab{margin:10px 0 7px}.sticker{width:92px;height:92px}.stats{margin:10px 0;padding:9px 6px}}
-@media(min-height:760px){.app .hero{min-height:180px}.app .hero h1{margin-top:18px}.app .mod{padding:15px 13px}}
-/* pantallas muy bajas (teléfono acostado): el botón deja de estar fijo para no tapar nada */
-@media(max-height:440px){.app .barra{position:static;transform:none;width:auto;margin:16px -16px 0}.app #inicio,.app #final{padding-bottom:0}.app .escena{gap:4px}.app .jpie{display:none}.app .palabra{font-size:44px}.app #juego{overflow-y:auto}}
-</style>
-<section id="inicio" class="wrap" aria-label="Inicio">
- <div id="vHome">
+<section id="inicio" class="vista">
   <header class="top">
-    <a href="../" data-track="hub_logo"><img src="arte/firma.svg" alt="RapScore MX" width="138"></a>
-    <a href="../#ranking" data-track="hub_ir_ranking"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 26v-9h5v9zM14 26V9h5v17zM24 26V4h5v22z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> Ranking</a>
+    <a href="../" data-track="hub_logo"><img src="arte/firma.svg" alt="RapScore MX" width="122" height="32"></a>
+    <a href="../#ranking" data-track="hub_ir_ranking">Ranking</a>
   </header>
-  <div class="hero"><h1>Entrena <em>tu flow</em></h1><p>Desde el primer beat.<br>Sin registro.</p></div>
-  <div class="ep" id="epAviso" role="status" hidden></div>
-  <span class="lab" id="labMods">Elige tu modo</span>
-  <div class="mods" id="mods" role="group" aria-labelledby="labMods">
-    <button class="mod" type="button" data-v="rima"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 5h23v16H16l-8 6 1-6H4z M9 11h13M9 15h8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><b>Rima la palabra</b><small>Cierra la barra con la palabra.</small></button>
-    <button class="mod" type="button" data-v="imposible"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M17 3h10l-9 10h8L10 30l4-12H6z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/></svg><b>Nivel Imposible</b><small>Esdrújulas al mismo tempo.</small></button>
-    <button class="mod" type="button" data-v="libre"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 15v3m5-9v14m5-19v24m5-17v10m5-14v18m5-12v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><b>Libre</b><small>Tú eliges si quieres palabras.</small></button>
-    <button class="mod" type="button" data-v="cuatro" disabled><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 10h24l-6-6m6 6-6 6M29 22H5l6-6m-6 6 6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><b>Reto 4×4</b><small><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M7 14h18v14H7z M11 14V9a5 5 0 1 1 10 0v5 M16 20v3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Muy pronto</small></button>
+  <div class="escena"><p class="dice" id="dice">Yo pongo la palabra. Tú cierra la barra.</p><img src="arte/mc-escucha.webp" alt="MC Calavera escucha el beat con la mano en el audífono" class="cabecea"></div>
+  <div class="cuerpo">
+    <h1 id="titulo">Rima la palabra</h1>
+    <div class="renglon" id="iniBeat">
+      <button class="redondo" id="btnOir" type="button"><svg class="pl" aria-hidden="true" viewBox="0 0 18 18"><path d="M4 1.5v15L16.5 9z" fill="currentColor"/></svg><svg class="pa" aria-hidden="true" viewBox="0 0 18 18"><path d="M4 2h3.6v14H4zM10.4 2H14v14h-3.6z" fill="currentColor"/></svg></button>
+      <div><b id="iniNom"></b><span id="iniSub"></span></div>
+      <button class="liga" type="button" data-ir="beats" aria-label="Cambiar beat">Cambiar</button>
+    </div>
+    <div class="renglon"><div><span id="iniPal"></span></div><button class="liga" type="button" data-ir="palabras" id="btnPal" aria-label="Cambiar palabras">Cambiar</button></div>
+    <button class="cta" id="btnGo" type="button"><span>Empezar</span><span id="iniDur"></span></button>
+    <p class="estado" id="estado" role="status" style="padding-top:10px"></p>
   </div>
-  <button class="action" id="btnAjustar" type="button"><span>Ajustar ronda</span><span id="ajTxt"></span></button>
-  <p class="brief" id="brief"></p>
-  <div class="semana">
-    <h2>Tu semana <span class="racha" id="racha" hidden></span></h2>
-    <div class="dias" id="dias"></div>
-    <p id="semanaTxt"></p>
-  </div>
-  <div class="rank">
-    <h2>El ranking lo deciden los fans</h2>
-    <p>Tu práctica no cambia los votos.</p>
-    <a href="../#ranking" data-track="hub_ir_ranking">Ver ranking</a><a href="../#votar" data-track="hub_ir_votar">Votar</a>
-  </div>
-  <nav class="pie" aria-label="Más de RapScore">
+  <nav class="menu" aria-label="Más formas de entrenar">
+    <button type="button" id="btnReto"><span class="t">Reto del día</span><span id="retoTxt"></span></button>
+    <button type="button" data-ir="aprende"><span class="t">Cómo se juega</span><span>Míralo en tres pasos</span></button>
+    <div class="apagado"><span class="t">Reto 4x4</span><span>Muy pronto</span></div>
+  </nav>
+  <footer class="pie">
     <a href="../batalla/" data-track="hub_ir_batalla">Batalla de Freestyle</a>
     <a href="../noticias/" data-track="hub_ir_noticias">Rap News</a>
     <a href="../privacidad.html">Privacidad</a>
-  </nav>
- </div>
- <div id="vAjustes" class="ajustes" hidden>
-  <header class="cab"><button class="square" id="btnVolver" type="button" aria-label="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M27 16H5L16 5M5 16l11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="mode modoNom"></div><i></i></header>
-  <h2>Arma tu ronda</h2>
-  <div id="filaDif"><span class="lab">Nivel</span><div class="seg" id="segDif" role="group" aria-label="Nivel">
-    <button type="button" data-v="1">Fácil</button><button type="button" data-v="2">Media</button><button type="button" data-v="3">Difícil</button></div></div>
-  <div id="filaGuia" hidden><span class="lab">Palabras</span><div class="seg" id="segGuia" role="group" aria-label="Palabras de apoyo">
-    <button type="button" data-v="0">Sin palabras</button><button type="button" data-v="1">De apoyo</button></div></div>
-  <span class="lab">Duración en compases</span><div class="seg" id="segDur" role="group" aria-label="Duración en compases">
-    <button type="button" data-v="16">16</button><button type="button" data-v="32">32</button><button type="button" data-v="64">64</button></div>
-  <p class="cad" id="cadTxt" role="status"></p>
-  <div id="filaRitmo" hidden><div id="segVel"></div></div>
-  <span class="lab">Beat</span><div class="beats" id="beats" role="group" aria-label="Beat"></div>
- </div>
- <div class="barra">
-    <div class="estado" id="estado" role="status"></div>
-    <button class="go" id="btnGo" type="button"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M8 4l20 12L8 28z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/></svg><span id="goSub">Empezar</span></button>
- </div>
+  </footer>
 </section>
 
-<!-- ═════════ JUEGO ═════════ -->
-<style>
-#juego{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:max(12px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom))}
-.jtop{display:flex;align-items:center;gap:12px}
-.salir{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-width:44px;min-height:44px;font-size:20px}
-.prog{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .25s linear}
-.mudo{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-height:44px;padding:0 10px;font:700 12px 'Space Mono'}
-.escena{display:grid;align-content:center;justify-items:center;text-align:center;gap:18px}
-.familia{font:700 13px 'Space Mono';color:var(--dim);min-height:20px}
-.palabra{font:400 clamp(58px,19vw,120px)/.95 'Bebas Neue';letter-spacing:1px;white-space:nowrap}
-.palabra.cuenta{color:var(--am)}
-.palabra.entra{animation:entra .22s ease-out}
-@keyframes entra{from{transform:scale(1.18);opacity:.2}to{transform:none;opacity:1}}
-.tiempos{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:300px}
-.tiempos i{width:16px;height:16px;border-radius:50%;background:var(--line);transition:background .06s}
-.tiempos i.on{background:var(--or)}
-.tiempos i.on.uno{background:var(--am)}
-.sig{font-size:16px;color:var(--dim);min-height:24px}
-.sig b{color:var(--ink);font-weight:600}
-.jpie{text-align:center;font:12px 'Space Mono';color:var(--dim)}
-.compas{font:700 13px 'Space Mono';color:var(--dim);min-height:20px}
-</style>
-<section id="juego" hidden aria-label="Ronda en curso">
-  <div class="jtop">
-    <button class="salir" id="btnSalir" type="button" aria-label="Salir de la ronda">×</button>
-    <div class="mode modoNom"></div>
-    <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
-    <button class="mudo" id="btnMudo" type="button">Sonido: sí</button>
-    <div class="jdat"><div class="compas" id="compasHub"></div><span id="jbpm"></span></div>
-  </div>
-  <div class="escena">
-    <div class="familia" id="familia"></div>
-    <div class="palabra" id="palabra" aria-live="polite">Listo</div>
-    <div class="tiempos" id="tiempos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="compas" id="compas"></div>
-    <div class="sig" id="sig"></div>
-  </div>
-  <div class="jpie" id="jpie">Cierra la barra con la palabra</div>
-  <button class="go" id="btnPausa" type="button"><span>Pausa</span></button>
+<section id="aprende" class="vista" hidden>
+  <div class="escena"><button class="liga" type="button" id="btnSaltar">Saltar</button><h1 id="apT" tabindex="-1"></h1><img src="arte/mc-senala.webp" alt="MC Calavera te explica" class="cabecea"></div>
+  <div class="barra" id="apBarra" aria-hidden="true"><div></div><div></div><div></div><div></div><span class="pelota"></span></div>
+  <p class="explica" id="apP" aria-live="polite"></p>
+  <div class="abajo"><div class="pasos" id="apPasos"><i></i><i></i><i></i></div><button class="cta sola clara" id="btnSig" type="button">Siguiente</button></div>
 </section>
 
-<!-- ═════════ FINAL ═════════ -->
-<style>
-#final{padding-bottom:30px}
-#final h2{font:400 clamp(44px,13vw,64px)/.95 'Bebas Neue';margin:22px 0 4px;text-align:center}
-#final h2 span{color:var(--or)}
-.pregunta{margin:18px 0 0;text-align:center}
-.pregunta p{margin:0;font:400 30px 'Bebas Neue';letter-spacing:.5px}
-.pregunta small{display:block;color:var(--dim);font-size:15px;margin:2px 0 10px}
-.estrellas{display:flex;justify-content:center;gap:6px}
-.estrellas button{border:0;background:none;min-width:52px;min-height:56px;font-size:42px;line-height:1;color:#3a3a3a;padding:0;touch-action:manipulation}
-.estrellas button.on{color:var(--am)}
-.gracias{min-height:22px;margin:8px 0 0;text-align:center;color:var(--am);font-size:15px}
-.acciones{display:grid;gap:10px;margin:18px 0 0}
-.btn{border:0;border-radius:14px;min-height:54px;font:400 24px 'Bebas Neue';letter-spacing:.8px}
-.btn.uno{background:var(--or);color:#fff}
-.btn.dos{background:var(--ink);color:#111}
-.btn.tres{background:none;border:1px solid var(--line);color:var(--ink);font-size:20px}
-.mini{margin:18px 0 0;display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap}
-.mini button{border:0;background:none;color:var(--dim);text-decoration:underline;min-height:44px;font-size:16px}
-.copiado{text-align:center;font:12px 'Space Mono';color:var(--ok);min-height:18px;margin-top:6px}
-</style>
-<section id="final" class="wrap" hidden aria-label="Resultado">
-  <header class="cab"><button class="square" id="btnVolver2" type="button" aria-label="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M27 16H5L16 5M5 16l11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="mode modoNom"></div><i></i></header><img class="sticker" src="arte/mc.png" alt="" width="130" height="130">
-  <h2>¡<span>Listo</span>!</h2>
-  <div class="stats" id="stats"></div>
-  <div class="pregunta">
-    <p id="pregTxt">¿Qué te pareció?</p>
-    <small id="calTxt">Califica las palabras: así sabemos si estuvieron bien.</small>
-    <div class="estrellas" id="estrellas" role="group" aria-label="Califica las palabras de 1 a 5 estrellas">
-      <button type="button" data-v="1" aria-label="1 estrella" aria-pressed="false">★</button><button type="button" data-v="2" aria-label="2 estrellas" aria-pressed="false">★</button><button type="button" data-v="3" aria-label="3 estrellas" aria-pressed="false">★</button><button type="button" data-v="4" aria-label="4 estrellas" aria-pressed="false">★</button><button type="button" data-v="5" aria-label="5 estrellas" aria-pressed="false">★</button>
-    </div>
-    <div class="gracias" id="gracias" role="status"></div>
+<section id="beats" class="vista" hidden>
+  <header class="cab"><button class="equis" type="button" data-volver aria-label="Volver"><svg aria-hidden="true" viewBox="0 0 22 20"><path d="M10 2L2 10l8 8M2 10h19" stroke="currentColor" stroke-width="2.5" fill="none"/></svg></button><h1 tabindex="-1">Elige tu beat</h1><img src="arte/mc-marca.webp" alt="" class="cabecea"></header>
+  <div class="elige" id="listaBeats"></div>
+  <div class="campo"><div class="trio" id="durs" role="group" aria-label="Duración"><button type="button" data-v="16">16 barras</button><button type="button" data-v="32">32 barras</button><button type="button" data-v="64">64 barras</button></div></div>
+  <div class="abajo fijo"><button class="cta" id="btnAPal" type="button"><span>Elegir palabras</span><span data-dur></span></button></div>
+</section>
+
+<section id="palabras" class="vista" hidden>
+  <header class="cab"><button class="equis" type="button" data-volver aria-label="Volver"><svg aria-hidden="true" viewBox="0 0 22 20"><path d="M10 2L2 10l8 8M2 10h19" stroke="currentColor" stroke-width="2.5" fill="none"/></svg></button><h1 tabindex="-1">Elige tus palabras</h1></header>
+  <h2>Riman entre sí</h2><div class="elige" id="listaRiman"></div>
+  <h2>Cae una sola y tú buscas la rima</h2><div class="elige" id="listaSueltas"></div>
+  <div class="campo" id="campoCada"><p id="cadaT">Palabra nueva cada</p><div class="trio" id="cadas" role="group" aria-labelledby="cadaT"><button type="button" data-v="4">4 barras</button><button type="button" data-v="2">2 barras</button><button type="button" data-v="1">1 barra</button></div></div>
+  <div class="abajo fijo"><button class="cta" id="btnGo2" type="button"><span>Empezar</span><span data-dur></span></button></div>
+</section>
+
+<section id="juego" class="vista" hidden>
+  <div class="jarriba">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <div class="jdat"><b id="jBarra"></b><span id="jDato"></span></div>
+    <div class="grande" id="grande" aria-live="assertive"></div>
   </div>
-  <div class="acciones">
-    <button class="btn uno" id="btnCompartir" type="button">Comparte con tu clika y rétalos</button>
-    <div class="copiado" id="copiado" role="status"></div>
+  <div class="tablero" id="tablero" aria-hidden="true"></div>
+  <div class="jabajo"><img id="jMc" src="arte/mc-marca.webp" alt=""><button class="contorno" id="btnPausa" type="button"><svg class="" aria-hidden="true" viewBox="0 0 18 18"><path d="M4 2h3.6v14H4zM10.4 2H14v14h-3.6z" fill="currentColor"/></svg>Pausa</button></div>
+</section>
+
+<section id="pausa" class="vista" role="dialog" aria-modal="true" aria-labelledby="paT" hidden>
+  <h1 id="paT" tabindex="-1">En pausa</h1><p id="paTxt"></p>
+  <div class="menu">
+    <button type="button" id="paNuevo">Empezar de nuevo</button>
+    <button type="button" id="paBeat">Cambiar beat o palabras</button>
+    <button type="button" id="paMudo"></button>
+    <button type="button" id="paSalir">Salir</button>
   </div>
-  <div class="mini">
-    <button type="button" id="btnInicio">Cambiar de modo</button>
+  <div class="abajo"><button class="cta sola" id="paSeguir" type="button">Seguir</button></div>
+</section>
+
+<section id="final" class="vista" hidden>
+  <div class="escena"><button class="equis" id="fiCerrar" type="button" aria-label="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="2.5" fill="none"/></svg></button><img src="arte/mc-ofrece.webp" alt="MC Calavera te pasa el micrófono"></div>
+  <div class="cuerpo">
+    <h1 id="fiT" tabindex="-1"></h1><p id="fiP"></p>
+    <div class="estrellas"><p id="fiPreg"></p><div id="estrellas" role="group" aria-labelledby="fiPreg"></div></div>
+    <p class="estado" id="gracias" role="status" style="font-size:16px;padding:0"></p>
   </div>
-  <div class="barra"><button class="go" id="btnOtra" type="button"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 13a11 11 0 1 1 0 8M5 5v9h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Otra ronda</span></button></div>
+  <div class="abajo">
+    <button class="cta sola" id="fiOtra" type="button">Otra ronda</button>
+    <button class="contorno" id="fiSube" type="button">Súbele<span id="fiSubeTxt"></span></button>
+    <div class="ligas"><button class="liga" id="fiComparte" type="button">Comparte con tu clika y rétalos</button><button class="liga" id="fiCambia" type="button">Cambiar</button></div>
+    <p class="estado" id="copiado" role="status" style="padding:0"></p>
+  </div>
 </section>
 </div>
 
@@ -407,82 +254,90 @@ html,body{background:#060709;color:var(--ink);font:16px/1.35 Arial,'Liberation S
 {
 'use strict';
 const ROOT = '../';
-// HUB = esta misma página armada como centro de entrenamiento (/entrena/): agrega modalidad y duración.
-// En /rima/ vale false y el juego se comporta igual que siempre. Lo pone build.js.
-const HUB = true;
 const VP = /*VP*/false;   // copia de vista previa: al compartir no manda la URL pública
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const track = (n, p) => { try { window.rsTrack && window.rsTrack(n, p || {}); } catch (e) {} };
-const store = {
+const store = {   // mismas llaves rp-* que /rima/: los días y la racha se comparten
   get(k, d) { try { const v = localStorage.getItem('rp-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('rp-' + k, JSON.stringify(v)); } catch (e) {} }
 };
 const UA = navigator.userAgent || '';
 const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|TikTok|musical_ly|Bytedance|Line\//i.test(UA) ? 'yes' : 'no';
-const IOS = /iPhone|iPad|iPod/i.test(UA);
 const qs = new URLSearchParams(location.search);
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* ── fechas locales y reto del día ── */
+/* ── fechas, azar y reto del día ── */
 const pad = n => String(n).padStart(2, '0');
 const fecha = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-const RETO_0 = new Date(2026, 11, 21);  // reto #1 = lunes 21 de diciembre de 2026
+const RETO_0 = new Date(2026, 11, 21);
 const retoN = () => Math.max(1, Math.floor((new Date(new Date().toDateString()) - RETO_0) / 864e5) + 1);
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function hash(s) { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-const mezclar = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mezclar = (a, r = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mmss = t => Math.floor(Math.round(t) / 60) + ':' + pad(Math.round(t) % 60);
+function racha() {
+  const set = new Set(store.get('dias', [])), d = new Date(); let n = 0;
+  if (!set.has(fecha(d))) d.setDate(d.getDate() - 1);
+  while (set.has(fecha(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
 
-/* ── ajustes ──
-   La dificultad decide las palabras Y el ritmo (decisión de Adn, 19 dic 2026: con una palabra
-   cada 2 tiempos había saturación de rimas). Rondas largas de 32 compases (~1.5 min a 85 BPM):
-   "el tiempo no es limitante, no quieren parar a cada 20 segundos". El BPM nunca cambia.
-   slot = tiempos que dura cada palabra; cada familia trae 4 palabras. */
-const NIVEL = {
-  1: { slot: 16, cad: 'una palabra cada 4 compases', nota: 'Rimas comunes y tiempo de sobra para armar la barra.' },
-  2: { slot: 8,  cad: 'una palabra cada 2 compases', nota: 'Rimas menos obvias, como cae la rima en una barra.' },
-  3: { slot: 4,  cad: 'una palabra por compás', nota: 'Esdrújulas difíciles de rimar en consonante, sin pistas.' },
-};
-const MODS = ['rima', 'imposible', 'libre'], DURS = [16, 32, 64];
-const S = Object.assign({ dif: 1, beat: 'vinyl-battle', mod: 'rima', dur: 32, guia: 0 }, store.get(HUB ? 'hub' : 'ajustes', {}));
-if (HUB && MODS.includes(qs.get('modo'))) S.mod = qs.get('modo');
-if (HUB && DURS.includes(+qs.get('dur'))) S.dur = +qs.get('dur');
-if (!HUB || !MODS.includes(S.mod)) S.mod = 'rima';
-if (!HUB || !DURS.includes(S.dur)) S.dur = 32;
-const famsN = () => S.dur / NIVEL[S.dif].slot;          // familias de 4 palabras: con 32 compases, 2 · 4 · 8
-if (!NIVEL[S.dif]) S.dif = 1;
-if (qs.get('dif') && /^[123]$/.test(qs.get('dif'))) S.dif = +qs.get('dif');
+/* ── paquetes de palabras ──
+   Dos tipos, como los dos reels: "riman" = familias de 4 que riman entre sí (tablero calle/valle/falle);
+   "sueltas" = cae una sola y la persona le busca rima (¿Aguantas 32 barras?). */
+const FS = window.Freestyle || null, FAM = window.RimaPalabras.FAMILIAS;
+const partir = o => Object.values(o).map(l => l.split(',').map(w => w.trim()));
+const banco = cat => (FS ? FS.BANK : []).filter(x => x.cat === cat && !/\s/.test(x.w) && x.w.length <= 12).map(x => x.w);
+const imposibles = () => { const f = Object.assign({}, FAM[3]); delete f.az; return partir(f).flat(); };   // -az no son esdrújulas
+const PACKS = [
+  { id: 'faciles',    tipo: 'riman',   nom: 'Rimas fáciles',      ej: 'canción, corazón, razón',    fams: partir(FAM[1]), mod: 'rima' },
+  { id: 'colmillo',   tipo: 'riman',   nom: 'Rimas con colmillo', ej: 'memoria, historia, gloria',  fams: partir(FAM[2]), mod: 'rima' },
+  { id: 'mexico',     tipo: 'sueltas', nom: 'Puro México',        ej: 'mariachi, cumbia, piñata',   pal: banco('mex'), mod: 'rima' },
+  { id: 'barrio',     tipo: 'sueltas', nom: 'Barrio y ciudad',    ej: 'esquina, cancha, azotea',    pal: banco('lug'), mod: 'rima' },
+  { id: 'sentir',     tipo: 'sueltas', nom: 'Sentimientos',       ej: 'amor, rabia, orgullo',       pal: banco('emo'), mod: 'rima' },
+  { id: 'imposible',  tipo: 'sueltas', nom: 'Nivel Imposible',    ej: 'poético, magnético, irónico', pal: imposibles(), mod: 'imposible' },
+  { id: 'libre',      tipo: 'libre',   nom: 'Libre',              ej: 'sin palabras, solo el beat', pal: [], mod: 'libre' },
+].filter(p => p.tipo === 'libre' || (p.fams || p.pal).length >= 12);
+PACKS.forEach(p => { p.n = p.fams ? p.fams.flat().length : p.pal.length; });
+const DURS = [16, 32, 64], CADAS = [4, 2, 1];
+
+/* ── ajustes ── cadaR / cadaS: cada cuántas barras cambia la palabra, por tipo de paquete */
+const S = Object.assign({ beat: 'vinyl-battle', pack: 'faciles', dur: 32, cadaR: 1, cadaS: 4 }, store.get('hub2', {}));
+const viejo = { imposible: 'imposible', libre: 'libre' }[qs.get('modo')];
+if (PACKS.some(p => p.id === (qs.get('pack') || viejo))) S.pack = qs.get('pack') || viejo;
+if (!PACKS.some(p => p.id === S.pack)) S.pack = 'faciles';
+const pack = () => PACKS.find(p => p.id === S.pack);
+const cada = () => pack().tipo === 'riman' ? S.cadaR : S.cadaS;
+const ponCada = v => { S[pack().tipo === 'riman' ? 'cadaR' : 'cadaS'] = v; };
+if (DURS.includes(+qs.get('dur'))) S.dur = +qs.get('dur');
+if (!DURS.includes(S.dur)) S.dur = 32;
+if (CADAS.includes(+qs.get('cada'))) ponCada(+qs.get('cada'));
+if (!CADAS.includes(S.cadaR)) S.cadaR = 1; if (!CADAS.includes(S.cadaS)) S.cadaS = 4;
+const conLink = !!(qs.get('pack') || viejo);   // llegó con la configuración de alguien: no se le manda a la lección
+const guardar = () => store.set('hub2', S);
+
+/* ── episodio del reel (?ep=) ── */
 const EP_PIDE = qs.get('ep') || (VP && location.hash.startsWith('#ep-') ? location.hash.slice(4) : '');
 const EP = Object.hasOwn(window.RimaPalabras.EPISODIOS || {}, EP_PIDE) ? window.RimaPalabras.EPISODIOS[EP_PIDE] : null;
 const EP_ID = EP ? EP_PIDE : '';
-// Hub: el link de un reel abre su episodio listo para jugarse, aunque ya lo haya jugado antes.
-// Se suelta al terminarlo o al cambiar modo, nivel o duración (ya no sería la ronda del reel).
-let epHub = HUB && !!EP;
-if (epHub) S.mod = 'rima';
-if (HUB && /^[01]$/.test(qs.get('apoyo') || '')) S.guia = +qs.get('apoyo');
-if (EP && !qs.get('dif')) S.dif = EP.nivel || S.dif;
-// "Como el reel" = mismas palabras y mismo ritmo que el video (opción aparte, la de inicio con ?ep=).
-// "Por nivel" = el episodio con el ritmo de la dificultad elegida y solo sus primeras familias.
-let comoReel = !!EP;   // con EP.libre siempre queda en "Como el reel"
-const hayReel = () => !!EP && modoSiguiente() === 'episodio';
-const usaReel = modo => modo === 'episodio' && comoReel;
-const slotPara = modo => usaReel(modo) ? (EP.tiempos || 4) : S.mod !== 'rima' ? 16 : NIVEL[S.dif].slot;
-const velEtq = modo => usaReel(modo) ? 'reel' : 'nivel';
-function cadenciaTxt(slot) {
-  return slot >= 8 ? 'una cada ' + slot / 4 + ' compases' : slot === 4 ? 'una por compás' : 'una cada ' + slot + ' tiempos';
-}
+let epVivo = !!EP;   // se suelta al terminarlo o al cambiar palabras o duración
+const epCada = () => Math.max(1, (EP.tiempos || 4) / 4);
 
-/* ── audio: motor del Freestyle Lab ── */
-const FS = window.Freestyle || null;
+/* ── audio ── */
 const ENG = FS ? new FS.BeatEngine() : null;
 const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { file: ROOT + b.file.replace(/^\.?\//, '') })) : [];
 const RESPALDO = FS ? FS.STYLES_PRACTICE.find(s => s.id === 'boombap') : null;
 if (qs.get('beat') && BEATS.some(b => b.id === qs.get('beat'))) S.beat = qs.get('beat');
-else if (EP && EP.beat && BEATS.some(b => b.id === EP.beat)) S.beat = EP.beat;   // el del reel (no se guarda si no lo cambian)
+else if (EP && EP.beat && BEATS.some(b => b.id === EP.beat)) S.beat = EP.beat;
 const beatSel = () => BEATS.find(b => b.id === S.beat) || BEATS[0];
-const bajados = new Map();   // id → Promise<ArrayBuffer>
+const medio = b => b > 115;   // trap: se cuenta a medio tiempo, como en Batalla y /rima/
+const segundos = () => { const b = beatSel() ? beatSel().bpm : 90; return barras() * 240 / (medio(b) ? b / 2 : b); };
+const barras = () => epVivo ? EP.familias.flat().length * epCada() : S.dur;
+const bajados = new Map();
 function prebajar(st) {
   if (!st || !st.file || bajados.has(st.id)) return;
-  bajados.set(st.id, fetch(st.file).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }));
-  bajados.get(st.id).catch(() => {});
+  const p = fetch(st.file).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+  bajados.set(st.id, p); p.catch(() => bajados.delete(st.id));   // si falló la red, se puede volver a intentar
 }
 async function decodificar(st) {
   ENG.buffers = ENG.buffers || {};
@@ -492,329 +347,368 @@ async function decodificar(st) {
   const buf = await new Promise((ok, bad) => { const p = ENG.ctx.decodeAudioData(data, ok, bad); if (p && p.then) p.then(ok, bad); });
   ENG.buffers[st.id] = { buf, off: 0 };
 }
-
-/* ── ronda ── */
-let R = null, ronda = 0, mudo = store.get('mudo', false), raf = 0, ultimaRonda = null, apagado = 0;
-// n palabras sueltas, de familias distintas mientras alcancen (Imposible y las de apoyo de Libre).
-function sueltas(fams, n) {
-  const out = [], usadas = new Set(), ids = mezclar(Object.keys(fams), Math.random);
-  for (let i = 0; out.length < n && i < n * 4; i++) {
-    const l = mezclar(fams[ids[i % ids.length]].split(',').map(w => w.trim()), Math.random).find(w => !usadas.has(w));
-    if (l) { usadas.add(l); out.push([l]); }
-  }
-  return out;
+let mudo = false, apagado = 0, turno = 0;
+const volumen = () => ENG.setVolume(mudo ? 0 : 0.85);
+function despertar() {   // siempre dentro de un toque: así suena en iPhone y en el navegador de Facebook
+  clearTimeout(apagado); ENG.init();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  return ENG.ctx.resume();
 }
-function armarPalabras(modo) {
-  // Nivel Imposible = como en los reels (PLANTILLA-RIMA.md): tempo normal, una palabra larga cada 4 compases.
-  if (S.mod === 'imposible') { const f = Object.assign({}, window.RimaPalabras.FAMILIAS[3]); delete f.az; return sueltas(f, S.dur / 4); }
-  if (S.mod === 'libre') return S.guia ? sueltas(window.RimaPalabras.FAMILIAS[1], S.dur / 4) : [];
-  const nf = famsN();
-  if (modo === 'episodio') return (usaReel(modo) ? EP.familias : EP.familias.slice(0, nf)).map(f => f.slice());
-  const r = modo === 'diario' ? rng(hash('rima|' + fecha() + '|' + S.dif)) : Math.random;
-  const fams = window.RimaPalabras.FAMILIAS[S.dif];
-  const ids = mezclar(Object.keys(fams), r), vueltas = {};
-  return Array.from({ length: nf }, (_, i) => {
-    const id = ids[i % ids.length], l = fams[id].split(',').map(w => w.trim());
-    if (i < ids.length) { const m = mezclar(l.slice(1), r); vueltas[id] = m.slice(3); return [l[0]].concat(m.slice(0, 3)); }
-    return vueltas[id].slice(0, 4);     // ronda larga: la familia regresa con palabras que no han salido
-  });
-}
-const terminacion = w => window.RimaPalabras.terminacion(w);
-const yaHoyDiario = () => store.get('diario', '') === fecha();
-function modoSiguiente() {
-  if (epHub) return 'episodio';
-  if (HUB && (S.mod !== 'rima' || S.dur !== 32)) return 'libre';   // el reto del día es igual para todos: 32 compases
-  return !HUB && EP && !store.get('ep-' + EP_ID, false) ? 'episodio' : (yaHoyDiario() ? 'libre' : 'diario'); }
-
-async function empezar(opc = {}) {
-  const btn = $('#btnGo');
-  if (R && R.vivo) return;
-  const modo = opc.familias ? opc.modo : modoSiguiente();
-  const familias = opc.familias || armarPalabras(modo);
-  const lista = familias.flatMap((f, fi) => f.map(w => ({ w, fi })));
-  const st = ENG ? beatSel() : null;
-  btn.disabled = true; $('#estado').textContent = 'Cargando beat…';
-  let usado = st;
-  try {
-    if (!ENG) throw new Error('sin motor');
-    clearTimeout(apagado);
-    ENG.init();
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-    const reanudar = ENG.ctx.resume();
-    try { await decodificar(st); } catch (e) { usado = RESPALDO; track('audio_error', { tipo: 'beat', beat: st.id, in_app: IN_APP }); }
-    await reanudar;
-  } catch (e) {
-    track('audio_error', { tipo: 'motor', in_app: IN_APP });
-    btn.disabled = false; $('#estado').textContent = 'Tu navegador no deja sonar el beat. Ábrelo en Chrome o Safari.';
-    return;
-  }
-  const bpm = usado.bpm, medio = bpm > 115;   // trap: se cuenta a medio tiempo, como en Batalla
-  const slot = opc.slot || slotPara(modo);
-  const vel = opc.vel || velEtq(modo);
-  ronda++;
-  R = { vivo: true, modo, familias, lista, slot, vel, medio, bpm, beat: usado.id, mod: S.mod, dif: S.dif, dur: modo === 'episodio' ? lista.length * slot / 4 : S.dur, total: lista.length ? lista.length * slot : S.dur * 4, g: -99, t0: Date.now() };
-  ultimaRonda = { modo, familias, slot, vel };
-  ENG.style = usado; ENG.pendingStyle = null;
-  ENG.setBpm(bpm); ENG.setVolume(mudo ? 0 : 0.85);
-  $('#inicio').hidden = true; $('#final').hidden = true; $('#juego').hidden = false;
-  if (HUB) { $('#jbpm').textContent = bpm + ' BPM'; $('#compasHub').textContent = ''; $('#btnPausa').firstChild.textContent = 'Pausa'; }
-  $('#btnMudo').textContent = 'Sonido: ' + (mudo ? 'no' : 'sí');
-  $('#palabra').className = 'palabra cuenta'; $('#palabra').style.fontSize = ''; $('#palabra').textContent = '¿Listo?';
-  $('#familia').textContent = ''; $('#sig').innerHTML = lista.length ? 'Primera: <b>' + lista[0].w + '</b>' : 'Sin palabras: tú llevas el tema';
-  $('#progBar').style.width = '0'; $('#compas').textContent = '';
-  $('#jpie').textContent = IOS ? '¿No suena? Quita el modo silencio y sube el volumen' : !lista.length ? 'Suelta lo que traigas' : S.mod === 'libre' ? 'Palabra de apoyo: úsala o ignórala' : 'Cierra la barra con la palabra';
-  btn.disabled = false; $('#estado').textContent = '';
-  ENG.start(true);
-  cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle);
-  track('challenge_start', datos({ ronda_n: ronda }));
-}
-function datos(extra) {
-  return Object.assign({ modo: R.modo, ep: EP_ID || '(ninguno)', dificultad: S.dif, velocidad: R.vel, cadencia: R.slot, beat: R.beat, bpm: R.bpm,
-    palabras: R.lista.length, reto: retoN(), dias_jugados: (store.get('dias', [])).length, in_app: IN_APP }, HUB ? { modalidad: R.mod, duracion: R.dur } : {}, extra || {});
-}
-function bucle() {
-  if (!R || !R.vivo) return;
-  const now = ENG.now;
-  while (ENG.events.length && ENG.events[0].t <= now + 0.015) alTiempo(ENG.events.shift());
-  raf = requestAnimationFrame(bucle);
-}
-function alTiempo(ev) {
-  const idx = ev.bar * 4 + ev.beat;      // -4..-1 = cuenta
-  const dots = $('#tiempos').children;
-  if (idx < 0) {
-    const n = -idx;                        // 4,3,2,1
-    $('#palabra').textContent = n === 4 ? '¿Listo?' : String(n);
-    pintar(dots, 4 - n, false);
-    return;
-  }
-  if (R.medio && idx % 2) return;
-  const g = R.medio ? idx / 2 : idx;
-  R.g = g;
-  if (g >= R.total) return terminar();
-  const i = Math.floor(g / R.slot), dentro = g % R.slot;
-  pintar(dots, g % 4, g % R.slot === 0);
-  $('#progBar').style.width = (g / R.total * 100).toFixed(1) + '%';
-  const faltan = (R.slot - (g % R.slot)) / 4;
-  if (HUB) {
-    $('#compasHub').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4;
-    const c = Math.ceil(faltan);         // los 4 puntos son el pulso; este texto avisa cuándo cambia la palabra
-    $('#compas').textContent = !R.lista.length || R.slot <= 4 ? '' : c === 1 ? 'Último compás' : (i + 1 < R.lista.length ? 'Cambio en ' : 'Termina en ') + c + ' compases';
-  }
-  if (!HUB) $('#compas').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4 + (R.slot > 4 && R.lista[Math.floor(g / R.slot) + 1] ? ' · cambia en ' + Math.ceil(faltan) : '');
-  if (!R.lista.length) {               // Libre sin palabras: solo el conteo de barras
-    if (g % 4 === 0) { const n = g / 4 + 1; ponPalabra(String(n)); $('#familia').textContent = 'Tu barra'; $('#sig').textContent = n % 4 === 0 ? 'Cierra la cuarta' : ''; }
-    return;
-  }
-  if (dentro === 0) {
-    const it = R.lista[i];
-    ponPalabra(it.w);
-    const primeraFam = R.lista.findIndex(x => x.fi === it.fi) === i;
-    const fam = R.familias[it.fi][0];
-    $('#familia').textContent = R.familias[it.fi].length === 1 ? 'Palabra ' + (i + 1) + ' de ' + R.lista.length + (R.mod === 'libre' ? ' · úsala si quieres' : ' · rima con ella')
-      : S.dif === 1 ? 'rima en ' + terminacion(fam) : (primeraFam ? 'familia nueva' : '');
-    const sig = R.lista[i + 1];
-    $('#sig').innerHTML = sig && (R.mod !== 'rima' || S.dif < 3) ? 'Sigue: <b>' + sig.w + '</b>' : (sig ? '' : 'Última, ¡ciérrala!');
-  }
-}
-// Pone la palabra y la achica si no cabe en una línea (carismático, característico…).
-function ponPalabra(w) {
-  const el = $('#palabra');
-  el.className = 'palabra'; el.style.fontSize = ''; void el.offsetWidth; el.textContent = w;
-  const cabe = el.parentElement.clientWidth, mide = el.scrollWidth;
-  if (mide > cabe) el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * cabe / mide) + 'px';
-  el.className = 'palabra entra';
-}
-// 4 puntos = tiempos del compás; amarillo = entra palabra nueva.
-function pintar(dots, k, nueva) { for (let j = 0; j < 4; j++) dots[j].className = j === k ? (nueva ? 'on uno' : 'on') : ''; }
-
 function apagar(suave) {
   if (!ENG || !ENG.ctx) return;
   clearTimeout(apagado);
   if (suave) { ENG.setVolume(0); apagado = setTimeout(() => ENG.stop(), 700); } else ENG.stop();
 }
+
+/* ── un solo reloj para todo: la pelota, los bloques y la cabeza van con el audio, no con temporizadores ── */
+let raf = 0, alGolpe = null, alCuadro = null, golpe = { t: 0, seg: 1 };
+const oido = () => ENG.now - Math.min(0.3, ENG.ctx.outputLatency || 0);   // compensa audífonos Bluetooth cuando el navegador lo dice
+function correr(golpeFn, cuadroFn) {
+  cancelAnimationFrame(raf); alGolpe = golpeFn; alCuadro = cuadroFn;
+  const f = () => {
+    const now = oido();
+    while (ENG.events.length && ENG.events[0].t <= now + 0.008) { const ev = ENG.events.shift(); if (alGolpe) alGolpe(ev); if (!alGolpe) return; }
+    if (alCuadro) alCuadro(Math.min(1, Math.max(0, (now - golpe.t) / golpe.seg)));
+    raf = requestAnimationFrame(f);
+  };
+  raf = requestAnimationFrame(f);
+}
+function parar() { cancelAnimationFrame(raf); alGolpe = alCuadro = null; $$('.cabecea').forEach(i => { i.style.translate = ''; }); }
+const cabecear = (el, p) => { if (!quieto.matches) el.style.translate = '0 ' + (5 * Math.pow(1 - p, 3)).toFixed(1) + 'px'; };
+// Salto de la pelota entre dos celdas (col, fila). Con "reducir movimiento" solo cambia de lugar, sin brincar.
+function saltar(el, w, alto, a, b, p) {
+  const x = c => w * (c + 0.5), y = f => f * alto, q = quieto.matches ? 0 : p;
+  el.style.transform = 'translate(' + (x(a[0]) + (x(b[0]) - x(a[0])) * q).toFixed(1) + 'px,' + (y(a[1]) + (y(b[1]) - y(a[1])) * q - 4 * 34 * q * (1 - q)).toFixed(1) + 'px)';
+}
+
+/* ── pantallas ── */
+const VISTAS = ['inicio', 'aprende', 'beats', 'palabras', 'juego', 'final'];
+let actual = 'inicio', viaje = false;   // viaje = primera vez: aprende → beat → palabras → ronda
+function ir(v, sinHistoria) {
+  if (v !== actual) { callar(); if (actual === 'aprende') cerrarLeccion(); }
+  actual = v; VISTAS.forEach(x => { $('#' + x).hidden = x !== v; }); $('#pausa').hidden = true;
+  window.scrollTo(0, 0);
+  if (!sinHistoria) try { history.pushState({ v }, ''); } catch (e) {}
+  if (v === 'aprende') abrirLeccion();
+  pintar();
+  const h = v !== 'juego' && v !== 'inicio' && $('#' + v + ' h1'); if (h) h.focus({ preventScroll: true });
+}
+// Botón "atrás" del celular: en la ronda pausa; en lo demás regresa al inicio.
+addEventListener('popstate', () => {
+  if (R && R.vivo) { try { history.pushState({ v: 'juego' }, ''); } catch (e) {} pausar(); return; }
+  if (actual !== 'inicio') ir(actual === 'palabras' ? 'beats' : 'inicio', true);
+});
+
+/* ── escuchar un beat antes de elegirlo ── */
+let oyendo = '';
+function callar() { turno++; if (oyendo) { oyendo = ''; parar(); apagar(false); pintarSonando(); } }
+async function oir(id) {
+  if (!ENG) return;
+  if (oyendo === id) return callar();
+  callar(); const yo = ++turno, st = BEATS.find(b => b.id === id);
+  oyendo = id; pintarSonando();
+  try {
+    const listo = despertar(); await decodificar(st); await listo;
+    if (yo !== turno) return;
+    // arranca donde ya entró el beat, sin la intro
+    const de = st.loopFrom || 0, clip = Object.assign({}, st, { offset: (st.offset || 0) + de * 240 / st.bpm, loopFrom: 0, loopTo: (st.loopTo || st.bars) - de });
+    ENG.style = clip; ENG.pendingStyle = null; ENG.setBpm(st.bpm); ENG.setVolume(0.85); ENG.start(false);
+    correr(ev => { golpe = { t: ev.t, seg: 60 / st.bpm }; }, p => $$('.vista:not([hidden]) .cabecea').forEach(i => cabecear(i, p)));
+    track('beat_preview', { beat: st.id, bpm: st.bpm, in_app: IN_APP });
+  } catch (e) { if (yo === turno) { oyendo = ''; pintarSonando(); $('#estado').textContent = 'No se pudo cargar el beat. Revisa tu conexión y vuelve a tocar.'; track('audio_error', { tipo: 'preview', beat: id, in_app: IN_APP }); } }
+}
+function pintarSonando() {
+  $('#iniBeat').classList.toggle('sonando', !!oyendo && oyendo === S.beat);
+  $('#btnOir').setAttribute('aria-label', (oyendo === S.beat ? 'Parar ' : 'Escuchar ') + (beatSel() ? beatSel().name : ''));
+  $$('#listaBeats button').forEach(b => b.classList.toggle('sonando', b.dataset.v === oyendo));
+}
+
+/* ── lección de tres pasos ── */
+const LECCION = [
+  ['Una barra son cuatro tiempos.', 'La pelota marca cada golpe del beat. Síguela con la cabeza.'],
+  ['Los primeros tres son tuyos.', 'Di lo que se te ocurra. No tiene que ser perfecto, tiene que caer a tiempo.'],
+  ['En el cuarto cae la palabra.', 'Dila justo cuando la pelota la toca. Eso es cerrar la barra.'],
+];
+const VERSO = ['A mí nadie', 'me regaló', 'este', 'talento'];
+let paso = 0;
+function pintarLeccion() {
+  $('#apT').textContent = LECCION[paso][0]; $('#apP').textContent = LECCION[paso][1];
+  [...$('#apPasos').children].forEach((i, k) => { i.className = k <= paso ? 'si' : ''; });
+  const b = $('#btnSig'); b.textContent = paso < 2 ? 'Siguiente' : viaje ? 'Elegir beat' : 'Ya entendí'; b.classList.toggle('clara', paso < 2);
+  [...$('#apBarra').children].slice(0, 4).forEach((c, k) => { c.textContent = paso === 0 ? k + 1 : k < 3 || paso === 2 ? VERSO[k] : ''; });
+}
+function abrirLeccion() {
+  paso = 0; pintarLeccion(); track('tutorial_start', { in_app: IN_APP });
+  if (!ENG) return;
+  const cel = [...$('#apBarra').children].slice(0, 4), bola = $('#apBarra .pelota'); let col = 0;
+  try {
+    despertar();
+    ENG.style = RESPALDO; ENG.pendingStyle = null; ENG.setBpm(80); ENG.setVolume(0.6); ENG.start(false);   // beat sintetizado: no hay nada que bajar
+    correr(ev => {
+      golpe = { t: ev.t, seg: 60 / 80 }; col = ev.beat;
+      cel.forEach((c, k) => { c.className = k > col ? '' : k === 3 && paso === 2 ? 'cierra' : 'on'; });
+    }, p => { const w = $('#apBarra').clientWidth / 4; saltar(bola, w, 0, [col, 0], [(col + 1) % 4, 0], p); cabecear($('#aprende .cabecea'), p); });
+  } catch (e) {}
+}
+function cerrarLeccion() { parar(); apagar(false); store.set('leccion', true); }
+$('#btnSig').addEventListener('click', () => {
+  if (paso < 2) { paso++; pintarLeccion(); return; }
+  track('tutorial_complete', { in_app: IN_APP }); ir(viaje ? 'beats' : 'inicio');
+});
+$('#btnSaltar').addEventListener('click', () => { track('tutorial_skip', { paso: paso + 1, in_app: IN_APP }); ir(viaje ? 'beats' : 'inicio'); });
+
+/* ── armar la ronda ── lista = una palabra por bloque de `c` barras; fam = a qué familia pertenece */
+function armar(p, c, dur, r = Math.random) {
+  const n = dur / c;
+  if (p.tipo === 'libre') return [];
+  if (p.tipo === 'sueltas') { const l = mezclar(p.pal, r); return Array.from({ length: n }, (_, i) => ({ w: l[i % l.length], f: i })); }
+  const orden = mezclar(p.fams.map((_, i) => i), r), usadas = {}, out = [];
+  for (let k = 0; out.length < n; k++) {
+    const f = orden[k % orden.length], l = p.fams[f];
+    if (!usadas[f]) usadas[f] = [l[0]].concat(mezclar(l.slice(1), r));   // la primera es el ancla
+    const v = Math.floor(k / orden.length) * 4;
+    for (let i = 0; i < 4 && out.length < n; i++) out.push({ w: usadas[f][(v + i) % l.length], f: k });
+  }
+  return out;
+}
+const RETO_PACK = () => PACKS[(retoN() - 1) % 2];   // un día fáciles y otro con colmillo; 32 barras, una palabra por barra
+const armarReto = () => armar(RETO_PACK(), 1, 32, rng(hash('hub|' + fecha())));
+
+/* ── ronda ── */
+let R = null, nRonda = 0, vela = null;
+async function prenderVela(si) {   // que no se apague la pantalla: en la ronda nadie la toca
+  try {
+    if (si && !vela && navigator.wakeLock) { vela = await navigator.wakeLock.request('screen'); vela.addEventListener('release', () => { vela = null; }); if (!R || !R.vivo) prenderVela(false); }
+    if (!si && vela) { const v = vela; vela = null; await v.release(); }
+  } catch (e) { vela = null; }
+}
+function datos(x) {
+  return Object.assign({ modo: R.modo, ep: R.ep || '(ninguno)', modalidad: R.pack.mod, paquete: R.modo === 'episodio' ? 'reel' : R.pack.id, cadencia: R.cada * 4, duracion: R.barras, palabras: R.lista.length,
+    beat: R.beat, bpm: R.bpm, reto: retoN(), dias_jugados: store.get('dias', []).length, ronda_n: nRonda, in_app: IN_APP, version: 'v2' }, x || {});
+}
+let cargando = false;
+async function empezar(modo) {   // modo: 'libre' | 'diario' | 'episodio' | 'repetir'
+  if (cargando) return;
+  callar(); if (actual === 'aprende') cerrarLeccion();
+  const st = beatSel(); if (!modo) modo = epVivo ? 'episodio' : 'libre';
+  cargando = true; $$('#btnGo,#btnGo2,#btnReto,#fiOtra,#fiSube').forEach(b => { b.disabled = true; });
+  $('#estado').textContent = 'Cargando el beat…';
+  let usado = st;
+  const fin = () => { cargando = false; $$('#btnGo,#btnGo2,#btnReto,#fiOtra,#fiSube').forEach(b => { b.disabled = false; }); $('#estado').textContent = ''; };
+  try {
+    if (!ENG) throw new Error('sin motor');
+    const listo = despertar();
+    try { await decodificar(st); } catch (e) { usado = RESPALDO; track('audio_error', { tipo: 'beat', beat: st.id, in_app: IN_APP }); }
+    await listo;
+  } catch (e) {
+    fin(); track('audio_error', { tipo: 'motor', in_app: IN_APP }); if (actual !== 'inicio') ir('inicio', true);
+    $('#estado').textContent = 'Este navegador no deja sonar el beat. Ábrelo en Chrome o Safari.'; return;
+  }
+  fin();
+  const c = modo === 'diario' ? 1 : modo === 'episodio' ? epCada() : cada(), pk = modo === 'diario' ? RETO_PACK() : pack();
+  const lista = modo === 'diario' ? armarReto() : modo === 'episodio' ? EP.familias.flatMap((f, i) => f.map(w => ({ w, f: i }))) : armar(pk, c, S.dur);
+  nRonda++;
+  R = { vivo: true, modo, ep: modo === 'episodio' ? EP_ID : '', pack: pk, cada: c, lista, barras: modo === 'diario' ? 32 : modo === 'episodio' ? lista.length * c : S.dur,
+    riman: modo === 'episodio' ? !EP.libre : pk.tipo === 'riman', bpm: usado.bpm, beat: usado.id, nomBeat: usado.name, medio: medio(usado.bpm), g: -4, t0: Date.now() };
+  R.total = R.barras * 4; R.seg = 60 / usado.bpm * (R.medio ? 2 : 1);
+  ENG.style = usado; ENG.pendingStyle = null; ENG.setBpm(usado.bpm); volumen();
+  if (actual === 'juego') { $('#pausa').hidden = true; } else ir('juego');
+  montarTablero(); prenderVela(true);
+  ENG.start(true); golpe = { t: ENG.now + 0.12, seg: 60 / usado.bpm };
+  correr(alTiempo, alPintar);
+  track('challenge_start', datos());
+}
+const celdas = [];
+function montarTablero() {
+  const t = $('#tablero'); t.innerHTML = '<div></div>'.repeat(16) + '<span class="pelota"></span>';
+  celdas.length = 0; celdas.push(...[...t.children].slice(0, 16));
+  $('#prog').innerHTML = '<i></i>'.repeat(R.barras / 4);
+  $('#jMc').src = 'arte/mc-senala.webp';
+  $('#jBarra').textContent = R.barras + ' barras'; $('#jDato').textContent = R.nomBeat;
+  R.tab = -1; ponTablero(0); letrero('¿Listo?');
+}
+function ponTablero(n) {   // n = tablero de 4 barras que se ve; la palabra va en el tiempo 4 de la barra que cierra
+  if (R.tab === n) return; R.tab = n;
+  for (let f = 0; f < 4; f++) {
+    const bar = n * 4 + f, cierra = (bar + 1) % R.cada === 0, it = cierra ? R.lista[(bar + 1) / R.cada - 1] : null, c = celdas[f * 4 + 3];
+    c.textContent = it ? it.w : ''; c.style.fontSize = '';
+    if (it) { c.style.fontSize = Math.max(14, Math.min(28, Math.floor((c.clientWidth - 8) / (it.w.length * 0.46)))) + 'px'; }
+  }
+  [...$('#prog').children].forEach((i, k) => { i.className = k < n ? 'ya' : k === n ? 'va' : ''; });
+}
+const regla = document.createRange();
+function letrero(w) {   // la palabra más grande que quepa: se mide el texto, no la caja (centrado se sale por los dos lados)
+  const e = $('#grande'), caja = e.clientWidth, s = Math.min(150, Math.max(40, e.clientHeight * 0.86));
+  e.textContent = w; e.style.fontSize = s + 'px'; regla.selectNodeContents(e);
+  const mide = regla.getBoundingClientRect().width * 1.06;   // 1.06: lo que se inclina la cursiva
+  if (mide > caja) e.style.fontSize = Math.floor(s * caja / mide) + 'px';
+}
+function alTiempo(ev) {
+  const i = ev.bar * 4 + ev.beat;
+  if (i < 0) { golpe = { t: ev.t, seg: 60 / R.bpm }; R.cuenta = 4 + i; if (i > -4) letrero(String(-i)); return; }
+  if (R.medio && i % 2) return;
+  const g = R.medio ? i / 2 : i;
+  if (g >= R.total) return terminar();
+  golpe = { t: ev.t, seg: R.seg }; R.g = g;
+  const bar = Math.floor(g / 4), fila = bar % 4, col = g % 4;
+  if (g === 0) $('#jMc').src = 'arte/mc-marca.webp';
+  ponTablero(Math.floor(bar / 4));
+  const cierraBar = (bar + 1) % R.cada === 0 && R.lista.length;
+  celdas.forEach((c, k) => { const n = fila * 4 + col; c.className = k < fila * 4 ? 'hecha' : k <= n ? (k === n && col === 3 && cierraBar ? 'cierra' : 'on') : ''; });
+  if (col === 0) {
+    $('#jBarra').textContent = 'Barra ' + (bar + 1) + ' de ' + R.barras;
+    if (!R.lista.length) { letrero(String(bar + 1)); $('#jDato').textContent = fila === 3 ? 'Cierra la cuarta' : R.nomBeat; }
+    else {
+      const j = Math.floor(bar / R.cada), faltan = R.cada - bar % R.cada;
+      if (bar % R.cada === 0) letrero(R.lista[j].w);
+      const term = R.riman && R.pack.id === 'faciles' && R.modo !== 'episodio' ? window.RimaPalabras.terminacion(R.lista[j].w) : '';
+      $('#jDato').textContent = R.cada > 1 ? (faltan === 1 ? 'Cierra en esta barra' : 'Cierra en ' + faltan + ' barras') : term ? 'Rima en ' + term : 'Cierra con';
+    }
+  }
+}
+function alPintar(p) {
+  const t = $('#tablero'), w = t.clientWidth / 4, alto = celdas[0].offsetHeight + 2, bola = t.lastElementChild;
+  let a, b;
+  if (R.g < 0) { const c = R.cuenta || 0; a = [c, 0]; b = [(c + 1) % 4, 0]; }
+  else { const f = Math.floor(R.g / 4) % 4, c = R.g % 4; a = [c, f]; b = c < 3 ? [c + 1, f] : [0, (f + 1) % 4]; }
+  saltar(bola, w, alto, a, b, p); cabecear($('#jMc'), p);
+}
 function terminar() {
-  R.vivo = false; cancelAnimationFrame(raf);
-  $('#progBar').style.width = '100%';
-  apagar(true);
+  R.vivo = false; parar(); apagar(true); prenderVela(false);
   const hoy = fecha(), dias = store.get('dias', []);
   if (!dias.includes(hoy)) { dias.push(hoy); store.set('dias', dias.slice(-60)); }
-  if (R.modo === 'diario') store.set('diario', hoy);
-  if (R.modo === 'episodio') { store.set('ep-' + EP_ID, true); epHub = false; }
+  if (R.modo === 'diario') store.set('diario2', hoy);
+  if (R.modo === 'episodio') epVivo = false;
   store.set('rondas', store.get('rondas', 0) + 1);
-  track('challenge_complete', datos({ ronda_n: ronda, segundos: Math.round((Date.now() - R.t0) / 1000) }));
-  mostrarFinal();
+  track('challenge_complete', datos({ segundos: Math.round((Date.now() - R.t0) / 1000) }));
+  viaje = false; pintarFinal(); ir('final');
 }
-function salir() {
+function abandonar() {
   if (R && R.vivo) { R.vivo = false; track('challenge_abandon', datos({ tiempo_alcanzado: Math.max(0, R.g), de: R.total })); }
-  cancelAnimationFrame(raf); apagar(false);
-  $('#juego').hidden = true; $('#final').hidden = true; $('#inicio').hidden = false; if (HUB) vista('home'); pintarInicio();
+  parar(); apagar(false); prenderVela(false); $('#pausa').hidden = true;
 }
 
-/* ── final ── */
-function mostrarFinal() {
-  $('#juego').hidden = true; $('#final').hidden = false; window.scrollTo(0, 0);
-  if (HUB) {
-    $('#stats').innerHTML = [[R.dur, 'Compases'], [mmss(R.total * 60 / (R.medio ? R.bpm / 2 : R.bpm)), 'Duración'], [R.bpm, 'BPM']].map(x => '<span><b>' + x[0] + '</b>' + x[1] + '</span>').join('');
-    $('#pregTxt').textContent = R.lista.length ? '¿Qué te parecieron las palabras?' : '¿Qué te pareció la ronda?';
-    $('#gracias').textContent = 'Tu opinión es opcional.';
-  }
-  pintarEstrellas(0); if (!HUB) $('#gracias').textContent = ''; $('#copiado').textContent = '';
-  if (!R.lista.length) $('#calTxt').textContent = 'Califica la sesión: así sabemos si te sirvió.';
-  else $('#calTxt').textContent = 'Califica las palabras: así sabemos si estuvieron bien.';
+/* ── pausa ── se congela el reloj del audio: beat, pelota y palabra se detienen juntos */
+let regreso = 0;
+function pausar() {
+  if (!R || !R.vivo || !$('#pausa').hidden) return;
+  clearInterval(regreso); regreso = 0; R.pausa = R.pausa || Date.now(); ENG.ctx.suspend(); prenderVela(false);
+  $('#paTxt').textContent = R.g < 0 ? 'Todavía no empieza la ronda.' : 'Vas en la barra ' + (Math.floor(R.g / 4) + 1) + ' de ' + R.barras + '. Al seguir, cuento tres y entra el beat.';
+  $('#paMudo').textContent = mudo ? 'Prender el beat' : 'Silenciar el beat';
+  $('#pausa').hidden = false; $('#paT').focus({ preventScroll: true });
 }
-// Cierre pedido por Adn (19 dic 2026): "Listo, ¿qué te pareció?" con estrellas para saber si las
-// palabras estuvieron bien, y compartir para retar a la clika. Se mide una vez por ronda.
-function pintarEstrellas(n) { [...$('#estrellas').children].forEach((b, i) => { b.classList.toggle('on', i < n); b.setAttribute('aria-pressed', String(i + 1 === n)); }); }
+function seguir() {
+  $('#pausa').hidden = true; prenderVela(true); $('#btnPausa').focus({ preventScroll: true });
+  let n = 3; const palabra = $('#grande').textContent; letrero('3');
+  regreso = setInterval(() => {
+    if (--n > 0) return letrero(String(n));
+    clearInterval(regreso); regreso = 0; letrero(palabra);
+    R.t0 += Date.now() - R.pausa; R.pausa = 0; ENG.ctx.resume();
+  }, R.seg * 1000);
+}
+$('#btnPausa').addEventListener('click', () => { if (regreso) { clearInterval(regreso); regreso = 0; } pausar(); });
+$('#paSeguir').addEventListener('click', seguir);
+$('#paNuevo').addEventListener('click', () => { const m = R.modo; abandonar(); empezar(m); });
+$('#paBeat').addEventListener('click', () => { abandonar(); ir('beats'); });
+$('#paSalir').addEventListener('click', () => { abandonar(); ir('inicio'); });
+$('#paMudo').addEventListener('click', () => { mudo = !mudo; volumen(); $('#paMudo').textContent = mudo ? 'Prender el beat' : 'Silenciar el beat'; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (R && R.vivo) { if (regreso) { clearInterval(regreso); regreso = 0; } pausar(); } else { callar(); if (actual === 'aprende') ir('inicio', true); } });
+
+/* ── cierre ── solo datos reales: barras, tiempo, palabras y días seguidos. Sin puntajes. */
+function siguienteReto() {
+  if (R.modo === 'episodio') return { t: 'Rimas con colmillo', hacer: () => { S.pack = 'colmillo'; S.cadaR = 1; } };
+  if (R.modo === 'libre' && R.cada > 1 && R.lista.length) { const c = R.cada / 2; return { t: c === 1 ? 'Una palabra por barra' : 'Palabra cada 2 barras', hacer: () => ponCada(c) }; }
+  const p = R.pack.id;
+  if (p === 'libre') return { t: 'Ponle palabras', hacer: () => { S.pack = 'faciles'; } };
+  if (p === 'faciles') return { t: 'Rimas con colmillo', hacer: () => { S.pack = 'colmillo'; S.cadaR = 1; } };
+  if (p !== 'imposible') return { t: 'Nivel Imposible', hacer: () => { S.pack = 'imposible'; S.cadaS = 4; } };
+  return S.dur < 64 ? { t: '64 barras', hacer: () => { S.dur = 64; } } : null;
+}
+function pintarFinal() {
+  $('#fiT').textContent = R.barras + ' barras';
+  const n = R.lista.length, r = racha();
+  $('#fiP').textContent = mmss(R.barras * 4 * R.seg) + ' sobre ' + R.nomBeat + (n ? ', con ' + n + ' palabras.' : '.') + (r > 1 ? ' Llevas ' + r + ' días seguidos.' : '');
+  $('#fiPreg').textContent = n ? '¿Qué tal las palabras?' : '¿Qué tal la ronda?';
+  $('#gracias').textContent = $('#copiado').textContent = ''; estrellas(0);
+  const s = siguienteReto(); $('#fiSube').hidden = !s; if (s) $('#fiSubeTxt').textContent = s.t;
+}
+$('#estrellas').innerHTML = [1, 2, 3, 4, 5].map(k => '<button type="button" data-v="' + k + '" aria-label="' + k + (k > 1 ? ' estrellas' : ' estrella') + '"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.7l-6.1 3.4 1.4-6.8L2.2 9.6l6.9-.8z"/></svg></button>').join('');
+function estrellas(n) { [...$('#estrellas').children].forEach((b, i) => { b.className = i < n ? 'on2' : ''; b.setAttribute('aria-pressed', String(i + 1 === n)); }); }
 $('#estrellas').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const n = +b.dataset.v; pintarEstrellas(n);
-  $('#gracias').textContent = n >= 4 ? (R.lista.length ? '¡Gracias! Seguimos con palabras así.' : '¡Gracias! Qué bueno que te sirvió.') : (R.lista.length ? '¡Gracias! Vamos a mejorar las palabras.' : '¡Gracias! Vamos a mejorarlo.');
+  const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.v, hay = R.lista.length; estrellas(n);
+  $('#gracias').textContent = n >= 4 ? (hay ? '¡Gracias! Seguimos con palabras así.' : '¡Gracias! Qué bueno que te sirvió.') : (hay ? '¡Gracias! Vamos a mejorar las palabras.' : '¡Gracias! Vamos a mejorarlo.');
   if (!R.calificada) { R.calificada = true; track('challenge_rating', datos({ estrellas: n })); }
 });
-$('#btnOtra').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'nueva' })); empezar(); });
-$('#btnInicio').addEventListener('click', salir);
-// Pausa (solo hub): se congela el reloj del audio, así que el beat y la palabra se detienen juntos.
-function pausar(si) {
-  if (!R || !R.vivo || !!R.pausa === si) return;
-  if (si) { R.pausa = Date.now(); ENG.ctx.suspend(); } else { R.t0 += Date.now() - R.pausa; R.pausa = 0; ENG.ctx.resume(); }
-  $('#btnPausa').firstChild.textContent = si ? 'Continuar' : 'Pausa';
-}
-const mmss = t => Math.floor(Math.round(t) / 60) + ':' + pad(Math.round(t) % 60);
-const vista = v => { $('#vHome').hidden = v !== 'home'; $('#vAjustes').hidden = v === 'home'; window.scrollTo(0, 0); };
-if (HUB) {
-  $('#btnPausa').addEventListener('click', () => pausar(!R.pausa));
-  $('#btnAjustar').addEventListener('click', () => { vista('ajustes'); $('#btnVolver').focus({ preventScroll: true }); });
-  $('#btnVolver').addEventListener('click', () => { vista('home'); $('#btnAjustar').focus({ preventScroll: true }); });
-  $('#btnVolver2').addEventListener('click', salir);
-}
-$('#btnCompartir').addEventListener('click', () => HUB ? compartirHub() : compartirRima());
-async function compartirRima() {
-  const que = R.modo === 'diario' ? 'el Reto del día #' + retoN() : R.modo === 'episodio' ? 'las palabras del reel' : 'una ronda';
-  const txt = 'Le entré a ' + que + ' de Rima la palabra en nivel ' + ['', 'fácil', 'medio', 'difícil'][S.dif] + '. ¿Aguantas? Te reto:';
-  const metodo = navigator.share ? 'native' : 'whatsapp';
-  const url = 'https://www.rapscoremx.com/rima/?utm_source=' + metodo + '&utm_medium=share&utm_campaign=rima_' + R.modo + (EP_ID ? '&ep=' + EP_ID : '');
-  track('challenge_share', datos({ metodo }));
-  if (navigator.share) { try { await navigator.share({ title: 'Rima la palabra · RapScore MX', text: txt, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(txt + ' ' + url); $('#copiado').textContent = 'Copiado. Pégalo en WhatsApp o Facebook.'; }
-  catch (e) { location.href = 'https://wa.me/?text=' + encodeURIComponent(txt + ' ' + url); }
-}
-
-// Hub: el link lleva la misma configuración de la ronda (modo, nivel, duración, beat y apoyo) o el mismo episodio.
-// Se mide aparte: share_tap = tocó el botón, challenge_share = compartió o copió, share_cancel = cerró el menú.
-async function compartirHub() {
-  const nom = $('.mod[data-v=' + R.mod + '] b').textContent, ep = R.modo === 'episodio';
-  const q = new URLSearchParams(ep ? { ep: EP_ID } : { modo: R.mod, dur: R.dur });
-  if (!ep && R.mod === 'rima') q.set('dif', R.dif);
-  if (!ep && R.mod === 'libre') q.set('apoyo', R.lista.length ? 1 : 0);
-  q.set('beat', S.beat);
-  const con = navigator.share ? 'native' : 'copiar';
-  q.set('utm_source', con); q.set('utm_medium', 'share'); q.set('utm_campaign', 'hub_' + (ep ? 'episodio' : R.mod));
-  const txt = ep ? 'Me aventé las palabras del reel «' + EP.nombre + '». Te reto:'
-    : 'Me aventé ' + R.dur + ' compases en ' + nom + (R.mod === 'rima' ? ' (' + ['', 'fácil', 'media', 'difícil'][R.dif] + ')' : '') + '. Juega con mi configuración, ¿aguantas?';
+$('#fiOtra').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'nueva' })); empezar('libre'); });
+$('#fiSube').addEventListener('click', () => { const s = siguienteReto(); track('challenge_replay', datos({ tipo: 'sube' })); s.hacer(); guardar(); empezar('libre'); });
+$('#fiCambia').addEventListener('click', () => ir('beats'));
+$('#fiCerrar').addEventListener('click', () => ir('inicio'));
+// El link lleva la misma configuración (o el mismo episodio). share_tap = tocó; challenge_share = compartió o copió; share_cancel = cerró el menú.
+$('#fiComparte').addEventListener('click', async () => {
+  const ep = R.modo === 'episodio', q = new URLSearchParams(ep ? { ep: R.ep } : R.modo === 'diario' ? { reto: 1 } : { pack: R.pack.id, dur: R.barras });
+  if (!ep && R.modo !== 'diario' && R.lista.length) q.set('cada', R.cada);
+  if (BEATS.some(b => b.id === R.beat)) q.set('beat', R.beat);
+  const con = navigator.share && !VP ? 'native' : 'copiar';
+  q.set('utm_source', con); q.set('utm_medium', 'share'); q.set('utm_campaign', 'hub_' + (R.modo === 'libre' ? R.pack.id : R.modo));
+  const txt = ep ? 'Me aventé las palabras del reel «' + EP.nombre + '». Te reto:' : R.modo === 'diario' ? 'Me aventé el Reto del día #' + retoN() + '. Hoy a todos nos tocan las mismas palabras, ¿aguantas?'
+    : 'Me aventé ' + R.barras + ' barras' + (R.lista.length ? ' de «' + R.pack.nom + '»' : ' de freestyle libre') + '. Juega con mi configuración, ¿aguantas?';
   const url = 'https://www.rapscoremx.com/entrena/?' + q;
   track('share_tap', datos({ metodo: con }));
-  if (navigator.share && !VP) {
-    try { await navigator.share({ title: nom + ' · RapScore MX', text: txt, url }); track('challenge_share', datos({ metodo: 'native' })); return; }
+  if (con === 'native') {
+    try { await navigator.share({ title: 'Entrena tu flow · RapScore MX', text: txt, url }); track('challenge_share', datos({ metodo: 'native' })); return; }
     catch (e) { if (e && e.name === 'AbortError') { track('share_cancel', datos({ metodo: 'native' })); return; } }
   }
-  try {
-    await navigator.clipboard.writeText(VP ? txt : txt + ' ' + url); track('challenge_share', datos({ metodo: 'copiar' }));
-    $('#copiado').textContent = VP ? 'Texto copiado. El link se agrega cuando se publique.' : 'Copiado. Pégalo en WhatsApp o Facebook.';
-  } catch (e) { $('#copiado').textContent = VP ? txt : txt + ' ' + url; }
-}
+  try { await navigator.clipboard.writeText(VP ? txt : txt + ' ' + url); track('challenge_share', datos({ metodo: 'copiar' })); $('#copiado').textContent = VP ? 'Texto copiado. El link se agrega cuando se publique.' : 'Copiado. Pégalo en WhatsApp o Facebook.'; }
+  catch (e) { $('#copiado').textContent = VP ? txt : txt + ' ' + url; }
+});
 
-/* ── inicio ── */
-function racha() {
-  const set = new Set(store.get('dias', [])); let n = 0; const d = new Date();
-  if (!set.has(fecha(d))) d.setDate(d.getDate() - 1);
-  while (set.has(fecha(d))) { n++; d.setDate(d.getDate() - 1); }
-  return n;
+/* ── inicio y selección ── */
+const PL = '<svg class="pl" aria-hidden="true" viewBox="0 0 18 18"><path d="M4 1.5v15L16.5 9z" fill="currentColor"/></svg><svg class="pa" aria-hidden="true" viewBox="0 0 18 18"><path d="M4 2h3.6v14H4zM10.4 2H14v14h-3.6z" fill="currentColor"/></svg>';
+function fila(p, medio2) { return '<button type="button" data-v="' + p.id + '" aria-pressed="false">' + (medio2 || '') + '<span class="q"><b>' + p.nom + '</b><small>' + p.ej + '</small></span><span class="n">' + (p.n || '') + '</span></button>'; }
+$('#listaBeats').innerHTML = BEATS.map(b => fila({ id: b.id, nom: b.name, ej: b.sub, n: b.bpm }, '<span class="redondo">' + PL + '</span>')).join('');
+$('#listaRiman').innerHTML = PACKS.filter(p => p.tipo === 'riman').map(p => fila(p)).join('');
+$('#listaSueltas').innerHTML = PACKS.filter(p => p.tipo !== 'riman').map(p => fila(p)).join('');
+function pintar() {
+  const st = beatSel(), p = pack(), marca = (sel, v) => $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+  if (st) { $('#iniNom').textContent = st.name; $('#iniSub').textContent = st.sub; }
+  $('#titulo').textContent = epVivo ? EP.nombre : p.id === 'imposible' ? 'Nivel Imposible' : p.id === 'libre' ? 'Libre' : 'Rima la palabra';
+  $('#dice').textContent = epVivo ? 'Las mismas palabras del reel.' : p.id === 'libre' ? 'Suelta lo que traigas. Yo llevo la cuenta.' : 'Yo pongo la palabra. Tú cierra la barra.';
+  $('#iniPal').textContent = epVivo ? (EP.beatReel && S.beat === EP.beat ? 'Palabras y beat del reel' : 'Palabras del reel, beat alternativo') : p.id === 'libre' ? 'Sin palabras, solo el beat' : 'Palabras: ' + p.nom;
+  const d = mmss(segundos()); $('#iniDur').textContent = d; $$('[data-dur]').forEach(e => { e.textContent = d; });
+  $('#retoTxt').textContent = store.get('diario2', '') === fecha() ? 'Hecho. Mañana sale el #' + (retoN() + 1) : 'El mismo para todos';
+  marca('#listaBeats', S.beat); marca('#listaRiman', S.pack); marca('#listaSueltas', S.pack); marca('#durs', S.dur); marca('#cadas', cada());
+  $('#campoCada').hidden = p.tipo === 'libre';
+  pintarSonando();
 }
-let HUB_SUB = '';
-function pintarInicio() {
-  const marca = (sel, v) => [...$(sel).children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
-  const reel = hayReel();
-  $('#filaRitmo').hidden = !reel || !!EP.libre;   // palabras sueltas: solo "Como el reel"
-  marca('#segDif', S.dif); marca('#segVel', comoReel ? 'reel' : 'nivel');
-  const st = beatSel(), bpmEf = st ? (st.bpm > 115 ? st.bpm / 2 : st.bpm) : 90;
-  const N = NIVEL[S.dif], conReel = reel && comoReel;
-  const nPal = conReel ? EP.familias.reduce((a, f) => a + f.length, 0) : (reel ? Math.min(famsN(), EP.familias.length) : famsN()) * 4;
-  const slot = reel ? slotPara('episodio') : N.slot;
-  const seg = Math.round(nPal * slot * 60 / bpmEf);
-  $('#cadTxt').innerHTML = conReel
-    ? '<b>Como el reel:</b> las ' + nPal + ' palabras del video, ' + cadenciaTxt(slot) + ' · ~' + seg + ' s'
-    : '<b>' + N.cad[0].toUpperCase() + N.cad.slice(1) + '</b> · ' + nPal + ' palabras · ~' + seg + ' s. ' + N.nota;
-  if (HUB) {
-    $('#app').dataset.mod = S.mod;
-    marca('#mods', S.mod); marca('#segDur', S.dur); marca('#segGuia', S.guia);
-    $('#filaDif').hidden = S.mod !== 'rima'; $('#filaGuia').hidden = S.mod !== 'libre';
-    const compases = epHub ? nPal * slot / 4 : S.dur, cada = S.mod === 'rima' ? N.slot / 4 : 4;
-    const cuenta = S.mod === 'libre' && !S.guia ? '' : ' <b>' + S.dur / cada + ' palabras · ' + S.dur + ' compases.</b>';
-    const que = S.mod === 'rima' ? N.cad[0].toUpperCase() + N.cad.slice(1) + '.</b> ' + N.nota
-      : S.mod === 'imposible' ? 'Una esdrújula cada 4 compases.</b> El beat va normal; lo difícil es la palabra.'
-      : S.guia ? 'Una palabra de apoyo cada 4 compases.</b> Úsala o ignórala.' : 'Sin palabras.</b> Solo ves en qué barra vas.';
-    $('#cadTxt').innerHTML = epHub ? '<b>Ronda del reel:</b> ' + nPal + ' palabras · ' + compases + ' compases. Si cambias nivel o duración, juegas otra ronda.' : '<b>' + que + cuenta;
-    const dibujo = $('.mod[data-v=' + S.mod + '] svg').outerHTML, nom = $('.mod[data-v=' + S.mod + '] b').textContent;
-    document.querySelectorAll('.modoNom').forEach(e => { e.innerHTML = dibujo + nom; });
-    $('#ajTxt').textContent = (S.mod === 'rima' ? ['', 'Fácil', 'Media', 'Difícil'][S.dif] : S.mod === 'imposible' ? 'Cada 4 compases' : S.guia ? 'Con apoyo' : 'Sin palabras') + ' ›';
-    $('#brief').textContent = (modoSiguiente() === 'diario' ? 'Reto del día #' + retoN() + ' · ' : '') + (st ? st.name + ' · ' + st.bpm + ' BPM · ' : '') + compases + ' compases';
-    $('#ajTxt').textContent = epHub ? 'Como el reel ›' : $('#ajTxt').textContent;
-    HUB_SUB = 'Empezar · ' + mmss(compases * 4 * 60 / bpmEf);
-  }
-  $('#beats').innerHTML = BEATS.map(b => '<button type="button" data-v="' + b.id + '" aria-pressed="' + (b.id === S.beat) + '">' + (HUB ? '<span>' + (b.id === S.beat ? '✓ ' : '') + b.name + '</span>' : b.name) + '<small>' + (HUB ? '' : b.sub + ' · ') + b.bpm + ' BPM</small></button>').join('');
-  const m = modoSiguiente();
-  $('#goSub').textContent = m === 'diario' ? 'Reto del día #' + retoN() : m === 'episodio' ? 'Palabras del reel' : 'Ronda libre';
-  if (HUB) $('#goSub').textContent = HUB_SUB;
-  if (HUB) {
-    $('#epAviso').hidden = !epHub && !(EP_PIDE && !EP);
-    $('#epAviso').innerHTML = epHub ? '<b>Del reel: ' + EP.nombre + '</b> Las mismas palabras, con el mismo ritmo.' + (EP.beatReel && S.beat === EP.beat ? '' : ' Beat alternativo.')
-      : '<b>Ese episodio no está disponible.</b> Elige un modo y arma otra ronda.';
-  } else if (EP) { $('#epAviso').hidden = false; $('#epAviso').innerHTML = '<b>Del reel:</b> ' + EP.nombre + '. Juega las mismas palabras que viste en Facebook.'; }
-  const r = racha();
-  $('#racha').hidden = r < 1; $('#racha').textContent = 'Racha: ' + r + (r === 1 ? ' día' : ' días');
-  // semana de lunes a domingo
-  const set = new Set(store.get('dias', [])), hoy = new Date(), lun = new Date(hoy); lun.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
-  let jugados = 0;
-  $('#dias').innerHTML = 'LMMJVSD'.split('').map((l, i) => {
-    const d = new Date(lun); d.setDate(lun.getDate() + i); const f = fecha(d), si = set.has(f); if (si) jugados++;
-    return '<div class="' + (si ? 'si ' : '') + (f === fecha(hoy) ? 'hoy' : '') + '">' + l + '<i></i></div>';
-  }).join('');
-  $('#semanaTxt').textContent = yaHoyDiario()
-    ? (jugados >= 2 ? 'Llevas ' + jugados + ' días esta semana. Mañana sale el reto #' + (retoN() + 1) + '.' : 'Ya hiciste el reto de hoy. Mañana sale el #' + (retoN() + 1) + ', igual para todos.')
-    : 'Completa una ronda hoy y vuelve mañana: cada día sale un reto nuevo, igual para todos.';
-}
-const guardar = () => store.set(HUB ? 'hub' : 'ajustes', HUB ? S : { dif: S.dif, beat: S.beat });
-$('#segDif').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.dif = +b.dataset.v; epHub = false; guardar(); pintarInicio(); });
-if (HUB) {
-  const elige = (sel, k, num) => $(sel).addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return;
-    S[k] = num ? +b.dataset.v : b.dataset.v; epHub = false; guardar(); pintarInicio();
-    if (k === 'mod') track('mode_select', { modalidad: S.mod, in_app: IN_APP });
-  });
-  elige('#mods', 'mod'); elige('#segDur', 'dur', 1); elige('#segGuia', 'guia', 1);
-}
-$('#segVel').addEventListener('click', e => {
+$('#listaBeats').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  comoReel = b.dataset.v === 'reel';
-  pintarInicio();
+  const otro = b.dataset.v !== S.beat; S.beat = b.dataset.v; guardar(); pintar(); oir(S.beat);   // el primer toque ya lo deja sonando
+  if (otro) track('beat_select', { beat: S.beat, bpm: beatSel().bpm, in_app: IN_APP });
 });
-$('#beats').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || b.dataset.v === S.beat) return;
-  S.beat = b.dataset.v; guardar(); pintarInicio(); prebajar(beatSel());
-  const st = beatSel(); track('beat_select', { beat: st.id, bpm: st.bpm, in_app: IN_APP });
+const alElegir = (sel, f) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; epVivo = false; f(b.dataset.v); guardar(); pintar(); });
+const elegirPack = v => { S.pack = v; track('mode_select', { modalidad: pack().mod, paquete: v, in_app: IN_APP }); };
+alElegir('#listaRiman', elegirPack); alElegir('#listaSueltas', elegirPack);
+alElegir('#durs', v => { S.dur = +v; }); alElegir('#cadas', v => ponCada(+v));
+$('#btnOir').addEventListener('click', () => oir(S.beat));
+$('#btnGo').addEventListener('click', () => {
+  if (!store.get('leccion', false) && !epVivo && !conLink) { viaje = true; return ir('aprende'); }   // solo la primera vez
+  empezar();
 });
-$('#btnGo').addEventListener('click', () => empezar());
-$('#btnSalir').addEventListener('click', salir);
-$('#btnMudo').addEventListener('click', () => { mudo = !mudo; store.set('mudo', mudo); ENG && ENG.ctx && ENG.setVolume(mudo ? 0 : 0.85); $('#btnMudo').textContent = 'Sonido: ' + (mudo ? 'no' : 'sí'); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && R && R.vivo) HUB ? pausar(true) : salir(); });
-document.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a) track('cta_click', { cta: a.dataset.track, section: HUB ? 'entrena' : 'rima' }); });
+$('#btnGo2').addEventListener('click', () => empezar());
+$('#btnAPal').addEventListener('click', () => { if (epVivo) return empezar(); ir('palabras'); });
+$('#btnReto').addEventListener('click', () => empezar('diario'));
+$$('[data-ir]').forEach(b => b.addEventListener('click', () => { viaje = false; ir(b.dataset.ir); }));
+$$('[data-volver]').forEach(b => b.addEventListener('click', () => ir(actual === 'palabras' ? 'beats' : 'inicio')));
+document.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a) track('cta_click', { cta: a.dataset.track, section: 'entrena' }); });
 
-pintarInicio();
-// El beat (~2 MB) se baja cuando la página ya se pintó, o antes si la persona toca algo: así no frena la primera pantalla.
+pintar();
+if (EP_PIDE && !EP) $('#estado').textContent = 'Ese episodio no está disponible. Elige tus palabras y arma otra ronda.';
+if (qs.get('reto')) $('#dice').textContent = 'Te retaron. Toca Reto del día.';
+// El beat (~2 MB) se baja cuando la página ya se pintó, o antes si la persona toca algo.
 const bajarYa = () => prebajar(beatSel());
 addEventListener('pointerdown', bajarYa, { once: true, capture: true });
 if (document.readyState === 'complete') setTimeout(bajarYa, 1200); else addEventListener('load', () => setTimeout(bajarYa, 1200), { once: true });
-track('challenge_view', { modo: modoSiguiente(), ep: EP_ID || '(ninguno)', in_app: IN_APP, dias_jugados: store.get('dias', []).length, utm_campaign: qs.get('utm_campaign') || '(ninguna)', ...(HUB ? { modalidad: S.mod } : {}) });
+track('challenge_view', { modo: epVivo ? 'episodio' : 'libre', ep: EP_ID || '(ninguno)', modalidad: pack().mod, in_app: IN_APP, dias_jugados: store.get('dias', []).length, utm_campaign: qs.get('utm_campaign') || '(ninguna)', version: 'v2' });
 }
 </script>
 </body>
