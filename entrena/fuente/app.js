@@ -272,7 +272,7 @@ function montarTablero() {
   $('#prog').innerHTML = '<i></i>'.repeat(R.barras / 4);
   $('#jMc').src = 'arte/mc-senala.webp';
   $('#jBarra').textContent = R.barras + ' barras'; $('#jDato').textContent = R.nomBeat;
-  R.tab = -1; ponTablero(0); letrero('¿Listo?');
+  R.tab = -1; ponTablero(0); letrero('Prepárate');
 }
 function ponTablero(n) {   // n = tablero de 4 barras que se ve; la palabra va en el tiempo 4 de la barra que cierra
   if (R.tab === n) return; R.tab = n;
