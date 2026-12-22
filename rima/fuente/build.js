@@ -1,6 +1,7 @@
 // Desde la raíz del repo:  node rima/fuente/validar.js && node rima/fuente/build.js .
-// Escribe rima/index.html (no editarlo a mano).
-// Con --vista-previa <carpeta> escribe además una copia sin medición, con freestyle.js y los beats al lado (para probarla fuera del sitio).
+// Escribe rima/index.html y entrena/index.html (no editarlos a mano). Las dos salen de plantilla.html:
+// /entrena/ cambia la pantalla de inicio por inicio-hub.html y prende HUB (modalidades y duración).
+// Con --vista-previa <carpeta> [--hub] escribe además una copia sin medición, con freestyle.js y los beats al lado (para probarla fuera del sitio).
 const fs = require('fs'), path = require('path');
 const d = __dirname, repo = process.argv[2];
 if (!repo) { console.error('Falta la ruta del repo'); process.exit(1); }
@@ -10,6 +11,10 @@ const src = fs.readFileSync(path.join(d, 'plantilla.html'), 'utf8').replace('/*P
 const cabeza = src.split('<!--CABEZA-->')[1].split('<!--/CABEZA-->')[0].trim();
 const cuerpo = src.split('<!--/CABEZA-->')[1].trim();
 const V = '20261219';
+const inicioHub = fs.readFileSync(path.join(d, 'inicio-hub.html'), 'utf8');
+const armar = hub => (hub
+  ? cuerpo.replace(/<!--INICIO-->[\s\S]*?<!--\/INICIO-->/, () => inicioHub).replace('/*HUB*/false', 'true')
+  : cuerpo.replace(/<!--\/?INICIO-->/g, '').replace('/*HUB*/', '')).replace('/*CAMBIAR*/', hub ? 'Cambiar modalidad o beat' : 'Cambiar nivel o beat');
 
 const TITULO = 'Rima la palabra: práctica de freestyle gratis | RapScore MX';
 const DESC = 'Juego de freestyle en el celular: sale una palabra en cada compás y cierras tu barra con ella. Beats originales, tres dificultades, reto del día y sin registro.';
@@ -19,7 +24,19 @@ const medicion = fs.readFileSync(path.join(repo, 'batalla/fuente/build-sitio.js'
 const MEDICION = ('<!-- ═══ MEDICIÓN' + medicion).replace(/\\\\/g, '\\').replace("clarity('set', 'section', 'batalla')", "clarity('set', 'section', 'rima')")
   .replace("window._rsReady((name, params) => logEvent(analytics, name, params));", "window._rsReady((name, params) => logEvent(analytics, name, Object.assign({ section: 'rima' }, params)));");
 
-function pagina({ root, med, banner, robots }) {
+const HUB_TITULO = 'Entrena tu flow: práctica de freestyle gratis | RapScore MX';
+const HUB_DESC = 'Practica freestyle desde el celular: elige modalidad, nivel, beat y duración. Rima la palabra, Nivel Imposible y modo libre. Gratis y sin registro.';
+function pagina(o) {
+  let h = plantilla(o);
+  if (!o.hub) return h;
+  return h.split(TITULO).join(HUB_TITULO).split(DESC).join(HUB_DESC)
+    .split('https://www.rapscoremx.com/rima/">').join('https://www.rapscoremx.com/entrena/">')
+    .replace(/<meta name="claude:search"[^>]*>\n/, '')
+    .replace('Rima la palabra: ¿cuántas barras cierras?', 'Entrena tu flow en RapScore MX')
+    .replace('Sale una palabra en cada compás. Ciérrala antes de que cambie. Reto del día gratis, sin registro.', 'Elige modalidad, suelta el beat y cierra la barra. Gratis y sin registro.')
+    .replace("clarity('set', 'section', 'rima')", "clarity('set', 'section', 'entrena')").replace("{ section: 'rima' }", "{ section: 'entrena' }");
+}
+function plantilla({ root, med, banner, robots, hub }) {
   return `<!doctype html>
 <html lang="es">
 <head>
@@ -45,7 +62,7 @@ ${med}
 ${cabeza.replace(/\{\{ROOT\}\}/g, root)}
 </head>
 <body>
-${cuerpo.replace('<!--BANNER-->', banner).replace(/\{\{ROOT\}\}/g, root)}
+${armar(hub).replace('<!--BANNER-->', banner).replace(/\{\{ROOT\}\}/g, root)}
 </body>
 </html>
 `;
@@ -54,15 +71,20 @@ const sitio = pagina({ root: '../', med: MEDICION, banner: '', robots: '' });
 fs.mkdirSync(path.join(repo, 'rima'), { recursive: true });
 fs.writeFileSync(path.join(repo, 'rima', 'index.html'), sitio);
 console.log('rima/index.html', sitio.length, 'bytes');
+// noindex mientras sea prueba: se quita cuando Adn decida lanzarlo (y se agrega a PAGINAS_FIJAS del sitemap).
+const hub = pagina({ root: '../', med: MEDICION, banner: '', robots: '<meta name="robots" content="noindex">', hub: true });
+fs.mkdirSync(path.join(repo, 'entrena'), { recursive: true });
+fs.writeFileSync(path.join(repo, 'entrena', 'index.html'), hub);
+console.log('entrena/index.html', hub.length, 'bytes');
 
 if (vp) {
   fs.mkdirSync(path.join(vp, 'beats'), { recursive: true });
   const banner = `<div style="background:#ffcc00;color:#111;font:700 12px 'Space Mono',monospace;text-align:center;padding:6px 10px">VISTA PREVIA · no mide visitas · los botones de compartir y los links al sitio pueden no funcionar aquí</div>
-<details id="rpLog" style="position:fixed;right:8px;bottom:8px;z-index:9;max-width:80vw;background:#111;border:1px solid #333;border-radius:10px;font:11px 'Space Mono',monospace;color:#aaa;padding:6px 10px"><summary>Eventos medidos (0)</summary><ol style="margin:6px 0 0;padding-left:18px;max-height:40vh;overflow:auto"></ol></details>`;
+<details id="rpLog" style="position:fixed;right:8px;bottom:${process.argv.includes('--hub') ? 96 : 8}px;z-index:9;max-width:80vw;background:#111;border:1px solid #333;border-radius:10px;font:11px 'Space Mono',monospace;color:#aaa;padding:6px 10px"><summary>Eventos medidos (0)</summary><ol style="margin:6px 0 0;padding-left:18px;max-height:40vh;overflow:auto"></ol></details>`;
   const med = `<script>window.rsTrack=function(n,p){try{var l=document.querySelector('#rpLog ol');var li=document.createElement('li');li.textContent=n+' '+JSON.stringify(p||{});l.prepend(li);document.querySelector('#rpLog summary').textContent='Eventos medidos ('+l.children.length+')';}catch(e){}};</script>`;
   // freestyle.js con los beats en MP3 (el visor no revisa M4A)
   const fsjs = fs.readFileSync(path.join(repo, 'freestyle.js'), 'utf8').replace(/beats\/([A-Za-z-]+)\.m4a/g, 'beats/$1.mp3');
-  let html = pagina({ root: '', med, banner, robots: '<meta name="robots" content="noindex">' })
+  let html = pagina({ root: '', med, banner, robots: '<meta name="robots" content="noindex">', hub: process.argv.includes('--hub') })
     .replace(`freestyle.js?v=${V}`, 'freestyle.js');
   fs.writeFileSync(path.join(vp, 'index.html'), html);
   fs.writeFileSync(path.join(vp, 'freestyle.js'), fsjs);
