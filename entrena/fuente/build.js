@@ -1,0 +1,78 @@
+// Desde la raíz del repo:  node entrena/fuente/build.js .
+// Escribe entrena/index.html, app.css, arte/, letras/ y video/ (no editarlos a mano).
+// Reutiliza: freestyle.js (motor y beats), palabras.js (palabras y episodios; copia de la de rima/, ver CLAUDE.md) y la medición de batalla/.
+// Con --vista-previa <carpeta> escribe además una copia sin medición, con freestyle.js al lado y los beats en beats/*.mp3.
+const fs = require('fs'), path = require('path');
+const d = __dirname, repo = process.argv[2];
+if (!repo) { console.error('Falta la ruta del repo'); process.exit(1); }
+const i = process.argv.indexOf('--vista-previa'), vp = i > 0 ? process.argv[i + 1] : null;
+const lee = f => fs.readFileSync(path.join(d, f), 'utf8');
+const V = '20261222b', VFS = '20261219';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
+
+const svg = (cl, p) => '<svg class="' + cl + '" aria-hidden="true" viewBox="0 0 18 18"><path d="' + p + '" fill="currentColor"/></svg>';
+const PIEZAS = {
+  '{{PLAY}}': svg('pl', 'M4 1.5v15L16.5 9z') + svg('pa', 'M4 2h3.6v14H4zM10.4 2H14v14h-3.6z'),
+  '{{PAUSA}}': svg('', 'M4 2h3.6v14H4zM10.4 2H14v14h-3.6z'),
+  '{{FLECHA}}': '<svg aria-hidden="true" viewBox="0 0 22 20"><path d="M10 2L2 10l8 8M2 10h19" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>',
+  '{{EQUIS}}': '<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>',
+};
+const medicion = ('<!-- ═══ MEDICIÓN' + fs.readFileSync(path.join(repo, 'batalla/fuente/build-sitio.js'), 'utf8').split('<!-- ═══ MEDICIÓN')[1].split('<!-- Motor de beats')[0])
+  .replace(/\\\\/g, '\\').replace("clarity('set', 'section', 'batalla')", "clarity('set', 'section', 'entrena')")
+  .replace("window._rsReady((name, params) => logEvent(analytics, name, params));", "window._rsReady((name, params) => logEvent(analytics, name, Object.assign({ section: 'entrena' }, params)));");
+const TITULO = 'Entrena tu flow: práctica de freestyle gratis | RapScore MX';
+const DESC = 'Practica freestyle desde el celular: elige tu beat, elige tus palabras y cierra la barra. Beats originales, reto del día y sin registro.';
+
+function pagina({ root, med, banner, previa }) {
+  let cuerpo = lee('app.html').replace('<!--BANNER-->', banner), js = lee('app.js');
+  for (const [k, v] of Object.entries(PIEZAS)) { cuerpo = cuerpo.split(k).join(v); js = js.split(k).join(v); }
+  if (previa) { js = js.replace('/*VP*/false', 'true'); cuerpo = cuerpo.replace(/href="\{\{ROOT\}\}/g, 'target="_blank" rel="noopener" href="https://www.rapscoremx.com/'); }
+  return `<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${TITULO}</title>
+<meta name="description" content="${DESC}">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://www.rapscoremx.com/entrena/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RapScore MX">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Entrena tu flow en RapScore MX">
+<meta property="og:description" content="Elige tu beat, elige tus palabras y cierra la barra. Gratis y sin registro.">
+<meta property="og:url" content="https://www.rapscoremx.com/entrena/">
+<meta property="og:image" content="https://www.rapscoremx.com/images/og-rapscore.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="${root}images/rs-favicon.png">
+<link rel="preload" href="letras/barlow-condensed-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=${V}">
+${med}
+</head>
+<body>
+${cuerpo}
+<script src="${root}freestyle.js?v=${VFS}"></script>
+<script>${fs.readFileSync(path.join(d, 'palabras.js'), 'utf8')}</script>
+<script>
+${js}</script>
+</body>
+</html>
+`.replace(/\{\{BEATS\}\}/g, previa ? 'beats/' : 'beats/ligero/').replace(/\{\{ROOT\}\}/g, root);
+}
+function copiar(dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  fs.copyFileSync(path.join(d, 'app.css'), path.join(dest, 'app.css'));
+  for (const c of ['arte', 'letras', 'video']) { fs.mkdirSync(path.join(dest, c), { recursive: true }); fs.readdirSync(path.join(d, c)).forEach(f => fs.copyFileSync(path.join(d, c, f), path.join(dest, c, f))); }
+}
+// noindex mientras sea prueba: se quita cuando Adn decida lanzarlo (y se agrega a PAGINAS_FIJAS del sitemap).
+const sitio = pagina({ root: '../', med: medicion, banner: '' });
+copiar(path.join(repo, 'entrena')); fs.writeFileSync(path.join(repo, 'entrena/index.html'), sitio);
+console.log('entrena/index.html', sitio.length, 'bytes');
+if (vp) {
+  copiar(vp); fs.mkdirSync(path.join(vp, 'beats'), { recursive: true });
+  const med = '<script>window.rsLog=[];window.rsTrack=function(n,p){window.rsLog.push([n,p||{}]);};</script>';
+  fs.writeFileSync(path.join(vp, 'index.html'), pagina({ root: '', med, banner: '', previa: true }).replace('freestyle.js?v=' + VFS, 'freestyle.js').replace(/<link rel="icon"[^>]*>\n/, ''));
+  fs.writeFileSync(path.join(vp, 'freestyle.js'), fs.readFileSync(path.join(repo, 'freestyle.js')));
+  const lig = path.join(repo, 'beats/ligero'); fs.readdirSync(lig).filter(f => f.endsWith('.mp3')).forEach(f => fs.copyFileSync(path.join(lig, f), path.join(vp, 'beats', f)));
+  console.log('vista previa en', vp);
+}
