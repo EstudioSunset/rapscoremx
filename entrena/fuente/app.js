@@ -102,6 +102,8 @@ const ENG = FS ? new FS.BeatEngine() : null;
 // Beats en versión ligera (beats/ligero/generar.js). El MP3 agrega 1105 muestras de silencio al inicio: se descuentan para que el golpe caiga exacto.
 const KBPS = 112, DESFASE = 1105 / 44100;
 const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { offset: DESFASE, file: ROOT + b.file.replace(/^\.?\//, '').replace('beats/ligero/', '{{BEATS}}') })) : [];
+let LAB = null;   // Beat Lab (lab.js): solo existe si el build lo prende
+/*LAB:JS*/
 const RESPALDO = FS ? FS.STYLES_PRACTICE.find(s => s.id === 'boombap') : null;
 if (qs.get('beat') && BEATS.some(b => b.id === qs.get('beat'))) S.beat = qs.get('beat');
 else if (EP && EP.beat && BEATS.some(b => b.id === EP.beat)) S.beat = EP.beat;
@@ -128,6 +130,7 @@ function prebajar(st) {
 const decodificarMp3 = data => new Promise((ok, bad) => { const p = ENG.ctx.decodeAudioData(data.slice(0), ok, bad); if (p && p.then) p.then(ok, bad); });
 async function decodificar(st) {   // deja listo al menos el pedazo
   ENG.buffers = ENG.buffers || {};
+  if (st.cargar) return st.cargar();
   if (ENG.buffers[st.id]) return;
   const { entero, data } = await prebajar(st).parte;
   try { ENG.buffers[st.id] = { buf: await decodificarMp3(data), off: 0, parcial: !entero, seg: data.byteLength / (KBPS * 125) }; }
@@ -195,7 +198,7 @@ function saltar(el, w, alto, a, b, p) {
 }
 
 /* ── pantallas ── */
-const VISTAS = ['inicio', 'intro', 'aprende', 'beats', 'juego', 'final'];
+const VISTAS = ['inicio', 'intro', 'aprende', 'beats', 'juego', 'final'].concat(LAB ? 'lab' : []);
 let actual = 'inicio', viaje = false;   // viaje = primera vez: al terminar la lección entra a la ronda
 function ir(v, sinHistoria) {
   if (v !== actual) { callar(); if (actual === 'aprende') cerrarLeccion(); if (actual === 'intro') VID.pause(); }
@@ -231,6 +234,7 @@ async function oir(id) {
   } catch (e) { if (yo === turno) { oyendo = ''; pintarSonando(); $('#estado').textContent = 'No se pudo cargar el beat. Revisa tu conexión y vuelve a tocar.'; track('audio_error', { tipo: 'preview', beat: id, in_app: IN_APP }); } }
 }
 function pintarSonando() {
+  if (LAB) LAB.pintar();
   $('#iniBeat').classList.toggle('sonando', !!oyendo && oyendo === S.beat);
   $('#btnOir').setAttribute('aria-label', (oyendo === S.beat ? 'Parar ' : 'Escuchar ') + (beatSel() ? beatSel().name : ''));
   $$('#listaBeats .f').forEach(f => { const va = f.dataset.v === oyendo; f.classList.toggle('sonando', va); f.classList.toggle('si', f.dataset.v === S.beat); f.firstChild.setAttribute('aria-label', (va ? 'Parar ' : 'Escuchar ') + BEATS.find(b => b.id === f.dataset.v).name); });
@@ -469,9 +473,9 @@ function siguienteReto() {
 function pintarFinal() {
   $('#fiT').textContent = R.barras + ' barras';
   const n = R.lista.length;
-  $('#fiP').textContent = mmss(R.barras * 4 * R.seg) + ' sobre ' + R.nomBeat + (n ? ', con ' + n + ' palabras.' : '.') ;
+  $('#fiP').textContent = mmss(R.barras * 4 * R.seg) + ' sobre ' + (R.beat === 'mezcla' ? 'tu beat' : R.nomBeat) + (n ? ', con ' + n + ' palabras.' : '.') ;
   $('#fiPreg').textContent = n ? '¿Qué tal las palabras?' : '¿Qué tal la ronda?';
-  $('#copiado').textContent = ''; estrellas(0); $('#fiLogro').textContent = R.logro; pintarSemana($('#fiSemana'));
+  $('#copiado').textContent = ''; estrellas(0); if (LAB) $('#fiCambia').textContent = R.beat === 'mezcla' ? 'Cambiar mi beat' : 'Ajustar'; $('#fiLogro').textContent = R.logro; pintarSemana($('#fiSemana'));
   $('#fiOtra').textContent = R.modo === 'libre' ? 'Otra ronda' : 'Otra vez'; $('#fiSube').firstChild.textContent = R.modo === 'libre' && R.lista.length ? 'Súbele' : 'Sigue con';
   const s = siguienteReto(); $('#fiSube').hidden = !s; if (s) $('#fiSubeTxt').textContent = s.t;
 }
@@ -484,13 +488,14 @@ $('#estrellas').addEventListener('click', e => {
 });
 $('#fiOtra').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'nueva' })); empezar(); });
 $('#fiSube').addEventListener('click', () => { const s = siguienteReto(); track('challenge_replay', datos({ tipo: 'sube' })); s.hacer(); guardar(); empezar(); });
-$('#fiCambia').addEventListener('click', () => ir('beats'));
+$('#fiCambia').addEventListener('click', () => ir(LAB && R.beat === 'mezcla' ? 'lab' : 'beats'));
 $('#fiCerrar').addEventListener('click', () => ir('inicio'));
 // El link lleva la misma configuración (o el mismo episodio). share_tap = tocó; challenge_share = compartió o copió; share_cancel = cerró el menú.
 $('#fiComparte').addEventListener('click', async () => {
   const ep = R.modo === 'episodio', q = new URLSearchParams(ep ? { ep: R.ep } : R.modo === 'diario' ? { reto: 1 } : { pack: R.pack.id, dur: R.barras });
   if (!ep && R.modo !== 'diario' && R.lista.length) q.set('cada', R.cada);
   if (BEATS.some(b => b.id === R.beat)) q.set('beat', R.beat);
+  if (LAB && R.beat === 'mezcla') LAB.alLink(q);
   const con = navigator.share && !VP ? 'native' : 'copiar';
   q.set('utm_source', con); q.set('utm_medium', 'share'); q.set('utm_campaign', 'hub_' + (R.modo === 'libre' ? R.pack.id : R.modo));
   const txt = ep ? 'Me aventé las palabras del reel «' + EP.nombre + '». Te reto:' : R.modo === 'diario' ? 'Me aventé el Reto del día #' + retoN() + '. Hoy a todos nos tocan las mismas palabras, ¿aguantas?'
@@ -542,7 +547,7 @@ $('#beatAntes').addEventListener('click', () => pasarBeat(-1)); $('#beatSig').ad
   f.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) { e.preventDefault(); pasarBeat(d < 0 ? 1 : -1); } }); }
 
 const subDe = b => b.sub + (medio(b.bpm) ? ', cuenta a ' + b.bpm / 2 : '');
-$('#listaBeats').innerHTML = BEATS.map(b => '<div class="f" data-v="' + b.id + '"><button type="button" class="oir" aria-label="Escuchar ' + b.name + '"><span class="redondo">' + PL + '</span></button><button type="button" class="sel" data-v="' + b.id + '"><span class="q"><b>' + b.name + '</b><small>' + subDe(b) + '</small></span><span class="n">' + b.bpm + '</span></button></div>').join('');
+$('#listaBeats').innerHTML = BEATS.map(b => '<div class="f" data-v="' + b.id + '"><button type="button" class="oir" aria-label="Escuchar ' + b.name + '"><span class="redondo">' + PL + '</span></button><button type="button" class="sel" data-v="' + b.id + '"><span class="q"><b>' + b.name + '</b><small>' + subDe(b) + '</small></span><span class="n">' + Math.round(b.bpm) + '</span></button></div>').join('');
 const dicho = m => typeof m.d === 'function' ? m.d(packDe(m.id).tipo === 'riman' ? S.cadaR : S.cadaS) : m.d;
 function pintar() {
   const st = beatSel(), p = pack(), m = modoAct(), marca = (sel, v) => $$(sel.endsWith('.sel') ? sel : sel + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))), raiz = document.documentElement.style;
@@ -577,6 +582,7 @@ $$('[data-volver]').forEach(b => b.addEventListener('click', () => ir('inicio'))
 document.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a) track('cta_click', { cta: a.dataset.track, section: 'entrena' }); });
 
 pintar(); centrar(false);
+if (LAB) LAB.abrir();
 if (!store.get('rondas', 0) && !esEp() && !conLink) CAR.classList.add('asoma');   // primera visita: la lámina se mueve un poco para enseñar que se desliza
 if (EP_PIDE && !EP) $('#estado').textContent = 'Ese episodio no está disponible. Desliza y elige otra modalidad.';
 // Con la página ya pintada se adelanta lo que sigue, en orden: el saludo (si le toca), el pedazo del beat y las otras poses. Con ahorro de datos, nada.
