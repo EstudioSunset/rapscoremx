@@ -7,13 +7,15 @@ const d = __dirname, repo = process.argv[2];
 if (!repo) { console.error('Falta la ruta del repo'); process.exit(1); }
 const i = process.argv.indexOf('--vista-previa'), vp = i > 0 ? process.argv[i + 1] : null;
 const lee = f => fs.readFileSync(path.join(d, f), 'utf8');
-const V = '20261222b', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
+const V = '20261222c', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
 
 const svg = (cl, p) => '<svg class="' + cl + '" aria-hidden="true" viewBox="0 0 18 18"><path d="' + p + '" fill="currentColor"/></svg>';
 const PIEZAS = {
   '{{PLAY}}': svg('pl', 'M4 1.5v15L16.5 9z') + svg('pa', 'M4 2h3.6v14H4zM10.4 2H14v14h-3.6z'),
   '{{PAUSA}}': svg('', 'M4 2h3.6v14H4zM10.4 2H14v14h-3.6z'),
   '{{FLECHA}}': '<svg aria-hidden="true" viewBox="0 0 22 20"><path d="M10 2L2 10l8 8M2 10h19" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>',
+  '{{IZQ}}': '<svg aria-hidden="true" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>',
+  '{{DER}}': '<svg aria-hidden="true" viewBox="0 0 12 20"><path d="M2 2l8 8-8 8" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>',
   '{{EQUIS}}': '<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>',
 };
 const medicion = ('<!-- ═══ MEDICIÓN' + fs.readFileSync(path.join(repo, 'batalla/fuente/build-sitio.js'), 'utf8').split('<!-- ═══ MEDICIÓN')[1].split('<!-- Motor de beats')[0])

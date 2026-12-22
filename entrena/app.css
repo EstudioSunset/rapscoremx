@@ -1,9 +1,9 @@
-/* Entrena tu flow V2. Negro = entrenar · blanco = pausa o elegido · rojo = tiempo y acción principal.
+/* Entrena tu flow V2. Negro = entrenar · blanco = pausa o elegido · --c = color de la modalidad: marca el tiempo y la acción principal.
    Los 4 bloques rojos solo salen cuando miden tiempo, nunca de adorno. */
 @font-face{font-family:Titular;src:url(letras/barlow-condensed-latin-700-italic.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
 @font-face{font-family:Texto;src:url(letras/barlow-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Texto;src:url(letras/barlow-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{--negro:#000;--blanco:#fff;--rojo:#E51D32;--rojo2:#BC1427;--hecho:#5A0F18;--celda:#222;--linea:#333;--gris:#BDBDBD;
+:root{--negro:#000;--blanco:#fff;--c:#E51D32;--ct:#fff;--hecho:#5A0F18;--celda:#222;--linea:#333;--gris:#BDBDBD;
   --titular:Titular,'Arial Narrow',sans-serif;--texto:Texto,Arial,sans-serif;--m:20px;--fila:clamp(52px,10dvh,92px);color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--negro);color:var(--blanco);font:16px/1.4 var(--texto);-webkit-text-size-adjust:100%}
@@ -18,10 +18,10 @@ h1,h2,p{margin:0}
 h1,.t{font:italic 700 44px/1 var(--titular);letter-spacing:-.01em;text-transform:uppercase}
 h1:focus{outline:none}
 .liga{min-height:48px;display:inline-flex;align-items:center;background:none;border:0;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
-.cta{min-height:64px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;border:0;border-radius:4px;background:var(--rojo);color:var(--blanco);font:italic 700 32px/1 var(--titular);text-transform:uppercase;text-decoration:none}
-.cta:active{background:var(--rojo2)}
+.cta{min-height:64px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;border:0;border-radius:4px;background:var(--c);color:var(--ct);font:italic 700 32px/1 var(--titular);text-transform:uppercase;text-decoration:none}
+.cta:active{filter:brightness(.82)}
 .cta.sola{justify-content:center}
-.cta:disabled{background:#444;cursor:default}
+.cta:disabled{background:#333;color:#BDBDBD;cursor:default}
 .contorno{border:2px solid var(--blanco);background:var(--negro);color:var(--blanco);border-radius:4px;font-weight:600}
 .abajo{margin-top:auto;padding:16px var(--m) 20px}
 .fijo{position:sticky;bottom:0;background:var(--negro);z-index:3}
@@ -36,24 +36,39 @@ h1:focus{outline:none}
 .top{height:56px;padding:0 var(--m);display:flex;align-items:center;justify-content:space-between;flex:none}
 .top img{width:122px;display:block}
 .top a{min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:none}
-.escena{position:relative;overflow:hidden;background:var(--rojo);flex:none}
+.escena,.cab{color:var(--ct)}
+.escena{position:relative;overflow:hidden;background:var(--c);flex:none}
 .escena img{position:absolute;display:block;height:auto}
-#inicio .escena{height:clamp(170px,34dvh,330px)}
-#inicio .escena img{height:150%;width:auto;right:-14%;top:4%}
-.dice{position:absolute;left:var(--m);top:22px;width:34%;min-width:118px;font:italic 700 clamp(24px,7.2vw,30px)/1.05 var(--titular)}
 .cuerpo{padding:20px var(--m) 0}
-#inicio h1{font-size:clamp(42px,13.4vw,58px)}
-.renglon{display:flex;align-items:center;gap:12px;padding:12px 0 8px}
+.renglon{display:flex;align-items:center;gap:12px;padding:0 0 12px;touch-action:pan-y}
 .renglon>div{flex:1}.renglon b{display:block;font-weight:600;font-size:18px;line-height:1.25}.renglon span{color:var(--gris)}
-.renglon+.renglon{border-top:1px solid var(--linea);padding:0;min-height:52px}
-.renglon+.renglon span{color:var(--blanco)}
-#inicio .cta{margin-top:8px}
+/* modalidades: una lámina por pantalla y la orilla de la que sigue asomada, para que se note que se desliza */
+#inicio{min-height:100dvh}
+.top .liga{font-weight:600}
+.carril{flex:1 1 auto;height:clamp(268px,48dvh,470px);display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.carril::-webkit-scrollbar{display:none}.carril>i{flex:0 0 28px}
+.lam{position:relative;flex:0 0 calc(100% - 34px);scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:var(--c);color:var(--ct);padding:18px var(--m) 0}
+.lam h2{margin:0;position:relative;z-index:1;width:min-content;font:italic 700 clamp(42px,13.4vw,60px)/.92 var(--titular);text-transform:uppercase;letter-spacing:-.01em}
+.lam h2.largo{width:auto;max-width:92%;font-size:clamp(32px,10vw,44px)}
+.lam p{position:relative;z-index:1;margin-top:10px;width:41%;font-weight:600;font-size:17px;line-height:1.25}
+.lam img{position:absolute;right:-25%;bottom:-15%;height:91%;width:auto;display:block}
+.lam[data-m=reto] img{right:-32%}
+.lam .trio{position:absolute;z-index:1;left:var(--m);right:var(--m);bottom:16px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;border-color:#000;color:#fff}
+.lam .trio button{min-height:48px;padding:0 4px}
+.lam .trio [aria-pressed=true]{color:#000}
+.pasa{display:flex;align-items:center;justify-content:space-between;padding:0 8px;flex:none}
+.flecha{width:48px;height:48px;border:0;background:none;padding:0;display:grid;place-content:center;flex:none}.flecha svg{width:12px;height:20px;display:block}.flecha:disabled{color:#555;cursor:default}
+#puntos{display:flex}#puntos button{width:32px;height:48px;border:0;background:none;padding:0;display:grid;place-content:center}
+#puntos i{width:18px;height:6px;background:#555;display:block}#puntos [aria-pressed=true] i{background:var(--c);width:26px}
+.mando{padding:2px var(--m) 0;flex:none}
+#iniBeat .flecha+.flecha{margin-left:-8px;margin-right:-14px}
+.resumen{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--gris);min-height:48px}.resumen .liga{color:var(--blanco)}
 .menu{padding:14px var(--m) 0}
 .menu>*{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;border:0;border-bottom:1px solid var(--linea);background:none;padding:0;text-align:left;color:var(--gris)}
 .menu .t{font-size:26px;color:var(--blanco);letter-spacing:0}
 .menu .apagado,.menu .apagado .t{color:#9A9A9A}
-.pie{padding:10px var(--m) 18px;display:flex;flex-wrap:wrap;gap:0 20px;margin-top:auto}
-.pie a{min-height:44px;display:flex;align-items:center;color:var(--gris)}
+.pie{padding:10px var(--m) 18px;display:flex;flex-wrap:wrap;gap:0 20px;flex:none}
+.pie button{border:0;background:none;padding:0;text-decoration:underline}.pie a,.pie button{min-height:44px;display:flex;align-items:center;color:var(--gris)}
 
 /* saludo */
 #intro{position:relative;height:100dvh;padding:0;overflow:hidden}
@@ -72,11 +87,10 @@ h1:focus{outline:none}
 .cta.clara{background:var(--blanco);color:var(--negro)}.cta.clara:active{background:#ddd}
 
 /* elegir beat y palabras */
-.cab{position:relative;height:108px;background:var(--rojo);overflow:hidden;flex:none}
+.cab{position:relative;height:108px;background:var(--c);overflow:hidden;flex:none}
 .cab .equis{position:absolute;left:8px;top:4px}
 .cab h1{position:absolute;left:var(--m);bottom:10px}
 .cab img{position:absolute;right:-8px;top:4px;width:164px;height:auto}
-#palabras .cab h1{font-size:clamp(34px,10.4vw,42px)}
 .elige{display:flex;flex-direction:column;flex:none}
 .elige button{min-height:62px;padding:6px var(--m);display:flex;align-items:center;gap:14px;text-align:left;border:0;border-bottom:1px solid var(--linea);background:none}
 .elige .redondo{width:40px;height:40px}
@@ -86,9 +100,9 @@ h1:focus{outline:none}
 .elige .n{font:italic 700 30px/1 var(--titular)}
 .elige [aria-pressed=true]{background:var(--blanco);color:var(--negro)}
 .elige [aria-pressed=true] small{color:#444}
-#palabras .elige .q b{font:italic 700 25px/1.05 var(--titular)}#palabras .elige .n{font-size:25px}
-#palabras h2{padding:12px var(--m) 6px;font-size:16px;font-weight:600;line-height:1.3;color:var(--gris)}
-.campo{padding:18px var(--m) 0;flex:none}.campo p{font-weight:600;margin-bottom:8px}
+
+
+.campo{padding:18px var(--m) 0;flex:none}.campo+.elige{margin-top:2px;border-top:1px solid var(--linea)}.campo p{font-weight:600;margin-bottom:8px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--blanco)}
 .trio button{min-height:46px;border:0;background:var(--negro);font-weight:600}
 .trio [aria-pressed=true]{background:var(--blanco);color:var(--negro)}
@@ -96,12 +110,12 @@ h1:focus{outline:none}
 /* ronda */
 #juego{height:100dvh;min-height:0;overflow:hidden}
 .jarriba{flex:1 1 0;min-height:112px;padding:max(16px,env(safe-area-inset-top)) var(--m) 0;display:flex;flex-direction:column}
-.prog{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}.prog i{height:8px;background:var(--linea)}.prog .va{background:var(--rojo)}.prog .ya{background:var(--blanco)}
+.prog{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}.prog i{height:8px;background:var(--linea)}.prog .va{background:var(--c)}.prog .ya{background:var(--blanco)}
 .jdat{margin-top:10px;display:flex;justify-content:space-between;gap:12px;font-size:18px}.jdat b{font-weight:600}.jdat span{color:var(--gris)}
 .grande{flex:1;display:grid;place-content:center;font:italic 700 112px/1 var(--titular);letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap}
 .tablero{position:relative;flex:none;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:var(--fila);gap:2px}
 .tablero>div{background:var(--celda);display:grid;place-content:center;font:italic 700 26px/1 var(--titular);white-space:nowrap}
-.hecha{background:var(--hecho)!important}.on{background:var(--rojo)!important}.cierra{background:var(--blanco)!important;color:var(--negro)}
+.hecha{background:var(--hecho)!important}.on{background:var(--c)!important;color:var(--ct)}.cierra{background:var(--blanco)!important;color:var(--negro)}
 .pelota{position:absolute;left:0;top:0;width:28px;height:28px;margin:-13px 0 0 -14px;border-radius:50%;background:var(--blanco);border:3px solid var(--negro);z-index:2;will-change:transform;pointer-events:none}
 .jabajo{flex:1 1 0;min-height:112px;max-height:300px;position:relative;overflow:hidden}
 .jabajo img{position:absolute;right:-6%;bottom:0;height:min(100%,250px);width:auto;will-change:transform}
@@ -132,7 +146,7 @@ h1:focus{outline:none}
 #final .contorno{min-height:56px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px}#final .contorno span{color:var(--gris);font-weight:400;font-size:16px}
 #final .ligas{display:flex;justify-content:space-between;gap:16px}
 
-@media(max-height:700px){.top{height:50px}.cuerpo{padding-top:14px}.renglon{padding:8px 0 6px}#final .cta{min-height:58px;font-size:32px}#final .contorno{min-height:50px}#final .escena{height:34dvh}#final .abajo{gap:8px;padding-top:8px;padding-bottom:4px}#final .cuerpo>p{font-size:16px;margin-top:4px}.explica{font-size:18px;margin-top:16px;min-height:76px}.barra{margin-top:36px}}
+@media(max-height:700px){.top{height:50px}.cuerpo{padding-top:14px}.lam{padding-top:12px}.lam p{font-size:16px;margin-top:6px}.lam h2{font-size:clamp(38px,11.6vw,46px)}.renglon{padding-bottom:8px}#final .cta{min-height:58px;font-size:32px}#final .contorno{min-height:50px}#final .escena{height:34dvh}#final .abajo{gap:8px;padding-top:8px;padding-bottom:4px}#final .cuerpo>p{font-size:16px;margin-top:4px}.explica{font-size:18px;margin-top:16px;min-height:76px}.barra{margin-top:36px}}
 /* teléfono acostado */
-@media(max-height:440px){:root{--fila:44px}.jabajo{min-height:64px}.jabajo img{display:none}.jabajo button{height:44px;bottom:8px}.jarriba{min-height:96px}#juego{min-height:100dvh;height:auto}#inicio .escena,#aprende .escena,#final .escena{height:150px}.fijo{position:static}}
+@media(max-height:440px){:root{--fila:44px}.jabajo{min-height:64px}.jabajo img{display:none}.jabajo button{height:44px;bottom:8px}.jarriba{min-height:96px}#juego{min-height:100dvh;height:auto}#aprende .escena,#final .escena{height:150px}.fijo{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

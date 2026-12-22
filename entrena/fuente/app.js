@@ -37,37 +37,55 @@ const partir = o => Object.values(o).map(l => l.split(',').map(w => w.trim()));
 const banco = cat => (FS ? FS.BANK : []).filter(x => x.cat === cat && !/\s/.test(x.w) && x.w.length <= 12).map(x => x.w);
 const imposibles = () => { const f = Object.assign({}, FAM[3]); delete f.az; return partir(f).flat(); };   // -az no son esdrújulas
 const PACKS = [
-  { id: 'faciles',    tipo: 'riman',   nom: 'Rimas fáciles',      ej: 'canción, corazón, razón',    fams: partir(FAM[1]), mod: 'rima' },
-  { id: 'colmillo',   tipo: 'riman',   nom: 'Rimas con colmillo', ej: 'memoria, historia, gloria',  fams: partir(FAM[2]), mod: 'rima' },
-  { id: 'mexico',     tipo: 'sueltas', nom: 'Puro México',        ej: 'mariachi, cumbia, piñata',   pal: banco('mex'), mod: 'rima' },
-  { id: 'barrio',     tipo: 'sueltas', nom: 'Barrio y ciudad',    ej: 'esquina, cancha, azotea',    pal: banco('lug'), mod: 'rima' },
-  { id: 'sentir',     tipo: 'sueltas', nom: 'Sentimientos',       ej: 'amor, rabia, orgullo',       pal: banco('emo'), mod: 'rima' },
-  { id: 'imposible',  tipo: 'sueltas', nom: 'Nivel Imposible',    ej: 'poético, magnético, irónico', pal: imposibles(), mod: 'imposible' },
-  { id: 'libre',      tipo: 'libre',   nom: 'Libre',              ej: 'sin palabras, solo el beat', pal: [], mod: 'libre' },
+  { id: 'faciles',    tipo: 'riman',   nom: 'Rimas fáciles',      ej: 'canción, corazón, razón',    fams: partir(FAM[1]) },
+  { id: 'colmillo',   tipo: 'riman',   nom: 'Rimas con colmillo', ej: 'memoria, historia, gloria',  fams: partir(FAM[2]) },
+  { id: 'mexico',     tipo: 'sueltas', nom: 'Puro México',        ej: 'mariachi, cumbia, piñata',   pal: banco('mex') },
+  { id: 'barrio',     tipo: 'sueltas', nom: 'Barrio y ciudad',    ej: 'esquina, cancha, azotea',    pal: banco('lug') },
+  { id: 'sentir',     tipo: 'sueltas', nom: 'Sentimientos',       ej: 'amor, rabia, orgullo',       pal: banco('emo') },
+  { id: 'imposible',  tipo: 'sueltas', nom: 'Nivel Imposible',    ej: 'poético, magnético, irónico', pal: imposibles() },
+  { id: 'libre',      tipo: 'libre',   nom: 'Libre',              ej: 'sin palabras, solo el beat', pal: [] },
 ].filter(p => p.tipo === 'libre' || (p.fams || p.pal).length >= 12);
 PACKS.forEach(p => { p.n = p.fams ? p.fams.flat().length : p.pal.length; });
 const DURS = [16, 32, 64], CADAS = [4, 2, 1];
 
-/* ── ajustes ── cadaR / cadaS: cada cuántas barras cambia la palabra, por tipo de paquete */
-const S = Object.assign({ beat: 'vinyl-battle', pack: 'faciles', dur: 32, cadaR: 1, cadaS: 4 }, store.get('hub2', {}));
-const viejo = { imposible: 'imposible', libre: 'libre' }[qs.get('modo')];
-if (PACKS.some(p => p.id === (qs.get('pack') || viejo))) S.pack = qs.get('pack') || viejo;
-if (!PACKS.some(p => p.id === S.pack)) S.pack = 'faciles';
-const pack = () => PACKS.find(p => p.id === S.pack);
+/* ── modalidades ── una lámina por modalidad en la portada; el color la acompaña en la ronda y el cierre.
+   c = color, t = texto encima, h = el mismo color apagado (barras ya hechas). ops = [paquete, nombre corto]. */
+const MODOS = [
+  { id: 'rima',      nom: 'Rima la palabra', d: 'Te doy palabras que riman. Cierra cada barra con una.', c: '#E51D32', t: '#fff', h: '#5A0F18', pose: 'escucha', ops: [['faciles', 'Fáciles'], ['colmillo', 'Con colmillo']] },
+  { id: 'reto',      nom: 'Reto del\u00a0día',    d: 'Hoy a todos nos tocan las mismas palabras.', c: '#FFC700', t: '#000', h: '#5C4800', pose: 'ofrece' },
+  { id: 'suelta',    nom: 'Palabra suelta',  d: 'Cae una sola palabra. Tú le buscas las rimas.', c: '#19C463', t: '#000', h: '#0A4A26', pose: 'senala', ops: [['mexico', 'México'], ['barrio', 'Barrio'], ['sentir', 'Emociones']] },
+  { id: 'imposible', nom: 'Nivel Imposible', d: 'Puras esdrújulas, de las que cuestan.', c: '#FF6B00', t: '#000', h: '#5C2700', pose: 'marca' },
+  { id: 'libre',     nom: 'Libre',           d: 'Sin palabras. Solo el beat, y yo llevo la cuenta.', c: '#FFFFFF', t: '#000', h: '#4A4A4A', pose: 'escucha' },
+  { id: '4x4',       nom: 'Reto 4x4',        d: 'Tú contra MC Calavera. Muy pronto.', c: '#2456F5', t: '#fff', h: '#0F2260', pose: 'senala', pronto: true },
+];
+
+/* ── ajustes ── cadaR / cadaS: cada cuántas barras cambia la palabra, por tipo de paquete; pR / pS: paquete elegido en Rima y en Palabra suelta */
+const S = Object.assign({ beat: 'vinyl-battle', modo: 'rima', pR: 'faciles', pS: 'mexico', dur: 32, cadaR: 1, cadaS: 4 }, store.get('hub2', {}));
+function ponPack(id) {   // deja lista la modalidad de ese paquete
+  if (id === 'faciles' || id === 'colmillo') { S.modo = 'rima'; S.pR = id; } else if (id === 'imposible' || id === 'libre') S.modo = id; else { S.modo = 'suelta'; S.pS = id; }
+}
+if (S.pack) { if (PACKS.some(p => p.id === S.pack)) ponPack(S.pack); delete S.pack; }   // ajustes guardados antes del menú deslizable
+const viejo = { imposible: 'imposible', libre: 'libre' }[qs.get('modo')], pidePack = PACKS.some(p => p.id === qs.get('pack')) ? qs.get('pack') : viejo;
+if (pidePack) ponPack(pidePack); else if (qs.get('reto')) S.modo = 'reto';
+if (!['faciles', 'colmillo'].includes(S.pR)) S.pR = 'faciles'; if (!['mexico', 'barrio', 'sentir'].includes(S.pS)) S.pS = 'mexico';
+const packDe = m => PACKS.find(p => p.id === (m === 'suelta' ? S.pS : m === 'imposible' || m === 'libre' ? m : m === 'reto' ? PACKS[(retoN() - 1) % 2].id : S.pR)) || PACKS[0];
+const pack = () => packDe(S.modo);
 const cada = () => pack().tipo === 'riman' ? S.cadaR : S.cadaS;
 const ponCada = v => { S[pack().tipo === 'riman' ? 'cadaR' : 'cadaS'] = v; };
 if (DURS.includes(+qs.get('dur'))) S.dur = +qs.get('dur');
 if (!DURS.includes(S.dur)) S.dur = 32;
 if (CADAS.includes(+qs.get('cada'))) ponCada(+qs.get('cada'));
 if (!CADAS.includes(S.cadaR)) S.cadaR = 1; if (!CADAS.includes(S.cadaS)) S.cadaS = 4;
-const conLink = !!(qs.get('pack') || viejo);   // llegó con la configuración de alguien: no se le manda a la lección
-const guardar = () => store.set('hub2', S);
+const conLink = !!(pidePack || qs.get('reto'));   // llegó con la configuración de alguien: no se le manda a la lección
+const guardar = () => { if (S.modo !== 'ep' && S.modo !== '4x4') store.set('hub2', S); };
 
 /* ── episodio del reel (?ep=) ── */
 const EP_PIDE = qs.get('ep') || (VP && location.hash.startsWith('#ep-') ? location.hash.slice(4) : '');
 const EP = Object.hasOwn(window.RimaPalabras.EPISODIOS || {}, EP_PIDE) ? window.RimaPalabras.EPISODIOS[EP_PIDE] : null;
 const EP_ID = EP ? EP_PIDE : '';
-let epVivo = !!EP;   // se suelta al terminarlo o al cambiar palabras o duración
+if (EP) { MODOS.unshift({ id: 'ep', nom: EP.nombre, d: 'Las mismas palabras del reel.', c: '#E51D32', t: '#fff', h: '#5A0F18', pose: 'escucha' }); S.modo = 'ep'; }
+if (!MODOS.some(m => m.id === S.modo)) S.modo = 'rima';
+const modoAct = () => MODOS.find(m => m.id === S.modo), esEp = () => S.modo === 'ep', fija = () => esEp() || S.modo === 'reto';   // fija = palabras y duración ya vienen puestas
 const epCada = () => Math.max(1, (EP.tiempos || 4) / 4);
 
 /* ── audio ── */
@@ -81,7 +99,7 @@ else if (EP && EP.beat && BEATS.some(b => b.id === EP.beat)) S.beat = EP.beat;
 const beatSel = () => BEATS.find(b => b.id === S.beat) || BEATS[0];
 const medio = b => b > 115;   // trap: se cuenta a medio tiempo, como en Batalla y /rima/
 const segundos = () => { const b = beatSel() ? beatSel().bpm : 90; return barras() * 240 / (medio(b) ? b / 2 : b); };
-const barras = () => epVivo ? EP.familias.flat().length * epCada() : S.dur;
+const barras = () => esEp() ? EP.familias.flat().length * epCada() : S.modo === 'reto' ? 32 : S.dur;
 /* Un beat pesa ~1.6 MB. Para no esperar, se baja primero un pedazo (de 240 a 370 KB: hasta 6 barras después de la entrada del loop) y con eso
    ya suena; el resto llega mientras se juega y se cambia sin que se note, en el mismo punto. Escuchar un beat en la lista solo gasta el pedazo. */
 const bajados = new Map();   // id → { parte, todo } en MP3
@@ -168,21 +186,21 @@ function saltar(el, w, alto, a, b, p) {
 }
 
 /* ── pantallas ── */
-const VISTAS = ['inicio', 'intro', 'aprende', 'beats', 'palabras', 'juego', 'final'];
-let actual = 'inicio', viaje = false;   // viaje = primera vez: aprende → beat → palabras → ronda
+const VISTAS = ['inicio', 'intro', 'aprende', 'beats', 'juego', 'final'];
+let actual = 'inicio', viaje = false;   // viaje = primera vez: al terminar la lección entra a la ronda
 function ir(v, sinHistoria) {
   if (v !== actual) { callar(); if (actual === 'aprende') cerrarLeccion(); if (actual === 'intro') VID.pause(); }
   actual = v; VISTAS.forEach(x => { $('#' + x).hidden = x !== v; }); $('#pausa').hidden = true;
   window.scrollTo(0, 0);
   if (!sinHistoria) try { history.pushState({ v }, ''); } catch (e) {}
   if (v === 'aprende') abrirLeccion();
-  pintar();
+  pintar(); if (v === 'inicio') centrar(false);
   const h = v !== 'juego' && v !== 'inicio' && $('#' + v + ' h1'); if (h) h.focus({ preventScroll: true });
 }
 // Botón "atrás" del celular: en la ronda pausa; en lo demás regresa al inicio.
 addEventListener('popstate', () => {
   if (R && R.vivo) { try { history.pushState({ v: 'juego' }, ''); } catch (e) {} pausar(); return; }
-  if (actual !== 'inicio') ir(actual === 'palabras' ? 'beats' : 'inicio', true);
+  if (actual !== 'inicio') ir('inicio', true);
 });
 
 /* ── escuchar un beat antes de elegirlo ── */
@@ -241,7 +259,7 @@ let paso = 0;
 function pintarLeccion() {
   $('#apT').textContent = LECCION[paso][0]; $('#apP').textContent = LECCION[paso][1];
   [...$('#apPasos').children].forEach((i, k) => { i.className = k <= paso ? 'si' : ''; });
-  const b = $('#btnSig'); b.textContent = paso < 2 ? 'Siguiente' : viaje ? 'Elegir beat' : 'Ya entendí'; b.classList.toggle('clara', paso < 2);
+  const b = $('#btnSig'); b.textContent = paso < 2 ? 'Siguiente' : viaje ? 'Empezar' : 'Ya entendí'; b.classList.toggle('clara', paso < 2);
   [...$('#apBarra').children].slice(0, 4).forEach((c, k) => { c.textContent = paso === 0 ? k + 1 : k < 3 || paso === 2 ? VERSO[k] : ''; });
 }
 function abrirLeccion() {
@@ -260,9 +278,9 @@ function abrirLeccion() {
 function cerrarLeccion() { parar(); apagar(false); store.set('leccion', true); }
 $('#btnSig').addEventListener('click', () => {
   if (paso < 2) { paso++; pintarLeccion(); return; }
-  track('tutorial_complete', { in_app: IN_APP }); ir(viaje ? 'beats' : 'inicio');
+  track('tutorial_complete', { in_app: IN_APP }); if (viaje) empezar(); else ir('inicio');
 });
-$('#btnSaltar').addEventListener('click', () => { track('tutorial_skip', { paso: paso + 1, in_app: IN_APP }); ir(viaje ? 'beats' : 'inicio'); });
+$('#btnSaltar').addEventListener('click', () => { track('tutorial_skip', { paso: paso + 1, in_app: IN_APP }); if (viaje) empezar(); else ir('inicio'); });
 
 /* ── armar la ronda ── lista = una palabra por bloque de `c` barras; fam = a qué familia pertenece */
 function armar(p, c, dur, r = Math.random) {
@@ -278,7 +296,7 @@ function armar(p, c, dur, r = Math.random) {
   }
   return out;
 }
-const RETO_PACK = () => PACKS[(retoN() - 1) % 2];   // un día fáciles y otro con colmillo; 32 barras, una palabra por barra
+const RETO_PACK = () => packDe('reto');   // un día fáciles y otro con colmillo; 32 barras, una palabra por barra
 const armarReto = () => armar(RETO_PACK(), 1, 32, rng(hash('hub|' + fecha())));
 
 /* ── ronda ── */
@@ -290,18 +308,18 @@ async function prenderVela(si) {   // que no se apague la pantalla: en la ronda 
   } catch (e) { vela = null; }
 }
 function datos(x) {
-  return Object.assign({ modo: R.modo, ep: R.ep || '(ninguno)', modalidad: R.pack.mod, paquete: R.modo === 'episodio' ? 'reel' : R.pack.id, cadencia: R.cada * 4, duracion: R.barras, palabras: R.lista.length,
-    beat: R.beat, bpm: R.bpm, reto: retoN(), dias_jugados: store.get('dias', []).length, ronda_n: nRonda, in_app: IN_APP, version: 'v2' }, x || {});
+  return Object.assign({ modo: R.modo, ep: R.ep || '(ninguno)', modalidad: R.m.id, paquete: R.modo === 'episodio' ? 'reel' : R.pack.id, cadencia: R.cada * 4, duracion: R.barras, palabras: R.lista.length,
+    beat: R.beat, bpm: R.bpm, reto: retoN(), dias_jugados: store.get('dias', []).length, ronda_n: nRonda, in_app: IN_APP, version: 'v3' }, x || {});
 }
 let cargando = false;
-async function empezar(modo) {   // modo: 'libre' | 'diario' | 'episodio' | 'repetir'
-  if (cargando) return;
+async function empezar() {
+  if (cargando || modoAct().pronto) return;
   callar(); if (actual === 'aprende') cerrarLeccion();
-  const st = beatSel(); if (!modo) modo = epVivo ? 'episodio' : 'libre';
-  cargando = true; $$('#btnGo,#btnGo2,#btnReto,#fiOtra,#fiSube').forEach(b => { b.disabled = true; });
+  const st = beatSel(), modo = esEp() ? 'episodio' : S.modo === 'reto' ? 'diario' : 'libre';
+  cargando = true; $$('#btnGo,#btnGo2,#fiOtra,#fiSube,#btnSig').forEach(b => { b.disabled = true; });
   $('#estado').textContent = 'Cargando el beat…';
   let usado = st;
-  const fin = () => { cargando = false; $$('#btnGo,#btnGo2,#btnReto,#fiOtra,#fiSube').forEach(b => { b.disabled = false; }); $('#estado').textContent = ''; };
+  const fin = () => { cargando = false; $$('#btnGo,#btnGo2,#fiOtra,#fiSube,#btnSig').forEach(b => { b.disabled = false; }); $('#estado').textContent = ''; };
   try {
     if (!ENG) throw new Error('sin motor');
     const listo = despertar();
@@ -315,7 +333,7 @@ async function empezar(modo) {   // modo: 'libre' | 'diario' | 'episodio' | 'rep
   const c = modo === 'diario' ? 1 : modo === 'episodio' ? epCada() : cada(), pk = modo === 'diario' ? RETO_PACK() : pack();
   const lista = modo === 'diario' ? armarReto() : modo === 'episodio' ? EP.familias.flatMap((f, i) => f.map(w => ({ w, f: i }))) : armar(pk, c, S.dur);
   nRonda++;
-  R = { vivo: true, modo, ep: modo === 'episodio' ? EP_ID : '', pack: pk, cada: c, lista, barras: modo === 'diario' ? 32 : modo === 'episodio' ? lista.length * c : S.dur,
+  R = { vivo: true, modo, m: modoAct(), ep: modo === 'episodio' ? EP_ID : '', pack: pk, cada: c, lista, barras: modo === 'diario' ? 32 : modo === 'episodio' ? lista.length * c : S.dur,
     riman: modo === 'episodio' ? !EP.libre : pk.tipo === 'riman', bpm: usado.bpm, beat: usado.id, nomBeat: usado.name, medio: medio(usado.bpm), g: -4, t0: Date.now() };
   R.total = R.barras * 4; R.seg = 60 / usado.bpm * (R.medio ? 2 : 1);
   ENG.style = usado; ENG.pendingStyle = null; ENG.setBpm(usado.bpm); volumen();
@@ -387,7 +405,6 @@ function terminar() {
   const hoy = fecha(), dias = store.get('dias', []);
   if (!dias.includes(hoy)) { dias.push(hoy); store.set('dias', dias.slice(-60)); }
   if (R.modo === 'diario') store.set('diario2', hoy);
-  if (R.modo === 'episodio') epVivo = false;
   store.set('rondas', store.get('rondas', 0) + 1);
   track('challenge_complete', datos({ segundos: Math.round((Date.now() - R.t0) / 1000) }));
   viaje = false; pintarFinal(); ir('final');
@@ -417,7 +434,7 @@ function seguir() {
 }
 $('#btnPausa').addEventListener('click', () => { if (regreso) { clearInterval(regreso); regreso = 0; } pausar(); });
 $('#paSeguir').addEventListener('click', seguir);
-$('#paNuevo').addEventListener('click', () => { const m = R.modo; abandonar(); empezar(m); });
+$('#paNuevo').addEventListener('click', () => { abandonar(); empezar(); });
 $('#paBeat').addEventListener('click', () => { abandonar(); ir('beats'); });
 $('#paSalir').addEventListener('click', () => { abandonar(); ir('inicio'); });
 $('#paMudo').addEventListener('click', () => { mudo = !mudo; volumen(); $('#paMudo').textContent = mudo ? 'Prender el beat' : 'Silenciar el beat'; });
@@ -425,12 +442,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) retu
 
 /* ── cierre ── solo datos reales: barras, tiempo, palabras y días seguidos. Sin puntajes. */
 function siguienteReto() {
-  if (R.modo === 'episodio') return { t: 'Rimas con colmillo', hacer: () => { S.pack = 'colmillo'; S.cadaR = 1; } };
-  if (R.modo === 'libre' && R.cada > 1 && R.lista.length) { const c = R.cada / 2; return { t: c === 1 ? 'Una palabra por barra' : 'Palabra cada 2 barras', hacer: () => ponCada(c) }; }
-  const p = R.pack.id;
-  if (p === 'libre') return { t: 'Ponle palabras', hacer: () => { S.pack = 'faciles'; } };
-  if (p === 'faciles') return { t: 'Rimas con colmillo', hacer: () => { S.pack = 'colmillo'; S.cadaR = 1; } };
-  if (p !== 'imposible') return { t: 'Nivel Imposible', hacer: () => { S.pack = 'imposible'; S.cadaS = 4; } };
+  const p = R.pack.id, aRima = t => ({ t, hacer: () => ponPack('faciles') });
+  if (R.modo !== 'libre') return aRima('Palabras nuevas');
+  if (p === 'libre') return aRima('Ponle palabras');
+  if (R.cada > 1) { const c = R.cada / 2; return { t: c === 1 ? 'Una palabra por barra' : 'Palabra cada 2 barras', hacer: () => ponCada(c) }; }
+  if (p === 'faciles') return { t: 'Rimas con colmillo', hacer: () => { ponPack('colmillo'); S.cadaR = 1; } };
+  if (p !== 'imposible') return { t: 'Nivel Imposible', hacer: () => { ponPack('imposible'); S.cadaS = 4; } };
   return S.dur < 64 ? { t: '64 barras', hacer: () => { S.dur = 64; } } : null;
 }
 function pintarFinal() {
@@ -439,6 +456,7 @@ function pintarFinal() {
   $('#fiP').textContent = mmss(R.barras * 4 * R.seg) + ' sobre ' + R.nomBeat + (n ? ', con ' + n + ' palabras.' : '.') + (r > 1 ? ' Llevas ' + r + ' días seguidos.' : '');
   $('#fiPreg').textContent = n ? '¿Qué tal las palabras?' : '¿Qué tal la ronda?';
   $('#gracias').textContent = $('#copiado').textContent = ''; estrellas(0);
+  $('#fiOtra').textContent = R.modo === 'libre' ? 'Otra ronda' : 'Otra vez'; $('#fiSube').firstChild.textContent = R.modo === 'libre' && R.lista.length ? 'Súbele' : 'Sigue con';
   const s = siguienteReto(); $('#fiSube').hidden = !s; if (s) $('#fiSubeTxt').textContent = s.t;
 }
 $('#estrellas').innerHTML = [1, 2, 3, 4, 5].map(k => '<button type="button" data-v="' + k + '" aria-label="' + k + (k > 1 ? ' estrellas' : ' estrella') + '"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.7l-6.1 3.4 1.4-6.8L2.2 9.6l6.9-.8z"/></svg></button>').join('');
@@ -448,8 +466,8 @@ $('#estrellas').addEventListener('click', e => {
   $('#gracias').textContent = n >= 4 ? (hay ? '¡Gracias! Seguimos con palabras así.' : '¡Gracias! Qué bueno que te sirvió.') : (hay ? '¡Gracias! Vamos a mejorar las palabras.' : '¡Gracias! Vamos a mejorarlo.');
   if (!R.calificada) { R.calificada = true; track('challenge_rating', datos({ estrellas: n })); }
 });
-$('#fiOtra').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'nueva' })); empezar('libre'); });
-$('#fiSube').addEventListener('click', () => { const s = siguienteReto(); track('challenge_replay', datos({ tipo: 'sube' })); s.hacer(); guardar(); empezar('libre'); });
+$('#fiOtra').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'nueva' })); empezar(); });
+$('#fiSube').addEventListener('click', () => { const s = siguienteReto(); track('challenge_replay', datos({ tipo: 'sube' })); s.hacer(); guardar(); empezar(); });
 $('#fiCambia').addEventListener('click', () => ir('beats'));
 $('#fiCerrar').addEventListener('click', () => ir('inicio'));
 // El link lleva la misma configuración (o el mismo episodio). share_tap = tocó; challenge_share = compartió o copió; share_cancel = cerró el menú.
@@ -471,61 +489,86 @@ $('#fiComparte').addEventListener('click', async () => {
   catch (e) { $('#copiado').textContent = VP ? txt : txt + ' ' + url; }
 });
 
-/* ── inicio y selección ── */
-const PL = '{{PLAY}}';
-function fila(p, medio2) { return '<button type="button" data-v="' + p.id + '" aria-pressed="false">' + (medio2 || '') + '<span class="q"><b>' + p.nom + '</b><small>' + p.ej + '</small></span><span class="n">' + (p.n || '') + '</span></button>'; }
-$('#listaBeats').innerHTML = BEATS.map(b => fila({ id: b.id, nom: b.name, ej: b.sub, n: b.bpm }, '<span class="redondo">' + PL + '</span>')).join('');
-$('#listaRiman').innerHTML = PACKS.filter(p => p.tipo === 'riman').map(p => fila(p)).join('');
-$('#listaSueltas').innerHTML = PACKS.filter(p => p.tipo !== 'riman').map(p => fila(p)).join('');
+/* ── portada: se desliza para elegir modalidad ── */
+const PL = '{{PLAY}}', CAR = $('#carril');
+CAR.innerHTML = MODOS.map((m, i) => '<article class="lam" data-m="' + m.id + '" style="--c:' + m.c + ';--ct:' + m.t + '" aria-label="' + (i + 1) + ' de ' + MODOS.length + '"><h2' + (m.nom.length > 18 ? ' class="largo"' : '') + '>' + m.nom + '</h2><p>' + m.d + '</p><img src="arte/mc-' + m.pose + '.webp" alt=""' + (i ? ' loading="lazy"' : '') + '>'
+  + (m.ops ? '<div class="trio" role="group" aria-label="Palabras">' + m.ops.map(o => '<button type="button" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>' : '') + '</article>').join('') + '<i></i>';
+$('#puntos').innerHTML = MODOS.map(m => '<button type="button" data-m="' + m.id + '" aria-label="' + m.nom + '"><i></i></button>').join('');
+const LAMS = $$('.lam'), lugar = () => MODOS.findIndex(m => m.id === S.modo), dedo = i => LAMS[i].offsetLeft - LAMS[0].offsetLeft;
+let guiado = true, reloj = 0;   // guiado = la lámina la mueve la página, no el dedo: así el color no brinca por las de en medio ni se pierde la modalidad de un link
+function centrar(suave) { guiado = true; CAR.scrollTo({ left: dedo(lugar()), behavior: suave && !quieto.matches ? 'smooth' : 'instant' }); }
+function elegirModo(id, via) {
+  if (id === S.modo) return;
+  S.modo = id; guardar(); pintar(); $('#avisoModo').textContent = modoAct().nom + '. ' + modoAct().d;
+  clearTimeout(reloj); reloj = setTimeout(() => track('mode_select', { modalidad: S.modo, via, in_app: IN_APP }), 700);
+}
+CAR.addEventListener('scroll', () => {
+  if (actual !== 'inicio' || guiado) return;
+  const x = CAR.scrollLeft, d = LAMS.map((_, i) => Math.abs(dedo(i) - x)); elegirModo(MODOS[d.indexOf(Math.min(...d))].id, 'deslizar');
+}, { passive: true });
+['pointerdown', 'touchstart', 'wheel'].forEach(e => CAR.addEventListener(e, () => { guiado = false; }, { passive: true }));
+addEventListener('resize', () => { if (actual === 'inicio') centrar(false); });
+const pasarModo = d => { const i = Math.min(MODOS.length - 1, Math.max(0, lugar() + d)); elegirModo(MODOS[i].id, 'boton'); centrar(true); };
+$('#modoAntes').addEventListener('click', () => pasarModo(-1)); $('#modoSig').addEventListener('click', () => pasarModo(1));
+$('#puntos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { elegirModo(b.dataset.m, 'boton'); centrar(true); } });
+CAR.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && e.target === CAR) { e.preventDefault(); pasarModo(d); } });
+CAR.addEventListener('click', e => {
+  const b = e.target.closest('.trio button'), l = e.target.closest('.lam');
+  if (l && l.dataset.m !== S.modo) { elegirModo(l.dataset.m, 'boton'); centrar(true); }   // tocar la orilla de la que sigue también la trae
+  if (b) { ponPack(b.dataset.v); guardar(); pintar(); track('pack_select', { paquete: b.dataset.v, in_app: IN_APP }); }
+});
+/* el beat también se pasa de lado, y suena al cambiar */
+function ponBeat(id) { const otro = id !== S.beat; S.beat = id; guardar(); pintar(); oir(id); if (otro) track('beat_select', { beat: id, bpm: beatSel().bpm, in_app: IN_APP }); }
+const pasarBeat = d => { const i = BEATS.findIndex(b => b.id === S.beat); ponBeat(BEATS[(i + d + BEATS.length) % BEATS.length].id); };
+$('#beatAntes').addEventListener('click', () => pasarBeat(-1)); $('#beatSig').addEventListener('click', () => pasarBeat(1));
+{ let x0 = null; const f = $('#iniBeat');
+  f.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  f.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) { e.preventDefault(); pasarBeat(d < 0 ? 1 : -1); } }); }
+
+$('#listaBeats').innerHTML = BEATS.map(b => '<button type="button" data-v="' + b.id + '" aria-pressed="false"><span class="redondo">' + PL + '</span><span class="q"><b>' + b.name + '</b><small>' + b.sub + '</small></span><span class="n">' + b.bpm + '</span></button>').join('');
 function pintar() {
-  const st = beatSel(), p = pack(), marca = (sel, v) => $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+  const st = beatSel(), p = pack(), m = modoAct(), marca = (sel, v) => $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))), raiz = document.documentElement.style;
+  raiz.setProperty('--c', m.c); raiz.setProperty('--ct', m.t); raiz.setProperty('--hecho', m.h);
   if (st) { $('#iniNom').textContent = st.name; $('#iniSub').textContent = st.sub; }
-  $('#titulo').textContent = epVivo ? EP.nombre : p.id === 'imposible' ? 'Nivel Imposible' : p.id === 'libre' ? 'Libre' : 'Rima la palabra';
-  $('#dice').textContent = epVivo ? 'Las mismas palabras del reel.' : p.id === 'libre' ? 'Suelta lo que traigas. Yo llevo la cuenta.' : 'Yo pongo la palabra. Tú cierra la barra.';
-  $('#iniPal').textContent = epVivo ? (EP.beatReel && S.beat === EP.beat ? 'Palabras y beat del reel' : 'Palabras del reel, beat alternativo') : p.id === 'libre' ? 'Sin palabras, solo el beat' : 'Palabras: ' + p.nom;
-  const d = mmss(segundos()); $('#iniDur').textContent = d; $$('[data-dur]').forEach(e => { e.textContent = d; });
-  $('#retoTxt').textContent = store.get('diario2', '') === fecha() ? 'Hecho. Mañana sale el #' + (retoN() + 1) : 'El mismo para todos';
-  marca('#listaBeats', S.beat); marca('#listaRiman', S.pack); marca('#listaSueltas', S.pack); marca('#durs', S.dur); marca('#cadas', cada());
-  $('#campoCada').hidden = p.tipo === 'libre';
+  LAMS.forEach(l => l.setAttribute('aria-current', String(l.dataset.m === S.modo)));
+  $$('#puntos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.modo)));
+  $('#modoAntes').disabled = lugar() === 0; $('#modoSig').disabled = lugar() === MODOS.length - 1;
+  marca('[data-m=rima]', S.pR); marca('[data-m=suelta]', S.pS); marca('#listaBeats', S.beat); marca('#durs', S.dur); marca('#cadas', cada());
+  const d = mmss(segundos()), c = esEp() ? epCada() : S.modo === 'reto' ? 1 : cada();
+  $('#iniDur').textContent = m.pronto ? '' : d; $('#goTxt').textContent = m.pronto ? 'Muy pronto' : 'Empezar'; if (!cargando) $('#btnGo').disabled = !!m.pronto; $$('[data-dur]').forEach(e => { e.textContent = d; });
+  $('#resumen').textContent = m.pronto ? 'Practica con las otras mientras llega.' : S.modo === 'reto' && store.get('diario2', '') === fecha() ? 'Hecho. Mañana sale el #' + (retoN() + 1) + '.' : barras() + ' barras' + (p.tipo === 'libre' ? ' seguidas' : c === 1 ? ', palabra nueva en cada una' : ', palabra nueva cada ' + c);
+  $('#btnAjusta').hidden = !!m.pronto;
+  $('#campoDur').hidden = fija(); $('#campoCada').hidden = fija() || p.tipo === 'libre';
   pintarSonando();
 }
-$('#listaBeats').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const otro = b.dataset.v !== S.beat; S.beat = b.dataset.v; guardar(); pintar(); oir(S.beat);   // el primer toque ya lo deja sonando
-  if (otro) track('beat_select', { beat: S.beat, bpm: beatSel().bpm, in_app: IN_APP });
-});
-const alElegir = (sel, f) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; epVivo = false; f(b.dataset.v); guardar(); pintar(); });
-const elegirPack = v => { S.pack = v; track('mode_select', { modalidad: pack().mod, paquete: v, in_app: IN_APP }); };
-alElegir('#listaRiman', elegirPack); alElegir('#listaSueltas', elegirPack);
+$('#listaBeats').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ponBeat(b.dataset.v); });
+const alElegir = (sel, f) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f(b.dataset.v); guardar(); pintar(); });
 alElegir('#durs', v => { S.dur = +v; }); alElegir('#cadas', v => ponCada(+v));
 $('#btnOir').addEventListener('click', () => oir(S.beat));
 $('#btnGo').addEventListener('click', () => {
-  if (epVivo || conLink) return empezar();   // viene de un reel o del link de un compa: directo a jugar
+  if (esEp() || conLink) return empezar();   // viene de un reel o del link de un compa: directo a jugar
   const sigue = () => { if (store.get('leccion', false)) return empezar(); viaje = true; ir('aprende'); };   // lección: solo la primera vez
   if (!store.get('intro', false) && !RED.saveData) return verIntro(sigue, 'empezar');
   sigue();
 });
 $('#btnGo2').addEventListener('click', () => empezar());
-$('#btnAPal').addEventListener('click', () => { if (epVivo) return empezar(); ir('palabras'); });
-$('#btnReto').addEventListener('click', () => empezar('diario'));
 $$('[data-ir]').forEach(b => b.addEventListener('click', () => { viaje = false; ir(b.dataset.ir); }));
-$$('[data-volver]').forEach(b => b.addEventListener('click', () => ir(actual === 'palabras' ? 'beats' : 'inicio')));
+$$('[data-volver]').forEach(b => b.addEventListener('click', () => ir('inicio')));
 document.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a) track('cta_click', { cta: a.dataset.track, section: 'entrena' }); });
 
-pintar();
-if (EP_PIDE && !EP) $('#estado').textContent = 'Ese episodio no está disponible. Elige tus palabras y arma otra ronda.';
-if (qs.get('reto')) $('#dice').textContent = 'Te retaron. Toca Reto del día.';
+pintar(); centrar(false);
+if (EP_PIDE && !EP) $('#estado').textContent = 'Ese episodio no está disponible. Desliza y elige otra modalidad.';
 // Con la página ya pintada se adelanta lo que sigue, en orden: el saludo (si le toca), el pedazo del beat y las otras poses. Con ahorro de datos, nada.
 const bajarYa = () => prebajar(beatSel());
 function adelantar() {
   if (RED.saveData) return;
   const resto = () => { bajarYa(); ['senala', 'marca', 'ofrece'].forEach(n => { new Image().src = 'arte/mc-' + n + '.webp'; }); };
-  if (store.get('intro', false) || epVivo || conLink) return resto();
+  if (store.get('intro', false) || esEp() || conLink) return resto();
   VID.addEventListener('canplaythrough', resto, { once: true }); setTimeout(resto, 5000);
   VID.preload = 'auto'; VID.load();
 }
-if (epVivo || conLink) bajarYa();   // va a jugar de una vez: el beat primero
+if (esEp() || conLink) bajarYa();   // va a jugar de una vez: el beat primero
 else addEventListener('pointerdown', () => { if (!RED.saveData) bajarYa(); }, { once: true, capture: true });
 if (document.readyState === 'complete') adelantar(); else addEventListener('load', adelantar, { once: true });
-track('challenge_view', { modo: epVivo ? 'episodio' : 'libre', ep: EP_ID || '(ninguno)', modalidad: pack().mod, in_app: IN_APP, dias_jugados: store.get('dias', []).length, utm_campaign: qs.get('utm_campaign') || '(ninguna)', version: 'v2' });
+track('challenge_view', { modo: esEp() ? 'episodio' : S.modo === 'reto' ? 'diario' : 'libre', ep: EP_ID || '(ninguno)', modalidad: S.modo, in_app: IN_APP, dias_jugados: store.get('dias', []).length, utm_campaign: qs.get('utm_campaign') || '(ninguna)', version: 'v3' });
 }
