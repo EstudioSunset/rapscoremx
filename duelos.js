@@ -57,7 +57,7 @@ let pool = [], pair = null, crit = null, busy = false, lastVoteAt = 0, viewed = 
 let sessionVotes = 0;
 let linkPair = null;        // ?duelo=a__b → esa pareja sale primero (links de redes)
 let nextTimer = null;
-const SITE = 'https://www.rapscoremx.com/';
+const SITE = 'https://www.rapscoremx.com/ranking/';
 
 function pairKey(a, b) { return a < b ? a + '__' + b : b + '__' + a; }
 function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }

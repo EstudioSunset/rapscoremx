@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const W = 1080, H = 1350, PAD = 72;
-  const SITE = 'https://www.rapscoremx.com/#letras';
+  const SITE = 'https://www.rapscoremx.com/ranking/#letras';
   let logo = null, lastBlob = null;
 
   function loadLogo() {
@@ -12,7 +12,7 @@
       const img = new Image();
       img.onload = () => { logo = img; ok(img); };
       img.onerror = () => ok(null);
-      img.src = 'images/rapscore-logo-transparente.png';
+      img.src = '../images/rapscore-logo-transparente.png';
     });
   }
   async function loadFonts() {

@@ -11,7 +11,7 @@ Este archivo es la receta completa. Si eres el agente, síguela paso a paso.
 1. Trabaja en el repo `EstudioSunset/rapscoremx` (clónalo si no está: `git clone --depth 1 https://github.com/EstudioSunset/rapscoremx`). Lee `CLAUDE.md`.
 2. Fecha de la edición = **hoy** (AAAA-MM-DD). Semana = de hace 6 días a hoy.
 3. Mira las ediciones anteriores en `noticias/fuente/ediciones/` para **no repetir noticias** ya publicadas.
-4. La lista de raperos del ranking está en `RAW_ARTISTS` de `index.html` (107+). La cobertura es **todo el rap mexicano**, no solo el ranking; pero si la nota es de alguien del ranking, ponlo en `artistas` para que salga el botón "Califica a…".
+4. La lista de raperos del ranking está en `RAW_ARTISTS` de `ranking/index.html` (107+). La cobertura es **todo el rap mexicano**, no solo el ranking; pero si la nota es de alguien del ranking, ponlo en `artistas` para que salga el botón "Califica a…".
 
 ## 2. Investigar (con búsqueda web, en español)
 
