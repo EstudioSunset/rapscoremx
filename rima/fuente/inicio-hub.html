@@ -1,101 +1,114 @@
+<link rel="preload" href="fuentes/BarlowCondensed_700Bold_Italic.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="hub01.css?v={{V}}">
 <style>
-/* Hub de entrenamiento (HUB01). Colores y dibujos PROVISIONALES: los define ChatGPT Diseño (HUB01-D). */
-.app{--marca:#E51D32;--ac:#5b9dff;--or:var(--marca)}
-.app[data-mod=imposible]{--ac:#ff5a68}
-.app[data-mod=libre]{--ac:#35d07f}
-#juego,#final{--or:var(--ac)}
-#final .btn.uno{background:var(--marca)}
-#inicio{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;justify-content:space-between;padding:12px 0 2px}
-.top a{color:var(--ink);text-decoration:none;font-family:'Bebas Neue';font-size:22px;letter-spacing:.5px;min-height:44px;display:flex;align-items:center;gap:5px}
-.top a b{color:#ff5a68;font-weight:400}
-.racha{font:700 13px 'Space Mono';color:var(--am);background:#1d1a0a;border:1px solid #3a3210;border-radius:99px;padding:5px 11px}
-.hero h1{font:400 clamp(46px,14vw,72px)/.9 'Bebas Neue';margin:2px 0 6px;letter-spacing:.5px}
-.hero p{margin:0 0 14px;color:var(--dim);font-size:16px;line-height:1.35}
+/* Hub de entrenamiento (HUB01). Colores, letras y arte de ChatGPT Diseño: hub/hub01.css (HUB01-D v1).
+   Aquí solo va el acomodo de las pantallas, tomado de su maqueta (demo.css). */
+html,body{background:#060709;color:var(--ink);font:16px/1.35 Arial,'Liberation Sans',sans-serif}
+.app{max-width:470px;margin:auto;min-height:100dvh;background:var(--bg)}
+.app .wrap{max-width:none;padding:0 16px}
+.app svg{height:21px;width:21px;vertical-align:middle;flex:none}
+.app button{touch-action:manipulation}
+#inicio{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;height:60px;border-bottom:1px solid #292b31}
+.top img{width:138px;display:block}
+.top a{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.top a svg{width:16px}
+.app .hero{margin:0 -16px;padding:0 16px;min-height:153px}
+.app .hero h1{margin:10px 0 9px}.app .hero em{display:block;font-size:1.28em}
+.app .hero p{font-size:15px}
+.app .hero:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#0d0e11 12%,#0d0e11de 35%,transparent 62%)}
+.app h2{font:italic 700 38px/1 var(--display);text-transform:uppercase;letter-spacing:-.5px;margin:0}
+.lab{display:block;margin:15px 0 10px;font-weight:700;font-size:15px}
 .mods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mod{--c:#5b9dff;display:grid;align-content:start;gap:2px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:11px 12px;min-height:122px;touch-action:manipulation}
-.mod[data-v=imposible]{--c:#ff5a68}.mod[data-v=libre]{--c:#35d07f}.mod[data-v=cuatro]{--c:#b58aff}
-.mod svg{width:28px;height:28px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.mod b{font:400 23px/1.05 'Bebas Neue';letter-spacing:.4px;margin-top:4px}
-.mod small{font-size:14px;line-height:1.25;color:var(--dim)}
-.mod[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--panel))}
-.mod[aria-pressed=true] small{color:var(--ink)}
-.mod[disabled]{cursor:default;border-style:dashed}
-.ajustes{margin:18px 0 0;display:grid;gap:12px}
-.fila{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:10px}
-.fila>span{font:700 12px 'Space Mono';color:var(--dim)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
-.seg button{border:0;background:none;border-radius:9px;min-height:44px;font-weight:600;font-size:15px;color:var(--dim)}
-.seg button[aria-pressed=true]{background:var(--ink);color:#111}
-.cad{margin:0;font-size:15px;line-height:1.35;color:var(--dim)}
-.cad b{color:var(--ink);font-weight:600}
-.beats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x proximity}
-.beats button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;min-height:44px;text-align:left}
-.beats button small{display:block;font:11px 'Space Mono';color:var(--dim)}
-.beats button[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--panel))}
-.semana,.rank{margin:22px 0 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.semana h2,.rank h2{margin:0 0 8px;font:400 22px 'Bebas Neue';letter-spacing:.5px}
+.app .mod svg{width:25px;height:25px}
+.app .mod small svg{width:15px;height:15px;margin-right:5px}
+.action{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700}
+.action span+span{color:var(--ac)}
+.brief{margin:7px 2px 0;font-size:14px;color:var(--dim)}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:8px;height:62px}
+.cab i{width:44px}
+.square{display:grid;place-items:center;min-width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.mode{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ac);font:700 18px var(--display);letter-spacing:.5px;text-transform:uppercase}
+.mode svg{color:var(--ac)}
+.ajustes .lab{margin:18px 0 7px}
+.seg{display:flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.seg button{flex:1;border:0;background:none;border-radius:7px;font-size:16px}
+.cad{margin:10px 0 0;font-size:15px;color:var(--dim)}.cad b{color:var(--ink)}
+.beats{display:grid;gap:6px}
+.beats button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px;text-align:left}
+.beats small{font-size:14px;color:var(--dim);white-space:nowrap}
+.semana,.rank{margin:26px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.app .semana h2,.app .rank h2{font-size:26px;margin-bottom:10px}
+.semana h2{display:flex;justify-content:space-between;align-items:center}
+.racha{font:700 14px Arial,sans-serif;letter-spacing:0;text-transform:none;color:var(--am)}
 .dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
-.dias div{font:11px 'Space Mono';color:var(--dim)}
+.dias div{font-size:13px;color:var(--dim)}
 .dias i{display:block;margin:4px auto 0;width:30px;height:30px;border-radius:50%;border:2px solid var(--line)}
-.dias .si i{background:var(--ac);border-color:var(--ac)}
-.dias .hoy i{border-color:var(--am)}
-.semana p,.rank p{margin:8px 0 0;font-size:15px;color:var(--dim)}
-.rank p{margin:0 0 10px}
-.rank a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px;color:var(--ink);font-weight:600}
-.pie{margin:20px 0 0;display:flex;flex-wrap:wrap;gap:0 18px;font-size:14px}
+.dias .si i{background:var(--ac);border-color:var(--ac)}.dias .hoy i{border-color:var(--am)}
+.semana p,.rank p{margin:10px 0 0;font-size:15px;color:var(--dim)}.rank p{margin:0 0 6px}
+.rank a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px;color:var(--ink);font-weight:700}
+.pie{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:0 18px;font-size:14px}
 .pie a{color:var(--dim);display:inline-flex;align-items:center;min-height:44px}
-.barra{position:fixed;left:0;right:0;bottom:0;z-index:4;background:#0a0a0af2;border-top:1px solid var(--line);padding:9px 18px calc(9px + env(safe-area-inset-bottom))}
-.barra>div{max-width:484px;margin:0 auto}
-.go{width:100%;min-height:60px;border:0;border-radius:14px;background:var(--marca);color:#fff;touch-action:manipulation}
-.go span{display:block;font:400 28px/1 'Bebas Neue';letter-spacing:.8px}
-.go small{display:block;margin-top:3px;font-size:14px;line-height:1.1}
-.go:active{transform:scale(.985)}
-.go[disabled]{opacity:.6}
-.estado{text-align:center;font-size:14px;color:var(--am)}
-.estado:empty{display:none}
+.app .barra{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:4;width:min(100%,470px);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.app .go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;cursor:pointer}
+.app .go svg{width:18px;height:18px}
+.estado{text-align:center;font-size:14px;color:var(--am);padding-bottom:6px}.estado:empty{display:none}
+/* juego */
+.app #juego{max-width:470px;margin:auto;background:var(--bg);padding:max(9px,env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));grid-template-rows:auto 1fr auto auto}
+.app .jtop{display:grid;grid-template-columns:auto 1fr auto;gap:12px 8px}
+.app .salir{width:44px;font-size:20px!important}
+.app .salir,.app .mudo{border-radius:10px;font:700 14px Arial,sans-serif;border-color:var(--line)}
+.app .prog{grid-column:1/-1;order:1;background:#30333d}
+.jdat{grid-column:1/-1;order:2;display:flex;justify-content:space-between;font-size:15px}.jdat span{color:var(--dim)}
+.app .compas{font:700 15px Arial,sans-serif;color:var(--ink)}
+.app .escena{grid-template-columns:minmax(0,1fr);gap:14px;margin:0 -16px;padding:0 16px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--ac) 12%,var(--bg)),transparent 72%)}
+.app .familia{font:700 15px Arial,sans-serif;color:var(--ac)}
+.app .palabra.cuenta{color:var(--am)}
+.app .tiempos{gap:7px;max-width:none}
+.app .tiempos i{height:9px;width:28px;border-radius:3px;background:#464955}
+.app .tiempos i.on.uno{background:var(--am)}
+.app .sig{font-size:17px}
+.app .jpie{font:14px Arial,sans-serif;padding:10px 0}
+/* cierre */
+.app #final{text-align:center;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.sticker{width:130px;height:130px;margin:6px auto 2px;display:block;object-fit:contain}
+.app #final h2{font:italic 700 54px/1 var(--display);margin:0;text-transform:uppercase}
+.stats{display:flex;justify-content:space-evenly;margin:14px 0;padding:14px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.stats b{display:block;color:var(--ac);font:italic 700 34px/1.15 var(--display)}.stats span{font-size:14px}
+.app .pregunta{margin-top:16px}.app .pregunta p{font:700 17px Arial,sans-serif;letter-spacing:0}
+.app .pregunta small{display:none}
+.app .estrellas button{color:#999ead}.app .estrellas button.on{color:var(--am)}
+.app .gracias{margin:2px 0 0;color:var(--dim)}
+.app .acciones{margin-top:12px}
+.app #final .btn.uno{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:700 16px Arial,sans-serif;text-transform:none;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px}
+.app .mini{margin-top:0}.app .mini button{color:var(--ink);font-weight:700;text-decoration:none}
+@media(max-height:700px){.top{height:50px}.app .hero h1{font-size:38px}.app .hero{min-height:134px}.app .mod{min-height:99px;padding:9px}.lab{margin:10px 0 7px}.sticker{width:92px;height:92px}.stats{margin:10px 0;padding:9px 6px}}
+@media(min-height:760px){.app .hero{min-height:180px}.app .hero h1{margin-top:18px}.app .mod{padding:15px 13px}}
 </style>
 <section id="inicio" class="wrap" aria-label="Inicio">
+ <div id="vHome">
   <header class="top">
-    <a href="{{ROOT}}" data-track="hub_logo">RapScore <b>MX</b></a>
-    <span class="racha" id="racha" hidden></span>
+    <a href="{{ROOT}}" data-track="hub_logo"><img src="arte/firma.svg" alt="RapScore MX" width="138"></a>
+    <a href="{{ROOT}}#ranking" data-track="hub_ir_ranking"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 26v-9h5v9zM14 26V9h5v17zM24 26V4h5v22z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> Ranking</a>
   </header>
-  <div class="hero">
-    <h1>Entrena tu flow</h1>
-    <p>Elige cómo, suelta el beat y cierra la barra. Gratis y sin cuenta.</p>
-    <div id="epAviso" hidden></div>
+  <div class="hero"><h1>Entrena <em>tu flow</em></h1><p>Desde el primer beat.<br>Sin registro.</p></div>
+  <span class="lab" id="labMods">Elige tu modo</span>
+  <div class="mods" id="mods" role="group" aria-labelledby="labMods">
+    <button class="mod" type="button" data-v="rima"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 5h23v16H16l-8 6 1-6H4z M9 11h13M9 15h8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><b>Rima la palabra</b><small>Cierra la barra con la palabra.</small></button>
+    <button class="mod" type="button" data-v="imposible"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M17 3h10l-9 10h8L10 30l4-12H6z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/></svg><b>Nivel Imposible</b><small>Esdrújulas al mismo tempo.</small></button>
+    <button class="mod" type="button" data-v="libre"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 15v3m5-9v14m5-19v24m5-17v10m5-14v18m5-12v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><b>Libre</b><small>Tú eliges si quieres palabras.</small></button>
+    <button class="mod" type="button" data-v="cuatro" disabled><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 10h24l-6-6m6 6-6 6M29 22H5l6-6m-6 6 6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><b>Reto 4×4</b><small><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M7 14h18v14H7z M11 14V9a5 5 0 1 1 10 0v5 M16 20v3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Muy pronto</small></button>
   </div>
-  <div class="mods" id="mods" role="group" aria-label="Modalidad">
-    <button class="mod" type="button" data-v="rima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H9l-5 4v-4H3zM7 9h10M7 12h6"/></svg><b>Rima la palabra</b><small>Cierra tu barra con la palabra que sale.</small></button>
-    <button class="mod" type="button" data-v="imposible"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-13h-7z"/></svg><b>Nivel Imposible</b><small>Mismo tempo, palabras que casi nadie rima.</small></button>
-    <button class="mod" type="button" data-v="libre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v9a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/></svg><b>Libre</b><small>Solo el beat. Tú pones todo.</small></button>
-    <button class="mod" type="button" data-v="cuatro" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-4M20 16H7l3 4"/></svg><b>Reto 4x4</b><small>Contra MC Calavera. Muy pronto.</small></button>
-  </div>
-  <div class="ajustes">
-    <div class="fila" id="filaDif"><span>Nivel</span>
-      <div class="seg" id="segDif" role="group" aria-label="Nivel">
-        <button type="button" data-v="1">Fácil</button><button type="button" data-v="2">Media</button><button type="button" data-v="3">Difícil</button>
-      </div></div>
-    <div class="fila" id="filaGuia" hidden><span>Palabras</span>
-      <div class="seg" id="segGuia" role="group" aria-label="Palabras de apoyo">
-        <button type="button" data-v="0">Sin palabras</button><button type="button" data-v="1">De apoyo</button>
-      </div></div>
-    <div class="fila"><span>Duración</span>
-      <div class="seg" id="segDur" role="group" aria-label="Duración en compases">
-        <button type="button" data-v="16">Corta</button><button type="button" data-v="32">Normal</button><button type="button" data-v="64">Larga</button>
-      </div></div>
-    <div class="fila" id="filaRitmo" hidden><span>Ritmo</span><div class="seg" id="segVel"></div></div>
-    <div class="fila"><span>Beat</span><div class="beats" id="beats" role="group" aria-label="Beat"></div></div>
-    <p class="cad" id="cadTxt" role="status"></p>
-  </div>
+  <button class="action" id="btnAjustar" type="button"><span>Ajustar ronda</span><span id="ajTxt"></span></button>
+  <p class="brief" id="brief"></p>
   <div class="semana">
-    <h2>Tu semana</h2>
+    <h2>Tu semana <span class="racha" id="racha" hidden></span></h2>
     <div class="dias" id="dias"></div>
     <p id="semanaTxt"></p>
   </div>
   <div class="rank">
     <h2>El ranking lo deciden los fans</h2>
-    <p>Raperos mexicanos calificados por la gente. Entrenar no cambia el ranking.</p>
+    <p>Tu práctica no cambia los votos.</p>
     <a href="{{ROOT}}#ranking" data-track="hub_ir_ranking">Ver ranking</a><a href="{{ROOT}}#votar" data-track="hub_ir_votar">Votar</a>
   </div>
   <nav class="pie" aria-label="Más de RapScore">
@@ -103,8 +116,22 @@
     <a href="{{ROOT}}noticias/" data-track="hub_ir_noticias">Rap News</a>
     <a href="{{ROOT}}privacidad.html">Privacidad</a>
   </nav>
-  <div class="barra"><div>
+ </div>
+ <div id="vAjustes" class="ajustes" hidden>
+  <header class="cab"><button class="square" id="btnVolver" type="button" aria-label="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M27 16H5L16 5M5 16l11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="mode modoNom"></div><i></i></header>
+  <h2>Arma tu ronda</h2>
+  <div id="filaDif"><span class="lab">Nivel</span><div class="seg" id="segDif" role="group" aria-label="Nivel">
+    <button type="button" data-v="1">Fácil</button><button type="button" data-v="2">Media</button><button type="button" data-v="3">Difícil</button></div></div>
+  <div id="filaGuia" hidden><span class="lab">Palabras</span><div class="seg" id="segGuia" role="group" aria-label="Palabras de apoyo">
+    <button type="button" data-v="0">Sin palabras</button><button type="button" data-v="1">De apoyo</button></div></div>
+  <span class="lab">Duración en compases</span><div class="seg" id="segDur" role="group" aria-label="Duración en compases">
+    <button type="button" data-v="16">16</button><button type="button" data-v="32">32</button><button type="button" data-v="64">64</button></div>
+  <p class="cad" id="cadTxt" role="status"></p>
+  <div id="filaRitmo" hidden><div id="segVel"></div></div><div id="epAviso" hidden></div>
+  <span class="lab">Beat</span><div class="beats" id="beats" role="group" aria-label="Beat"></div>
+ </div>
+ <div class="barra">
     <div class="estado" id="estado" role="status"></div>
-    <button class="go" id="btnGo" type="button"><span>Empezar</span><small id="goSub"></small></button>
-  </div></div>
+    <button class="go" id="btnGo" type="button"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M8 4l20 12L8 28z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/></svg><span id="goSub">Empezar</span></button>
+ </div>
 </section>

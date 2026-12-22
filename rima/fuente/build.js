@@ -12,9 +12,16 @@ const cabeza = src.split('<!--CABEZA-->')[1].split('<!--/CABEZA-->')[0].trim();
 const cuerpo = src.split('<!--/CABEZA-->')[1].trim();
 const V = '20261219';
 const inicioHub = fs.readFileSync(path.join(d, 'inicio-hub.html'), 'utf8');
-const armar = hub => (hub
+// <!--HUB: … :HUB--> sale solo en /entrena/ y <!--RIMA: … :RIMA--> solo en /rima/.
+const solo = (h, si, no) => h.replace(new RegExp('<!--' + si + ':([\\s\\S]*?):' + si + '-->', 'g'), '$1').replace(new RegExp(' *<!--' + no + ':[\\s\\S]*?:' + no + '-->\\n', 'g'), '');
+const VH = '20261221';   // súbelo al cambiar hub/ (css, arte o letras)
+const copiarHub = dest => ['hub01.css', 'arte/firma.svg', 'arte/trazo.svg', 'arte/mc.png', 'fuentes/BarlowCondensed_700Bold.woff', 'fuentes/BarlowCondensed_700Bold_Italic.woff', 'fuentes/OFL.txt'].forEach(f => {
+  fs.mkdirSync(path.dirname(path.join(dest, f)), { recursive: true }); fs.copyFileSync(path.join(d, 'hub', f), path.join(dest, f));
+});
+const armar = hub => solo(armarBase(hub), hub ? 'HUB' : 'RIMA', hub ? 'RIMA' : 'HUB').replace('{{V}}', VH);
+const armarBase = hub => (hub
   ? cuerpo.replace(/<!--INICIO-->[\s\S]*?<!--\/INICIO-->/, () => inicioHub).replace('/*HUB*/false', 'true')
-  : cuerpo.replace(/<!--\/?INICIO-->/g, '').replace('/*HUB*/', '')).replace('/*CAMBIAR*/', hub ? 'Cambiar modalidad o beat' : 'Cambiar nivel o beat');
+  : cuerpo.replace(/<!--\/?INICIO-->/g, '').replace('/*HUB*/', '')).replace('/*CAMBIAR*/', hub ? 'Cambiar de modo' : 'Cambiar nivel o beat');
 
 const TITULO = 'Rima la palabra: práctica de freestyle gratis | RapScore MX';
 const DESC = 'Juego de freestyle en el celular: sale una palabra en cada compás y cierras tu barra con ella. Beats originales, tres dificultades, reto del día y sin registro.';
@@ -29,7 +36,7 @@ const HUB_DESC = 'Practica freestyle desde el celular: elige modalidad, nivel, b
 function pagina(o) {
   let h = plantilla(o);
   if (!o.hub) return h;
-  return h.split(TITULO).join(HUB_TITULO).split(DESC).join(HUB_DESC)
+  return h.replace(/<link[^>]*fonts\.g[^>]*>\n?/g, '').split(TITULO).join(HUB_TITULO).split(DESC).join(HUB_DESC)
     .split('https://www.rapscoremx.com/rima/">').join('https://www.rapscoremx.com/entrena/">')
     .replace(/<meta name="claude:search"[^>]*>\n/, '')
     .replace('Rima la palabra: ¿cuántas barras cierras?', 'Entrena tu flow en RapScore MX')
@@ -75,11 +82,12 @@ console.log('rima/index.html', sitio.length, 'bytes');
 const hub = pagina({ root: '../', med: MEDICION, banner: '', robots: '<meta name="robots" content="noindex">', hub: true });
 fs.mkdirSync(path.join(repo, 'entrena'), { recursive: true });
 fs.writeFileSync(path.join(repo, 'entrena', 'index.html'), hub);
+copiarHub(path.join(repo, 'entrena'));
 console.log('entrena/index.html', hub.length, 'bytes');
 
 if (vp) {
   fs.mkdirSync(path.join(vp, 'beats'), { recursive: true });
-  const banner = `<div style="background:#ffcc00;color:#111;font:700 12px 'Space Mono',monospace;text-align:center;padding:6px 10px">VISTA PREVIA · no mide visitas · los botones de compartir y los links al sitio pueden no funcionar aquí</div>
+  const banner = `<div style="background:#ffcc00;color:#111;font:700 12px 'Space Mono',monospace;text-align:center;padding:6px 10px">VISTA PREVIA · no mide visitas</div>
 <details id="rpLog" style="position:fixed;right:8px;bottom:${process.argv.includes('--hub') ? 96 : 8}px;z-index:9;max-width:80vw;background:#111;border:1px solid #333;border-radius:10px;font:11px 'Space Mono',monospace;color:#aaa;padding:6px 10px"><summary>Eventos medidos (0)</summary><ol style="margin:6px 0 0;padding-left:18px;max-height:40vh;overflow:auto"></ol></details>`;
   const med = `<script>window.rsTrack=function(n,p){try{var l=document.querySelector('#rpLog ol');var li=document.createElement('li');li.textContent=n+' '+JSON.stringify(p||{});l.prepend(li);document.querySelector('#rpLog summary').textContent='Eventos medidos ('+l.children.length+')';}catch(e){}};</script>`;
   // freestyle.js con los beats en MP3 (el visor no revisa M4A)
@@ -88,5 +96,6 @@ if (vp) {
     .replace(`freestyle.js?v=${V}`, 'freestyle.js');
   fs.writeFileSync(path.join(vp, 'index.html'), html);
   fs.writeFileSync(path.join(vp, 'freestyle.js'), fsjs);
+  if (process.argv.includes('--hub')) copiarHub(vp);
   console.log('vista previa en', vp);
 }

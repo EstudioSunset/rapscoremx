@@ -1,0 +1,35 @@
+/* HUB01-D v1 · colocar después de los estilos provisionales de /entrena/ */
+@font-face{font-family:Hub;src:url(fuentes/BarlowCondensed_700Bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Hub;src:url(fuentes/BarlowCondensed_700Bold_Italic.woff) format("woff");font-weight:700;font-style:italic;font-display:swap}
+:root{--bg:#0D0E11;--panel:#1A1C22;--ink:#FAF7EF;--dim:#C0C2CC;--line:#3C3F49;--am:#FFE181;--ok:#62E5A9;--marca:#E51D32;--rima:#78B7FF;--imposible:#FF7986;--libre:#62E5A9;--cuatro:#C8A2FF;--display:Hub,'Arial Narrow',sans-serif}
+.app{--marca:#E51D32;--ac:var(--rima);--or:var(--marca);color:var(--ink)}
+.app[data-mod=imposible]{--ac:var(--imposible)}
+.app[data-mod=libre]{--ac:var(--libre)}
+.app[data-mod=cuatro]{--ac:var(--cuatro)}
+#final,#juego{--or:var(--ac)}
+.app .mod[data-v=rima]{--c:var(--rima)}.app .mod[data-v=libre]{--c:var(--libre)}
+.app .mod[data-v=imposible]{--c:var(--imposible)}.app .mod[data-v=cuatro]{--c:var(--cuatro)}
+.app :focus-visible{outline:3px solid var(--am);outline-offset:2px}
+.app .mod{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);position:relative;min-height:108px;padding:12px;display:grid;align-content:start;text-align:left;gap:4px}
+.app .mod svg{width:25px;height:25px;color:var(--c)}
+.app .mod b{font:italic 700 22px/1 var(--display);text-transform:uppercase}
+.app .mod small{color:var(--dim);font:14px/1.2 Arial,sans-serif}
+.app .mod[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel))}
+.app .mod[aria-pressed=true]:after{content:"✓";font-weight:900;position:absolute;right:11px;top:10px;color:#0D0E11;background:var(--c);border-radius:50%;height:21px;width:21px;display:grid;place-content:center}
+.app .mod:disabled{border-style:dashed;cursor:default;opacity:1}
+.app .mod:disabled small{color:var(--c);font-weight:700}
+.app .seg button,.app .beats button{min-height:44px}
+.app .seg button[aria-pressed=true],.app .beats button[aria-pressed=true]{background:var(--ac);color:var(--bg);font-weight:700}
+.app .beats button[aria-pressed=true] small{color:var(--bg)}
+.app .go,.app .btn.uno{background:var(--marca);color:#fff;border-radius:10px;min-height:56px;border:none}
+.app .go span,.app .btn.uno{font:italic 700 24px/1.1 var(--display);text-transform:uppercase}
+.app .go:disabled{background:#383B44;color:#EEE;opacity:1}
+.app .go:active:not(:disabled){transform:translateY(1px);background:#BC1427}
+.app .barra{background:var(--bg);border-top:1px solid var(--line)}
+.app .hero{position:relative;isolation:isolate;background:url(arte/trazo.svg) 92px center/100% 100% no-repeat;overflow:hidden}
+.app .hero:after{content:"";position:absolute;right:-4%;bottom:-10%;height:108%;aspect-ratio:1;background:url(arte/mc.png) bottom center/contain no-repeat;z-index:-1}
+.app .hero h1{font:italic 700 clamp(42px,12vw,58px)/.92 var(--display);text-transform:uppercase;max-width:56%;margin:.42em 0 .25em;letter-spacing:-.025em}
+.app .hero p{max-width:52%;font:15px/1.28 Arial,sans-serif;color:var(--ink);margin:0 0 12px}
+.app .palabra{font:italic 700 clamp(40px,17vw,84px)/1.08 var(--display);letter-spacing:0;text-transform:uppercase;white-space:nowrap}
+.app .prog i,.app .tiempos i.on{background:var(--ac)}
+@media(prefers-reduced-motion:reduce){.app *{transition:none!important;animation:none!important}}

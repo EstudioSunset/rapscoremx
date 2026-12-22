@@ -131,8 +131,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section id="juego" hidden aria-label="Ronda en curso">
   <div class="jtop">
     <button class="salir" id="btnSalir" type="button" aria-label="Salir de la ronda">×</button>
+    <!--HUB:<div class="mode modoNom"></div>:HUB-->
     <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
     <button class="mudo" id="btnMudo" type="button">Sonido: sí</button>
+    <!--HUB:<div class="jdat"><div class="compas" id="compasHub"></div><span id="jbpm"></span></div>:HUB-->
   </div>
   <div class="escena">
     <div class="familia" id="familia"></div>
@@ -142,6 +144,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="sig" id="sig"></div>
   </div>
   <div class="jpie" id="jpie">Cierra la barra con la palabra</div>
+  <!--HUB:<button class="go" id="btnPausa" type="button"><span>Pausa</span></button>:HUB-->
 </section>
 
 <!-- ═════════ FINAL ═════════ -->
@@ -166,9 +169,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .copiado{text-align:center;font:12px 'Space Mono';color:var(--ok);min-height:18px;margin-top:6px}
 </style>
 <section id="final" class="wrap" hidden aria-label="Resultado">
+  <!--HUB:<header class="cab"><button class="square" id="btnVolver2" type="button" aria-label="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M27 16H5L16 5M5 16l11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="mode modoNom"></div><i></i></header><img class="sticker" src="arte/mc.png" alt="" width="130" height="130">:HUB-->
   <h2>¡<span>Listo</span>!</h2>
+  <!--HUB:<div class="stats" id="stats"></div>:HUB-->
   <div class="pregunta">
-    <p>¿Qué te pareció?</p>
+    <p id="pregTxt">¿Qué te pareció?</p>
     <small id="calTxt">Califica las palabras: así sabemos si estuvieron bien.</small>
     <div class="estrellas" id="estrellas" role="group" aria-label="Califica las palabras de 1 a 5 estrellas">
       <button type="button" data-v="1" aria-label="1 estrella" aria-pressed="false">★</button><button type="button" data-v="2" aria-label="2 estrellas" aria-pressed="false">★</button><button type="button" data-v="3" aria-label="3 estrellas" aria-pressed="false">★</button><button type="button" data-v="4" aria-label="4 estrellas" aria-pressed="false">★</button><button type="button" data-v="5" aria-label="5 estrellas" aria-pressed="false">★</button>
@@ -180,9 +185,10 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="copiado" id="copiado" role="status"></div>
   </div>
   <div class="mini">
-    <button type="button" id="btnOtra">Otra ronda</button>
+    <!--RIMA:<button type="button" id="btnOtra">Otra ronda</button>:RIMA-->
     <button type="button" id="btnInicio">/*CAMBIAR*/</button>
   </div>
+  <!--HUB:<div class="barra"><button class="go" id="btnOtra" type="button"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 13a11 11 0 1 1 0 8M5 5v9h9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Otra ronda</span></button></div>:HUB-->
 </section>
 </div>
 
@@ -333,6 +339,7 @@ async function empezar(opc = {}) {
   ENG.style = usado; ENG.pendingStyle = null;
   ENG.setBpm(bpm); ENG.setVolume(mudo ? 0 : 0.85);
   $('#inicio').hidden = true; $('#final').hidden = true; $('#juego').hidden = false;
+  if (HUB) { $('#jbpm').textContent = bpm + ' BPM'; $('#compasHub').textContent = ''; $('#btnPausa').firstChild.textContent = 'Pausa'; }
   $('#btnMudo').textContent = 'Sonido: ' + (mudo ? 'no' : 'sí');
   $('#palabra').className = 'palabra cuenta'; $('#palabra').style.fontSize = ''; $('#palabra').textContent = '¿Listo?';
   $('#familia').textContent = ''; $('#sig').innerHTML = lista.length ? 'Primera: <b>' + lista[0].w + '</b>' : 'Sin palabras: tú llevas el tema';
@@ -370,7 +377,8 @@ function alTiempo(ev) {
   pintar(dots, g % 4, g % R.slot === 0);
   $('#progBar').style.width = (g / R.total * 100).toFixed(1) + '%';
   const faltan = (R.slot - (g % R.slot)) / 4;
-  $('#compas').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4 + (R.slot > 4 && R.lista[Math.floor(g / R.slot) + 1] ? ' · cambia en ' + Math.ceil(faltan) : '');
+  if (HUB) $('#compasHub').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4;
+  else $('#compas').textContent = 'Compás ' + (Math.floor(g / 4) + 1) + ' de ' + R.total / 4 + (R.slot > 4 && R.lista[Math.floor(g / R.slot) + 1] ? ' · cambia en ' + Math.ceil(faltan) : '');
   if (!R.lista.length) {               // Libre sin palabras: solo el conteo de barras
     if (g % 4 === 0) { const n = g / 4 + 1; ponPalabra(String(n)); $('#familia').textContent = 'Tu barra'; $('#sig').textContent = n % 4 === 0 ? 'Cierra la cuarta' : ''; }
     return;
@@ -417,13 +425,18 @@ function terminar() {
 function salir() {
   if (R && R.vivo) { R.vivo = false; track('challenge_abandon', datos({ tiempo_alcanzado: Math.max(0, R.g), de: R.total })); }
   cancelAnimationFrame(raf); apagar(false);
-  $('#juego').hidden = true; $('#final').hidden = true; $('#inicio').hidden = false; pintarInicio();
+  $('#juego').hidden = true; $('#final').hidden = true; $('#inicio').hidden = false; if (HUB) vista('home'); pintarInicio();
 }
 
 /* ── final ── */
 function mostrarFinal() {
   $('#juego').hidden = true; $('#final').hidden = false; window.scrollTo(0, 0);
-  pintarEstrellas(0); $('#gracias').textContent = ''; $('#copiado').textContent = '';
+  if (HUB) {
+    $('#stats').innerHTML = [[R.dur, 'Compases'], [mmss(R.total * 60 / (R.medio ? R.bpm / 2 : R.bpm)), 'Duración'], [R.bpm, 'BPM']].map(x => '<span><b>' + x[0] + '</b>' + x[1] + '</span>').join('');
+    $('#pregTxt').textContent = R.lista.length ? '¿Qué te parecieron las palabras?' : '¿Qué te pareció la ronda?';
+    $('#gracias').textContent = 'Tu opinión es opcional.';
+  }
+  pintarEstrellas(0); if (!HUB) $('#gracias').textContent = ''; $('#copiado').textContent = '';
   if (!R.lista.length) $('#calTxt').textContent = 'Califica la sesión: así sabemos si te sirvió.';
   else $('#calTxt').textContent = 'Califica las palabras: así sabemos si estuvieron bien.';
 }
@@ -438,6 +451,20 @@ $('#estrellas').addEventListener('click', e => {
 });
 $('#btnOtra').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'nueva' })); empezar(); });
 $('#btnInicio').addEventListener('click', salir);
+// Pausa (solo hub): se congela el reloj del audio, así que el beat y la palabra se detienen juntos.
+function pausar(si) {
+  if (!R || !R.vivo || !!R.pausa === si) return;
+  if (si) { R.pausa = Date.now(); ENG.ctx.suspend(); } else { R.t0 += Date.now() - R.pausa; R.pausa = 0; ENG.ctx.resume(); }
+  $('#btnPausa').firstChild.textContent = si ? 'Continuar' : 'Pausa';
+}
+const mmss = t => Math.floor(Math.round(t) / 60) + ':' + pad(Math.round(t) % 60);
+const vista = v => { $('#vHome').hidden = v !== 'home'; $('#vAjustes').hidden = v === 'home'; window.scrollTo(0, 0); };
+if (HUB) {
+  $('#btnPausa').addEventListener('click', () => pausar(!R.pausa));
+  $('#btnAjustar').addEventListener('click', () => { vista('ajustes'); $('#btnVolver').focus({ preventScroll: true }); });
+  $('#btnVolver').addEventListener('click', () => { vista('home'); $('#btnAjustar').focus({ preventScroll: true }); });
+  $('#btnVolver2').addEventListener('click', salir);
+}
 $('#btnCompartir').addEventListener('click', async () => {
   const que = R.modo === 'diario' ? 'el Reto del día #' + retoN() : R.modo === 'episodio' ? 'las palabras del reel' : 'una ronda';
   let txt = 'Le entré a ' + que + ' de Rima la palabra en nivel ' + ['', 'fácil', 'medio', 'difícil'][S.dif] + '. ¿Aguantas? Te reto:';
@@ -476,17 +503,20 @@ function pintarInicio() {
     $('#app').dataset.mod = S.mod;
     marca('#mods', S.mod); marca('#segDur', S.dur); marca('#segGuia', S.guia);
     $('#filaDif').hidden = S.mod !== 'rima'; $('#filaGuia').hidden = S.mod !== 'libre';
-    const t = Math.round(S.dur * 4 * 60 / bpmEf), dura = t < 60 ? t + ' s' : Math.floor(t / 60) + ':' + pad(t % 60) + ' min';
     const que = S.mod === 'rima' ? N.cad[0].toUpperCase() + N.cad.slice(1) + '.</b> ' + N.nota
       : S.mod === 'imposible' ? 'Una palabra larga cada 4 compases.</b> El beat va normal; lo difícil es la palabra.'
       : S.guia ? 'Una palabra de apoyo cada 4 compases.</b> Úsala o ignórala.' : 'Sin palabras.</b> Solo ves en qué barra vas.';
     $('#cadTxt').innerHTML = '<b>' + que;
-    HUB_SUB = S.dur + ' compases · ' + dura;
+    const dibujo = $('.mod[data-v=' + S.mod + '] svg').outerHTML, nom = $('.mod[data-v=' + S.mod + '] b').textContent;
+    document.querySelectorAll('.modoNom').forEach(e => { e.innerHTML = dibujo + nom; });
+    $('#ajTxt').textContent = (S.mod === 'rima' ? ['', 'Fácil', 'Media', 'Difícil'][S.dif] : S.mod === 'imposible' ? 'Cada 4 compases' : S.guia ? 'Con apoyo' : 'Sin palabras') + ' ›';
+    $('#brief').textContent = (modoSiguiente() === 'diario' ? 'Reto del día #' + retoN() + ' · ' : '') + (st ? st.name + ' · ' + st.bpm + ' BPM · ' : '') + S.dur + ' compases';
+    HUB_SUB = 'Empezar · ' + mmss(S.dur * 4 * 60 / bpmEf);
   }
-  $('#beats').innerHTML = BEATS.map(b => '<button type="button" data-v="' + b.id + '" aria-pressed="' + (b.id === S.beat) + '">' + b.name + '<small>' + b.sub + ' · ' + b.bpm + ' BPM</small></button>').join('');
+  $('#beats').innerHTML = BEATS.map(b => '<button type="button" data-v="' + b.id + '" aria-pressed="' + (b.id === S.beat) + '">' + (HUB ? '<span>' + (b.id === S.beat ? '✓ ' : '') + b.name + '</span>' : b.name) + '<small>' + (HUB ? '' : b.sub + ' · ') + b.bpm + ' BPM</small></button>').join('');
   const m = modoSiguiente();
   $('#goSub').textContent = m === 'diario' ? 'Reto del día #' + retoN() : m === 'episodio' ? 'Palabras del reel' : 'Ronda libre';
-  if (HUB) $('#goSub').textContent = (m === 'diario' ? 'Reto del día #' + retoN() + ' · ' : '') + HUB_SUB;
+  if (HUB) $('#goSub').textContent = HUB_SUB;
   if (EP) { $('#epAviso').hidden = false; $('#epAviso').innerHTML = '<b>Del reel:</b> ' + EP.nombre + '. Juega las mismas palabras que viste en Facebook.'; }
   const r = racha();
   $('#racha').hidden = r < 1; $('#racha').textContent = 'Racha: ' + r + (r === 1 ? ' día' : ' días');
@@ -524,7 +554,7 @@ $('#beats').addEventListener('click', e => {
 $('#btnGo').addEventListener('click', () => empezar());
 $('#btnSalir').addEventListener('click', salir);
 $('#btnMudo').addEventListener('click', () => { mudo = !mudo; store.set('mudo', mudo); ENG && ENG.ctx && ENG.setVolume(mudo ? 0 : 0.85); $('#btnMudo').textContent = 'Sonido: ' + (mudo ? 'no' : 'sí'); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && R && R.vivo) salir(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && R && R.vivo) HUB ? pausar(true) : salir(); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a) track('cta_click', { cta: a.dataset.track, section: HUB ? 'entrena' : 'rima' }); });
 
 pintarInicio();
