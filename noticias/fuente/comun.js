@@ -18,7 +18,7 @@ function esc(t) {
 
 // Lee los nombres del ranking directo de RAW_ARTISTS en index.html → { slug: nombre }
 function leerRoster() {
-  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(RAIZ, 'ranking', 'index.html'), 'utf8');
   const ini = html.indexOf('const RAW_ARTISTS = [');
   if (ini < 0) throw new Error('No encontré RAW_ARTISTS en index.html');
   const fin = html.indexOf('\n];', ini);

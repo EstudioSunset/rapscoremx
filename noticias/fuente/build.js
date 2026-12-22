@@ -18,7 +18,8 @@ const ETIQUETAS = { lanzamiento: 'Lanzamiento', gira: 'Gira', concierto: 'Concie
 
 // Páginas fijas del sitio para sitemap.xml (si creas otra página, agrégala aquí).
 const PAGINAS_FIJAS = [
-  { loc: '/', lastmod: hoy() },
+  { loc: '/', lastmod: hoy() },               // Entrena (entrena/fuente/build.js)
+  { loc: '/ranking/', lastmod: hoy() },
   { loc: '/noticias/', lastmod: null },          // se llena con la fecha de la edición más nueva
   { loc: '/batalla/', lastmod: '2026-11-19' },
   { loc: '/rima/', lastmod: '2026-12-19' },
@@ -117,11 +118,12 @@ ${medicion(seccion)}
 </head>
 <body>
 <header>
-  <a href="${raiz}index.html" class="logo-img"><img src="${raiz}images/rapscore-logo-transparente.png" alt="RapScore MX, inicio" width="1200" height="337"></a>
+  <a href="${raiz}" class="logo-img"><img src="${raiz}images/rapscore-logo-transparente.png" alt="RapScore MX, inicio" width="1200" height="337"></a>
   <nav aria-label="Principal">
-    <a href="${raiz}index.html">Rankings</a>
-    <a href="${raiz}index.html#votar" class="nav-votar">Votar</a>
-    <a href="${raiz}index.html#estados">Por Estado</a>
+    <a href="${raiz}">Entrena</a>
+    <a href="${raiz}ranking/">Rankings</a>
+    <a href="${raiz}ranking/#votar" class="nav-votar">Votar</a>
+    <a href="${raiz}ranking/#estados">Por Estado</a>
     <a href="${raiz}batalla/">Batalla</a>
     <a href="${raiz}noticias/" class="on" aria-current="page">Noticias</a>
   </nav>
@@ -131,13 +133,13 @@ ${medicion(seccion)}
 
 function pie(raiz) {
   return `<footer>© ${new Date().getFullYear()} RapScore MX · El ranking del rap mexicano lo decide la comunidad · <a href="${raiz}noticias/feed.xml">RSS</a> · <a href="${raiz}privacidad.html">Aviso de privacidad</a></footer>
-<script src="${raiz}barra.js?v=20261210" defer></script>
+<script src="${raiz}barra.js?v=20261222" defer></script>
 </body>
 </html>
 `;
 }
 
-function linkCalificar(raiz, slug) { return `${raiz}index.html?calificar=${slug}#votar`; }
+function linkCalificar(raiz, slug) { return `${raiz}ranking/?calificar=${slug}#votar`; }
 
 // ── Página de una edición ───────────────────────────────────────
 function paginaEdicion(ed, otras) {
@@ -185,7 +187,7 @@ function paginaEdicion(ed, otras) {
   <section class="cta">
     <h2>¿Y tú a quién le das el 10?</h2>
     <p>En RapScore el ranking del rap mexicano lo deciden los fans. Califica a tus raperos en flow, lírica, contenido, versatilidad, hooks e impacto.</p>
-    <a class="btn lleno" href="${raiz}index.html#votar" data-track="noticia_cta_votar">Calificar raperos →</a>
+    <a class="btn lleno" href="${raiz}ranking/#votar" data-track="noticia_cta_votar">Calificar raperos →</a>
   </section>
   ${mas ? `<section class="mas"><h2>Ediciones anteriores</h2>${mas}<p class="fuentes"><a href="${raiz}noticias/">Ver todas las ediciones →</a></p></section>` : ''}
   <p class="nota-ia">Este resumen se escribe con ayuda de inteligencia artificial a partir de las fuentes enlazadas en cada nota, y una persona de RapScore MX lo revisa antes de publicarlo. ¿Ves un error o falta una noticia? Escríbenos en <a href="https://www.facebook.com/rapscoremx" target="_blank" rel="noopener">Facebook</a>.</p>
@@ -225,7 +227,7 @@ function paginaLista() {
   <section class="cta">
     <h2>El ranking lo decides tú</h2>
     <p>Califica a los raperos mexicanos del 1 al 10 y mueve el ranking.</p>
-    <a class="btn lleno" href="${raiz}index.html#votar" data-track="noticias_lista_votar">Calificar raperos →</a>
+    <a class="btn lleno" href="${raiz}ranking/#votar" data-track="noticias_lista_votar">Calificar raperos →</a>
   </section>
 </main>
 ` + pie(raiz);

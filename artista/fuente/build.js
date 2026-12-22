@@ -2,7 +2,7 @@
 // Uso (desde la raíz del repo):  node artista/fuente/build.js
 // Después, si cambió el roster: imágenes para redes con  python artista/fuente/og-servidor.py  (ver LEEME.md).
 //
-// Toma TODO de index.html (no hay datos duplicados): RAW_ARTISTS, SPOTIFY_IDS, ARTIST_PHOTOS, categorías y
+// Toma TODO de ranking/index.html (no hay datos duplicados): RAW_ARTISTS, SPOTIFY_IDS, ARTIST_PHOTOS, categorías y
 // las constantes del cálculo. Los números se calculan en el navegador con datos/ranking.json (la copia del
 // ranking que actualiza GitHub Actions); los del HTML son de cuando se generó, solo para la primera pintura.
 // El botón "Calificar a X" abre el formulario de voto de siempre: /?calificar=<slug> (con los UTM de la visita).
@@ -14,7 +14,7 @@ const vm = require('vm');
 const { RAIZ, slugify, esc, medicion } = require('../../noticias/fuente/comun');
 
 const SITIO = 'https://www.rapscoremx.com';
-const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(RAIZ, 'ranking', 'index.html'), 'utf8');
 
 // ── Leer datos de index.html ────────────────────────────────────
 function bloque(inicio, cierre) {
@@ -186,11 +186,12 @@ ${medicion(seccion)}
 </head>
 <body>
 <header>
-  <a href="${raiz}index.html" class="logo-img"><img src="${raiz}images/rapscore-logo-transparente.png" alt="RapScore MX, inicio" width="1200" height="337"></a>
+  <a href="${raiz}" class="logo-img"><img src="${raiz}images/rapscore-logo-transparente.png" alt="RapScore MX, inicio" width="1200" height="337"></a>
   <nav aria-label="Principal">
-    <a href="${raiz}index.html">Rankings</a>
-    <a href="${raiz}index.html#votar" class="nav-votar">Votar</a>
-    <a href="${raiz}index.html#estados">Por Estado</a>
+    <a href="${raiz}">Entrena</a>
+    <a href="${raiz}ranking/">Rankings</a>
+    <a href="${raiz}ranking/#votar" class="nav-votar">Votar</a>
+    <a href="${raiz}ranking/#estados">Por Estado</a>
     <a href="${raiz}batalla/">Batalla</a>
     <a href="${raiz}noticias/">Noticias</a>
   </nav>
@@ -198,7 +199,7 @@ ${medicion(seccion)}
 `;
 }
 const pie = raiz => `<footer>© ${new Date().getFullYear()} RapScore MX · El ranking del rap mexicano lo decide la comunidad · <a href="${raiz}artista/">Todos los raperos</a> · <a href="${raiz}historia/">Historia del rap mexicano</a> · <a href="${raiz}privacidad.html">Aviso de privacidad</a></footer>
-<script src="${raiz}barra.js?v=20261210" defer></script>
+<script src="${raiz}barra.js?v=20261222" defer></script>
 </body>
 </html>
 `;
@@ -243,7 +244,7 @@ function paginaArtista(a) {
   const scoreHtml = votes ? `${fmt(b.total)}<small> / 10</small>` : '—';
   const pct = Math.min(100, Math.round(votes / FIRME * 100));
   return head({ titulo, descripcion, canonical, imagen: `${SITIO}/artista/${a.slug}/og.jpg`, raiz, ld }) + `<main>
-  <p class="migas"><a href="${raiz}index.html">Ranking</a> › <a href="${raiz}artista/">Raperos</a>${a.estado ? ` › ${ESTADO_PAG.has(a.estado) ? `<a href="${raiz}estados/${slugify(a.estado)}/">${esc(a.estado)}</a>` : esc(a.estado)}` : ''}</p>
+  <p class="migas"><a href="${raiz}ranking/">Ranking</a> › <a href="${raiz}artista/">Raperos</a>${a.estado ? ` › ${ESTADO_PAG.has(a.estado) ? `<a href="${raiz}estados/${slugify(a.estado)}/">${esc(a.estado)}</a>` : esc(a.estado)}` : ''}</p>
   <div class="top">
     ${avatar(a, raiz)}
     <div>
@@ -254,11 +255,11 @@ function paginaArtista(a) {
   </div>
   <div class="marcador">
     <div class="score" id="aScore">${scoreHtml}</div>
-    <div class="dato"><span id="aVotos">${votes ? `<b>${votes}</b> calificación${votes === 1 ? '' : 'es'}` : '<b>Sin calificar</b>'}</span><br><span id="aPos">${votes ? `Lugar <b>#${p.pos}</b> de ${ARTISTAS.length}${votes < FIRME ? ' · provisional' : ''}` : `${ARTISTAS.length} raperos en el ranking`}</span></div>
+    <div class="dato"><span id="aVotos">${votes ? `<b>${votes}</b> ${votes === 1 ? 'calificación' : 'calificaciones'}` : '<b>Sin calificar</b>'}</span><br><span id="aPos">${votes ? `Lugar <b>#${p.pos}</b> de ${ARTISTAS.length}${votes < FIRME ? ' · provisional' : ''}` : `${ARTISTAS.length} raperos en el ranking`}</span></div>
   </div>
   <p class="meta" id="aMeta">${metaTexto(votes)}</p>
   <div class="meta-bar" id="aMetaBar"${votes >= FIRME ? ' hidden' : ''}><i style="width:${pct}%"></i></div>
-  <a class="cta" id="aCta" href="${raiz}index.html?calificar=${a.slug}" data-track="ficha_pagina_calificar">Calificar a ${esc(a.name)}</a>
+  <a class="cta" id="aCta" href="${raiz}ranking/?calificar=${a.slug}" data-track="ficha_pagina_calificar">Calificar a ${esc(a.name)}</a>
   <p class="cta-sub">Una nota del 1 al 10 y listo. Si quieres, la afinas por categoría.</p>
   <button type="button" class="compartir" id="aShare">Compartir a ${esc(a.name)}</button>
   <section>
@@ -355,9 +356,9 @@ function paginaLista() {
       { '@type': 'ListItem', position: 1, name: 'Ranking', item: SITIO + '/' },
       { '@type': 'ListItem', position: 2, name: 'Raperos', item: canonical } ] } };
   return head({ titulo, descripcion, canonical, imagen: `${SITIO}/images/og-rapscore.jpg`, raiz, ld, ogType: 'website', css: CSS_EST }) + `<main>
-  <p class="migas"><a href="${raiz}index.html">Ranking</a> › Raperos</p>
+  <p class="migas"><a href="${raiz}ranking/">Ranking</a> › Raperos</p>
   <h1>Lista de raperos mexicanos</h1>
-  <p class="intro">Los nombres de los ${ARTISTAS.length} raperos y grupos de rap mexicano que están en RapScore MX, de ${claves.filter(k => k !== 'Origen por confirmar').length} estados. Entra a la ficha de cada uno para saber de dónde es, escucharlo y calificarlo. ¿Buscas el top? El <a href="${raiz}index.html#ranking">ranking de los fans</a> los ordena con los votos de la comunidad.</p>
+  <p class="intro">Los nombres de los ${ARTISTAS.length} raperos y grupos de rap mexicano que están en RapScore MX, de ${claves.filter(k => k !== 'Origen por confirmar').length} estados. Entra a la ficha de cada uno para saber de dónde es, escucharlo y calificarlo. ¿Buscas el top? El <a href="${raiz}ranking/#ranking">ranking de los fans</a> los ordena con los votos de la comunidad.</p>
   ${tipos.map(([t, l]) => `<section style="margin-top:22px">
     <h2>${esc(t)} <small style="font-family:'Space Mono',monospace;font-size:13px;color:var(--muted)">${l.length}</small></h2>
     <div class="mas">${l.map(a => `<a href="${raiz}artista/${a.slug}/">${esc(a.name)}</a>`).join('')}</div>
@@ -424,18 +425,18 @@ function paginaEstado(estado) {
   const fila = (x, i) => {
     const a = porSlug[x.slug], c0 = limpiaCiudad(a.tags && a.tags[0]), lugar = (c0 && c0 !== estado) ? c0 : '';
     const extra = [lugar, TIER[a.tier]].filter(Boolean).join(' · ');
-    const sc = x.votes ? `<b>${fmt(x.b.total)}</b>${x.votes} voto${x.votes === 1 ? '' : 's'}${x.votes < FIRME ? ' · prov.' : ''}` : `<a href="${raiz}index.html?calificar=${x.slug}" data-track="estado_calificar">Califica</a>`;
+    const sc = x.votes ? `<b>${fmt(x.b.total)}</b>${x.votes} voto${x.votes === 1 ? '' : 's'}${x.votes < FIRME ? ' · prov.' : ''}` : `<a href="${raiz}ranking/?calificar=${x.slug}" data-track="estado_calificar">Califica</a>`;
     return `<li data-slug="${x.slug}"><span class="n">${i + 1}</span><span class="nm"><a href="${raiz}artista/${x.slug}/">${esc(a.name)}</a>${extra ? `<small>${esc(extra)}</small>` : ''}</span><span class="sc">${sc}</span></li>`;
   };
   const otros = [...ESTADO_PAG].filter(e => e !== estado).sort((x, y) => x.localeCompare(y, 'es'));
   const top2 = ordenados.slice(0, 2).map(x => x.slug);
   return head({ titulo, descripcion, canonical, imagen: `${SITIO}/images/og-rapscore.jpg`, raiz, ld, seccion: 'estado', ogType: 'website', css: CSS_EST }) + `<main>
-  <p class="migas"><a href="${raiz}index.html">Ranking</a> › <a href="${raiz}estados/">Estados</a> › ${esc(estado)}</p>
+  <p class="migas"><a href="${raiz}ranking/">Ranking</a> › <a href="${raiz}estados/">Estados</a> › ${esc(estado)}</p>
   <h1>Los mejores raperos de ${esc(zona)}</h1>
   <p class="intro">${lista.length} raperos de ${esc(estado)} en RapScore MX${ciudadFrase ? `, de ${esc(ciudadFrase)}` : ''}.${tipos.length ? ` ${esc(unir(tipos)).replace(/^./, c => c.toUpperCase())}.` : ''} El orden no lo pone nadie de RapScore: sale de las calificaciones de la comunidad. Con menos de ${FIRME} votos, el lugar es provisional.</p>
   <div class="est-cta">
-    <a class="duelo" id="eDuelo" href="${raiz}index.html?duelo=${top2.join('__')}#duelo" data-track="estado_duelo">Vota un duelo de ${esc(estado)}</a>
-    <a class="ghost" href="${raiz}index.html#votar" data-track="estado_votar">Califica en el ranking</a>
+    <a class="duelo" id="eDuelo" href="${raiz}ranking/?duelo=${top2.join('__')}#duelo" data-track="estado_duelo">Vota un duelo de ${esc(estado)}</a>
+    <a class="ghost" href="${raiz}ranking/#votar" data-track="estado_votar">Califica en el ranking</a>
   </div>
   <section>
     <h2>Ranking de ${esc(estado)}</h2>
@@ -453,7 +454,7 @@ function paginaEstado(estado) {
   </section>` : ''}
   <section>
     <h2>¿Falta alguien de ${esc(estado)}?</h2>
-    <p class="bio">Propón a un rapero de tu estado desde <a href="${raiz}index.html#votar">Votar → "¿Falta algún rapero?"</a>. Lo revisamos y, si cumple, entra al ranking.</p>
+    <p class="bio">Propón a un rapero de tu estado desde <a href="${raiz}ranking/#votar">Votar → "¿Falta algún rapero?"</a>. Lo revisamos y, si cumple, entra al ranking.</p>
   </section>
   <section>
     <h2>Otros estados</h2>
@@ -467,7 +468,7 @@ var ORDEN=${JSON.stringify(ORDEN)},MIOS=${JSON.stringify(lista.map(a => a.slug))
 window.rsTrack&&rsTrack('state_page_view',{estado:EST});
 // Duelo: dos raperos del estado al azar, para que el botón no lleve siempre a la misma pareja.
 var d=MIOS.slice().sort(function(){return Math.random()-.5;}).slice(0,2);
-if(d.length===2)document.getElementById('eDuelo').href='../../index.html?duelo='+d[0]+'__'+d[1]+'#duelo';
+if(d.length===2)document.getElementById('eDuelo').href='../../ranking/?duelo='+d[0]+'__'+d[1]+'#duelo';
 fetch('../../datos/ranking.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
   if(!j||!j.stats)return;
   var l=rsRank(ORDEN,j.stats).filter(function(x){return MIOS.indexOf(x.slug)>=0;});
@@ -492,7 +493,7 @@ function paginaEstados() {
   const lista = [...ESTADO_PAG].sort((x, y) => POR_ESTADO[y].length - POR_ESTADO[x].length);
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: titulo, url: canonical };
   return head({ titulo, descripcion, canonical, imagen: `${SITIO}/images/og-rapscore.jpg`, raiz, ld, seccion: 'estado', ogType: 'website' }) + `<main>
-  <p class="migas"><a href="${raiz}index.html">Ranking</a> › Estados</p>
+  <p class="migas"><a href="${raiz}ranking/">Ranking</a> › Estados</p>
   <h1>Rap mexicano por estado</h1>
   <p class="lugar" style="margin-bottom:14px">El ranking de cada estado lo deciden los votos de la comunidad. Aquí están los estados con ${MIN_EST} raperos o más; el resto está en <a href="${raiz}artista/">todos los raperos</a>.</p>
   <div class="mas">${lista.map(e => `<a href="${raiz}estados/${slugify(e)}/">Raperos de ${esc(zonaDe(e))} · ${POR_ESTADO[e].length}</a>`).join('')}</div>
@@ -548,7 +549,7 @@ function paginaHistoria() {
   const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: 'Historia del rap mexicano', description: descripcion, url: canonical, inLanguage: 'es-MX',
     publisher: { '@type': 'Organization', name: 'RapScore MX', url: SITIO + '/' }, dateModified: new Date().toISOString().slice(0, 10) };
   return head({ titulo, descripcion, canonical, imagen: `${SITIO}/images/og-rapscore.jpg`, raiz, ld, seccion: 'historia', ogType: 'article', css: CSS_EST + CSS_HIS }) + `<main>
-  <p class="migas"><a href="${raiz}index.html">Ranking</a> › Historia</p>
+  <p class="migas"><a href="${raiz}ranking/">Ranking</a> › Historia</p>
   <h1>Historia del rap mexicano</h1>
   <p class="intro">Una línea de tiempo corta para entender de dónde viene cada nombre del ranking. No pretende contarlo todo: cada etapa trae sus fuentes y, si ves un error o falta alguien, avísanos desde el buzón de sugerencias del sitio.</p>
   <ol class="linea-t">${HISTORIA.map(e => {
@@ -563,7 +564,7 @@ function paginaHistoria() {
     <h2>¿Quién sigue en la historia?</h2>
     <p class="bio">El siguiente capítulo lo escriben los votos. Entra a un duelo o califica a tus raperos en el ranking.</p>
     <div class="est-cta" style="margin-top:14px">
-      <a class="duelo" href="${raiz}index.html#duelo" data-track="historia_duelo">Vota un duelo</a>
+      <a class="duelo" href="${raiz}ranking/#duelo" data-track="historia_duelo">Vota un duelo</a>
       <a class="ghost" href="${raiz}estados/" data-track="historia_estados">Rap por estado</a>
     </div>
   </section>
@@ -580,7 +581,7 @@ function bloquePortada() {
   const top = RANK.slice(0, 10).map(x => ARTISTAS.find(a => a.slug === x.slug) && { ...x, a: ARTISTAS.find(a => a.slug === x.slug) });
   const t = top[0];
   const best = t && t.votes
-    ? `Depende de a quién le preguntes. En RapScore MX no lo decide un jurado: lo deciden los fans con sus votos. Hoy el #1 es <a href="artista/${t.slug}/">${esc(t.a.name)}</a>${origen(t.a).texto ? `, de ${esc(origen(t.a).texto)}` : ''}, con ${fmt(t.total)} de 10 (${t.votes} calificaci${t.votes === 1 ? 'ón' : 'ones'}${t.votes < FIRME ? ', lugar provisional' : ''}). Si no estás de acuerdo, tu voto lo puede mover.`
+    ? `Depende de a quién le preguntes. En RapScore MX no lo decide un jurado: lo deciden los fans con sus votos. Hoy el #1 es <a href="../artista/${t.slug}/">${esc(t.a.name)}</a>${origen(t.a).texto ? `, de ${esc(origen(t.a).texto)}` : ''}, con ${fmt(t.total)} de 10 (${t.votes} calificaci${t.votes === 1 ? 'ón' : 'ones'}${t.votes < FIRME ? ', lugar provisional' : ''}). Si no estás de acuerdo, tu voto lo puede mover.`
     : 'Depende de a quién le preguntes. En RapScore MX no lo decide un jurado: lo deciden los fans con sus votos.';
   const leyendas = ARTISTAS.filter(a => a.tier === 'legend').slice(0, 8);
   const estados = [...ESTADO_PAG].sort((x, y) => POR_ESTADO[y].length - POR_ESTADO[x].length);
@@ -589,11 +590,11 @@ function bloquePortada() {
   <div class="nh-head"><h2 id="nhSeoTitle">¿Quién es el mejor rapero mexicano?</h2></div>
   <p class="nh-seo-p" id="nhBest">${best}</p>
   <h3>Top 10 de raperos mexicanos según los fans</h3>
-  <ol class="nh-seo-top" id="nhTop10">${top.map(x => `<li><a href="artista/${x.slug}/">${esc(x.a.name)}</a><span>${esc(origen(x.a).texto)}</span></li>`).join('')}</ol>
-  <p class="nh-seo-p">Entre las leyendas del rap mexicano en el ranking están ${leyendas.map(a => `<a href="artista/${a.slug}/">${esc(a.name)}</a>`).join(', ').replace(/, (?=[^,]*$)/, ' y ')}. Para saber de dónde viene cada uno, lee la <a href="historia/">historia del rap mexicano</a>.</p>
+  <ol class="nh-seo-top" id="nhTop10">${top.map(x => `<li><a href="../artista/${x.slug}/">${esc(x.a.name)}</a><span>${esc(origen(x.a).texto)}</span></li>`).join('')}</ol>
+  <p class="nh-seo-p">Entre las leyendas del rap mexicano en el ranking están ${leyendas.map(a => `<a href="../artista/${a.slug}/">${esc(a.name)}</a>`).join(', ').replace(/, (?=[^,]*$)/, ' y ')}. Para saber de dónde viene cada uno, lee la <a href="../historia/">historia del rap mexicano</a>.</p>
   <h3>Raperos mexicanos por estado</h3>
-  <div class="nh-seo-links">${estados.map(e => `<a href="estados/${slugify(e)}/">Raperos de ${esc(zonaDe(e))}</a>`).join('')}</div>
-  <p class="nh-seo-p"><a class="nh-seo-all" href="artista/" data-track="home_lista_raperos">Lista completa de raperos mexicanos (${ARTISTAS.length}) →</a></p>
+  <div class="nh-seo-links">${estados.map(e => `<a href="../estados/${slugify(e)}/">Raperos de ${esc(zonaDe(e))}</a>`).join('')}</div>
+  <p class="nh-seo-p"><a class="nh-seo-all" href="../artista/" data-track="home_lista_raperos">Lista completa de raperos mexicanos (${ARTISTAS.length}) →</a></p>
 </section>
 ${MARCA_FIN}`;
 }
@@ -602,7 +603,7 @@ ${MARCA_FIN}`;
 {
   const i = html.indexOf(MARCA_INI), j = html.indexOf(MARCA_FIN);
   if (i < 0 || j < i) throw new Error('No encontré las marcas SEO-PORTADA en index.html');
-  fs.writeFileSync(path.join(RAIZ, 'index.html'), html.slice(0, i) + bloquePortada() + html.slice(j + MARCA_FIN.length));
+  fs.writeFileSync(path.join(RAIZ, 'ranking', 'index.html'), html.slice(0, i) + bloquePortada() + html.slice(j + MARCA_FIN.length));
   console.log('Portada: bloque SEO actualizado en index.html.');
 }
 const DIR = path.join(RAIZ, 'artista');

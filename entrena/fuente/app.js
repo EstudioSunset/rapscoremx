@@ -495,7 +495,7 @@ $('#fiComparte').addEventListener('click', async () => {
   q.set('utm_source', con); q.set('utm_medium', 'share'); q.set('utm_campaign', 'hub_' + (R.modo === 'libre' ? R.pack.id : R.modo));
   const txt = ep ? 'Me aventé las palabras del reel «' + EP.nombre + '». Te reto:' : R.modo === 'diario' ? 'Me aventé el Reto del día #' + retoN() + '. Hoy a todos nos tocan las mismas palabras, ¿aguantas?'
     : 'Me aventé ' + R.barras + ' barras' + (R.lista.length ? ' de «' + R.pack.nom + '»' : ' de freestyle libre') + '. Juega con mi configuración, ¿aguantas?';
-  const url = 'https://www.rapscoremx.com/entrena/?' + q;
+  const url = 'https://www.rapscoremx.com/?' + q;
   track('share_tap', datos({ metodo: con }));
   if (con === 'native') {
     try { await navigator.share({ title: 'Entrena tu flow · RapScore MX', text: txt, url }); track('challenge_share', datos({ metodo: 'native' })); return; }

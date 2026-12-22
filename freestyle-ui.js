@@ -13,6 +13,7 @@
   const DURS = [[30, '30 s'], [60, '1 min'], [90, '1:30'], [120, '2 min'], [0, 'Libre']];
   const prefs = Object.assign({ style: 'boombap', bpm: {}, level: 1, mode: 'ronda', dur: 60, theme: 'todo', vol: 0.8, tab: 'beat' }, ls.get('rs_fl_prefs', {}));
   const savePrefs = () => ls.set('rs_fl_prefs', prefs);
+  F.HOUSE_BEATS.forEach(b => { b.file = '../' + b.file; });   // el Lab vive en /ranking/ (dic 2026)
   const eng = new F.BeatEngine();
   let gen = null, S = null, raf = 0, wakeLock = null, rendered = false;
 

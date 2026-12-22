@@ -99,7 +99,7 @@ footer a { color: #888; }
     <a href="https://www.facebook.com/rapscoremx" target="_blank" rel="noopener" data-track="mcc_facebook">Síguenos en Facebook</a>
   </div>
 </main>
-<footer>RapScore MX · <a href="/">Ranking del rap mexicano</a> · <a href="../privacidad.html">Aviso de privacidad</a></footer>
+<footer>RapScore MX · <a href="/">Entrena</a> · <a href="/ranking/">Ranking del rap mexicano</a> · <a href="../privacidad.html">Aviso de privacidad</a></footer>
 <script>
 document.addEventListener('click', function (e) {
   var el = e.target.closest && e.target.closest('[data-track]');
