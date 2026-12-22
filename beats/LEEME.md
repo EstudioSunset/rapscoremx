@@ -26,3 +26,5 @@ Aquí van los beats originales del Freestyle Lab. Se desbloquean cuando el usuar
 ## Para registrarlos
 Copia los archivos en esta carpeta y avisa a Claude con: nombre de cada beat, BPM exacto, compases y estilo.
 Se agregan en `HOUSE_BEATS` de `freestyle.js` (y el crédito en `HOUSE_PRODUCER`).
+
+**Después de agregar o cambiar un beat:** corre `node beats/ligero/generar.js`. El sitio usa las copias MP3 de `beats/ligero/`, no los originales de esta carpeta: los `.m4a` actuales traen audio Opus y muchos iPhone no lo abren dentro de los juegos.

@@ -9,7 +9,7 @@ const palabras = fs.readFileSync(path.join(d, 'palabras.js'), 'utf8');
 const src = fs.readFileSync(path.join(d, 'plantilla.html'), 'utf8').replace('/*PALABRAS*/', () => palabras);
 const cabeza = src.split('<!--CABEZA-->')[1].split('<!--/CABEZA-->')[0].trim();
 const cuerpo = src.split('<!--/CABEZA-->')[1].trim();
-const V = '20261219';
+const V = '20261222';
 
 const TITULO = 'Rima la palabra: práctica de freestyle gratis | RapScore MX';
 const DESC = 'Juego de freestyle en el celular: sale una palabra en cada compás y cierras tu barra con ella. Beats originales, tres dificultades, reto del día y sin registro.';
@@ -61,7 +61,7 @@ if (vp) {
 <details id="rpLog" style="position:fixed;right:8px;bottom:8px;z-index:9;max-width:80vw;background:#111;border:1px solid #333;border-radius:10px;font:11px 'Space Mono',monospace;color:#aaa;padding:6px 10px"><summary>Eventos medidos (0)</summary><ol style="margin:6px 0 0;padding-left:18px;max-height:40vh;overflow:auto"></ol></details>`;
   const med = `<script>window.rsTrack=function(n,p){try{var l=document.querySelector('#rpLog ol');var li=document.createElement('li');li.textContent=n+' '+JSON.stringify(p||{});l.prepend(li);document.querySelector('#rpLog summary').textContent='Eventos medidos ('+l.children.length+')';}catch(e){}};</script>`;
   // freestyle.js con los beats en MP3 (el visor no revisa M4A)
-  const fsjs = fs.readFileSync(path.join(repo, 'freestyle.js'), 'utf8').replace(/beats\/([A-Za-z-]+)\.m4a/g, 'beats/$1.mp3');
+  const fsjs = fs.readFileSync(path.join(repo, 'freestyle.js'), 'utf8').replace(/beats\/ligero\//g, 'beats/');
   let html = pagina({ root: '', med, banner, robots: '<meta name="robots" content="noindex">' })
     .replace(`freestyle.js?v=${V}`, 'freestyle.js');
   fs.writeFileSync(path.join(vp, 'index.html'), html);
