@@ -86,7 +86,7 @@ if (!DURS.includes(S.dur)) S.dur = 32;
 if (CADAS.includes(+qs.get('cada'))) ponCada(+qs.get('cada'));
 if (!CADAS.includes(S.cadaR)) S.cadaR = 1; if (!CADAS.includes(S.cadaS)) S.cadaS = 4;
 const conLink = !!(pidePack || qs.get('reto'));   // llegó con la configuración de alguien: no se le manda a la lección
-const guardar = () => { if (S.modo !== 'ep' && S.modo !== '4x4') store.set('hub2', S); };
+const guardar = () => { if (S.modo !== 'ep' && S.modo !== '4x4' && S.modo !== 'lab') store.set('hub2', S); };
 
 /* ── episodio del reel (?ep=) ── */
 const EP_PIDE = qs.get('ep') || (VP && location.hash.startsWith('#ep-') ? location.hash.slice(4) : '');
@@ -328,7 +328,7 @@ function datos(x) {
 }
 let cargando = false;
 async function empezar() {
-  if (cargando || modoAct().pronto) return;
+  if (cargando || modoAct().pronto || modoAct().abre) return;
   callar(); if (actual === 'aprende') cerrarLeccion();
   const st = beatSel(), modo = esEp() ? 'episodio' : S.modo === 'reto' ? 'diario' : 'libre';
   cargando = true; $$('#btnGo,#btnGo2,#fiOtra,#fiSube,#btnSig').forEach(b => { b.disabled = true; });
@@ -559,9 +559,9 @@ function pintar() {
   $('#modoAntes').disabled = lugar() === 0; $('#modoSig').disabled = lugar() === MODOS.length - 1;
   marca('[data-m=rima]', S.pR); marca('[data-m=suelta]', S.pS); marca('#listaBeats .sel', S.beat); marca('#durs', S.dur); marca('#cadas', cada());
   const d = mmss(segundos()), c = esEp() ? epCada() : S.modo === 'reto' ? 1 : cada();
-  $('#iniDur').textContent = m.pronto ? '' : d; $('#goTxt').textContent = m.pronto ? 'Muy pronto' : 'Empezar'; if (!cargando) $('#btnGo').disabled = !!m.pronto; $$('[data-dur]').forEach(e => { e.textContent = d; });
-  $('#resumen').textContent = m.pronto ? 'Practica con las otras mientras llega.' : S.modo === 'reto' && store.get('diario2', '') === fecha() ? 'Hecho. Mañana sale el #' + (retoN() + 1) + '.' : (S.modo === 'reto' ? 'Siempre ' : '') + barras() + ' barras' + (p.tipo === 'libre' ? ' seguidas' : ' y ' + barras() / c + ' palabras');
-  $('#btnAjusta').hidden = !!m.pronto; pintarSemana($('#iniSemana'));
+  $('#iniDur').textContent = m.pronto || m.abre ? '' : d; $('#goTxt').textContent = m.pronto ? 'Muy pronto' : m.abre ? m.boton : 'Empezar'; if (!cargando) $('#btnGo').disabled = !!m.pronto; $$('[data-dur]').forEach(e => { e.textContent = d; });
+  $('#resumen').textContent = m.pronto ? 'Practica con las otras mientras llega.' : m.abre ? m.pie : S.modo === 'reto' && store.get('diario2', '') === fecha() ? 'Hecho. Mañana sale el #' + (retoN() + 1) + '.' : (S.modo === 'reto' ? 'Siempre ' : '') + barras() + ' barras' + (p.tipo === 'libre' ? ' seguidas' : ' y ' + barras() / c + ' palabras');
+  $('#btnAjusta').hidden = !!(m.pronto || m.abre); pintarSemana($('#iniSemana'));
   $('#campoDur').hidden = fija(); $('#campoCada').hidden = fija() || p.tipo === 'libre';
   pintarSonando();
 }
@@ -570,6 +570,7 @@ const alElegir = (sel, f) => $(sel).addEventListener('click', e => { const b = e
 alElegir('#durs', v => { S.dur = +v; }); alElegir('#cadas', v => ponCada(+v));
 $('#btnOir').addEventListener('click', () => oir(S.beat));
 $('#btnGo').addEventListener('click', () => {
+  if (modoAct().abre) return ir(modoAct().abre);
   if (esEp() || conLink) return empezar();   // viene de un reel o del link de un compa: directo a jugar
   if (store.get('rondas', 0)) return empezar();   // ya jugó alguna vez
   const sigue = como => { if (como === 'saltar' || store.get('leccion', false)) return empezar(); viaje = true; ir('aprende'); };   // lección: solo la primera vez, y un solo toque la brinca con todo y saludo

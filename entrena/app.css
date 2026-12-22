@@ -164,3 +164,39 @@ h1:focus{outline:none}
 @media(max-height:440px){:root{--fila:44px}.jabajo{min-height:64px}.jabajo img{display:none}.jabajo button{height:44px;bottom:8px}.jarriba{min-height:96px}#juego{min-height:100dvh;height:auto}#aprende .escena,#final .escena{height:150px}.fijo{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-height:600px) and (min-height:441px){.ops .ej{display:none}}
+
+/* Beat Lab: 9 pads, cada uno es un loop completo. El color dice la fila; prendido se nota también por el relleno, el ícono y la palabra «Suena». */
+#lab{--c:#7A2BF0;--ct:#fff;--pad:clamp(58px,calc((100dvh - 470px)/3),132px)}
+.labcab{position:relative;height:84px;flex:none;overflow:hidden;display:flex;align-items:center;gap:2px;padding:0 0 0 6px}
+.labcab h1{font-size:clamp(32px,10vw,42px)}
+.labcab img{position:absolute;right:-14px;top:2px;width:118px;height:auto}
+.labreloj{display:flex;align-items:center;gap:14px;padding:8px var(--m) 12px;flex:none}
+.labreloj .redondo{background:var(--blanco);color:var(--negro);border-color:var(--blanco)}
+.luces{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:104px;flex:none}.luces i{height:14px;background:var(--linea)}.luces .on{background:var(--blanco)}
+.labreloj p{flex:1;line-height:1.25;color:var(--gris)}
+.caja{padding:0 var(--m);display:flex;flex-direction:column;gap:10px;flex:none}
+.lfila h2{font:600 16px/1.2 var(--texto);margin:0 0 5px;display:flex;justify-content:space-between}
+.lfila>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lpad{position:relative;height:var(--pad);border:0;border-bottom:5px solid var(--f);border-radius:6px;background:var(--celda);color:var(--blanco);padding:9px 10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.lpad b{font:italic 700 clamp(22px,6.6vw,27px)/1 var(--titular);text-transform:uppercase;white-space:nowrap}
+.lpad span{display:flex;align-items:center;gap:7px;font-weight:600;font-size:16px;line-height:1;min-height:16px}
+.lpad{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.lpad>b,.lpad>span{position:relative}
+.lpad .nivel{position:absolute;left:0;right:0;bottom:0;height:calc(100%*var(--n,.667));background:var(--f);display:none}
+#lab .lpad.mide{background:var(--fo);color:#fff;box-shadow:inset 0 0 0 3px #fff}.lpad.mide .nivel{display:block}.lpad.mide>b,.lpad.mide>span{text-shadow:0 0 3px #000,0 0 3px #000}
+.lpad:active{transform:translateY(2px)}
+.lpad.espera{box-shadow:inset 0 0 0 3px var(--f)}
+.lpad.suena{background:var(--f);color:var(--ft)}
+.lpad.sale{background:var(--fo)}
+.lpad .barritas{display:none;width:14px;height:14px;align-items:flex-end;gap:2px}.lpad.suena .barritas{display:flex}
+.barritas i{flex:1;height:100%;background:currentColor;transform-origin:bottom;transform:scaleY(calc(.35 + .65*var(--p,0)))}.barritas i:nth-child(2){transform:scaleY(calc(1 - .55*var(--p,0)))}.barritas i:nth-child(3){transform:scaleY(calc(.25 + .5*var(--p,0)))}
+.vel{display:grid;grid-template-columns:1fr 52px 128px 52px;align-items:center;padding:14px var(--m) 0;flex:none}
+.vel>p{font-weight:600}
+.paso{width:52px;height:52px;border:2px solid var(--blanco);border-radius:4px;background:none;font:600 28px/1 var(--texto);padding:0}.paso:disabled{border-color:#555;color:#777;cursor:default}
+.veldato{text-align:center}.veldato b{display:block;font:italic 700 26px/1 var(--titular)}.veldato span{display:block;font-size:16px;line-height:1.25;color:var(--gris)}
+.rayas{display:flex;justify-content:center;gap:5px;margin-top:4px}.rayas i{width:10px;height:4px;background:#555}.rayas .on{background:var(--blanco)}
+#lab .abajo{padding:14px var(--m) 4px}
+.labliga{display:flex;justify-content:center}
+@media(max-height:700px){#lab{--pad:clamp(58px,calc((100dvh - 420px)/3),96px)}.labcab{height:64px}.labcab img{width:92px}.labreloj{padding:4px var(--m) 8px}.caja{gap:7px}.lfila h2{margin-bottom:3px}.vel{padding-top:10px}#lab .abajo{padding-top:10px}.paso{height:48px}}
+@media(max-height:600px){#lab .fijo{position:static}}
+#lab .cta{font-size:clamp(26px,8vw,32px);white-space:nowrap}
+@media(max-width:350px){.luces{width:76px}.vel{grid-template-columns:1fr 46px 104px 46px}.paso{width:46px}.veldato b{font-size:23px}.lpad{padding:8px 7px}}

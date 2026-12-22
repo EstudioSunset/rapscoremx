@@ -1,5 +1,5 @@
-# Loops PROVISIONALES del Beat Lab (sintetizados, sin samples de nadie). Se borran cuando lleguen los de Adn.
-# python3 beats/lab/provisional.py <carpeta>   -> 9 WAV: 90 BPM, 4 compases exactos, La menor (Am7 | Fmaj7 | Dm7 | E7)
+# Loops del kit base del Beat Lab: sintetizados aquí, sin samples de nadie.
+# python3 beats/lab/base.py <carpeta>   -> 9 WAV: 90 BPM, 4 compases exactos, La menor (Am7 | Fmaj7 | Dm7 | E7)
 import sys, os, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, lfilter

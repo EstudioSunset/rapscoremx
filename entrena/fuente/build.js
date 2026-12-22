@@ -7,9 +7,9 @@ const d = __dirname, repo = process.argv[2];
 if (!repo) { console.error('Falta la ruta del repo'); process.exit(1); }
 const i = process.argv.indexOf('--vista-previa'), vp = i > 0 ? process.argv[i + 1] : null;
 const lee = f => fs.readFileSync(path.join(d, f), 'utf8');
-// --beat-lab: agrega «Arma tu beat» (lab.html, lab.css, lab.js y beats/lab/). Apagado mientras Adn no lo apruebe: sin esa opción el sitio sale igual.
-const CON_LAB = process.argv.includes('--beat-lab'), KIT = 'provisional';
-const V = '20261222e', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
+// Beat Lab «Arma tu beat» (lab.html, lab.css, lab.js y beats/lab/). Con --sin-beat-lab sale la portada sin él.
+const CON_LAB = !process.argv.includes('--sin-beat-lab'), KIT = 'base';
+const V = '20261222f', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
 
 const svg = (cl, p) => '<svg class="' + cl + '" aria-hidden="true" viewBox="0 0 18 18"><path d="' + p + '" fill="currentColor"/></svg>';
 const PIEZAS = {
@@ -38,7 +38,7 @@ const LD = `<script type="application/ld+json">
 function pagina({ root, med, banner, previa }) {
   let cuerpo = lee('app.html').replace('<!--BANNER-->', banner), js = lee('app.js');
   js = js.replace('/*LAB:JS*/\n', () => CON_LAB ? lee('lab.js').replace('{{KIT}}', previa ? 'beats/lab/' : root + 'beats/lab/' + KIT + '/') : '');
-  if (CON_LAB) cuerpo = cuerpo.replace('<section id="juego"', () => lee('lab.html') + '\n<section id="juego"').replace('<button type="button" id="btnIntro">', '<button type="button" data-ir="lab">Arma tu beat</button>\n    $&');
+  if (CON_LAB) cuerpo = cuerpo.replace('<section id="juego"', () => lee('lab.html') + '\n<section id="juego"');
   for (const [k, v] of Object.entries(PIEZAS)) { cuerpo = cuerpo.split(k).join(v); js = js.split(k).join(v); }
   if (previa) { js = js.replace('/*VP*/false', 'true'); cuerpo = cuerpo.replace(/href="\{\{ROOT\}\}/g, 'target="_blank" rel="noopener" href="https://www.rapscoremx.com/'); }
   return `<!doctype html>
@@ -96,6 +96,20 @@ fs.writeFileSync(path.join(repo, 'entrena/index.html'), `<!doctype html>
 <body style="background:#000;color:#fff;font:18px sans-serif;padding:24px"><a href="/" style="color:#fff">Entrena tu flow</a></body></html>
 `);
 console.log('index.html', sitio.length, 'bytes; entrena/index.html reenvía a /');
+// /beat-lab/ es la dirección para compartir y anunciar: abre la misma app directo en los pads.
+if (CON_LAB) { fs.mkdirSync(path.join(repo, 'beat-lab'), { recursive: true }); fs.writeFileSync(path.join(repo, 'beat-lab/index.html'), `<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><title>Arma tu beat gratis | RapScore MX</title>
+<script>location.replace('/?lab=1' + location.search.replace('?', '&') + location.hash);</script>
+<meta name="description" content="Junta batería, bajo y melodía desde el celular y rima encima. Gratis y sin cuenta.">
+<link rel="canonical" href="https://www.rapscoremx.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RapScore MX"><meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Arma tu beat en RapScore MX"><meta property="og:description" content="Junta batería, bajo y melodía desde el celular y rima encima. Gratis y sin cuenta.">
+<meta property="og:url" content="https://www.rapscoremx.com/beat-lab/"><meta property="og:image" content="https://www.rapscoremx.com/images/og-entrena.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<noscript><meta http-equiv="refresh" content="0;url=/?lab=1"></noscript>
+<meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="background:#000;color:#fff;font:18px sans-serif;padding:24px"><a href="/?lab=1" style="color:#fff">Arma tu beat</a></body></html>
+`); }
 if (vp) {
   copiar(vp); fs.mkdirSync(path.join(vp, 'beats'), { recursive: true });
   const med = '<script>window.rsLog=[];window.rsTrack=function(n,p){window.rsLog.push([n,p||{}]);};</script>';
