@@ -146,16 +146,19 @@
   // Dic 2026: Adn quitó el candado (antes se pedían 5 calificaciones). Con 0 todos los beats de la casa quedan libres.
   const UNLOCK_RATINGS = 0;
   const HOUSE_PRODUCER = 'RapScore MX';   // crédito de los beats de la casa
-  // Beats completos exportados desde el DAW: el compás 1 empieza en el segundo 0 (offset 0) y el BPM es el del productor.
+  // Beats completos exportados desde el DAW: el compás 1 empieza en el segundo 0 (offset = PRE_MP3) y el BPM es el del productor.
   // Se repite de loopFrom a loopTo (compases) para saltar la intro suave y el fade final.
+  // Se usan las copias de beats/ligero/ (MP3, las hace beats/ligero/generar.js): los .m4a originales traen audio Opus y muchos iPhone no
+  // los abren en Web Audio. PRE_MP3 = silencio que el MP3 agrega al inicio (1105 muestras): así el tiempo 1 cae igual que en el original.
+  const PRE_MP3 = 1105 / 44100;
   const HOUSE_BEATS = [
-    { id: 'dusty-boom-bap', name: 'Dusty Boom Bap', sub: 'Boom bap', bpm: 92, offset: 0, bars: 52, loopFrom: 4, loopTo: 48, file: 'beats/Dusty-Boom-Bap.m4a' },
-    { id: 'vinyl-battle', name: 'Vinyl Battle', sub: 'Boom bap de batalla', bpm: 85, offset: 0, bars: 42, loopFrom: 0, loopTo: 40, file: 'beats/Vinyl-Battle.m4a' },
-    { id: 'piano-loop-trap', name: 'Piano Loop Trap', sub: 'Trap con piano', bpm: 134, offset: 0, bars: 79, loopFrom: 8, loopTo: 72, file: 'beats/Piano-Loop-Trap.m4a' },
-    { id: 'menace-in-the-air', name: 'Menace in the Air', sub: 'Trap oscuro', bpm: 142, offset: 0, bars: 61, loopFrom: 8, loopTo: 60, file: 'beats/Menace-in-th-Air.m4a' },
-    { id: 'frase-intima', name: 'Frase íntima', sub: 'Íntimo', bpm: 85, offset: 0, bars: 53, loopFrom: 4, loopTo: 52, file: 'beats/Frase-intima.m4a' },
-    { id: 'guitar-loop', name: 'Guitar Loop', sub: 'Guitarra', bpm: 80, offset: 0, bars: 51, loopFrom: 4, loopTo: 48, file: 'beats/Guitar-Loop.m4a' },
-    { id: 'banjo-beat', name: 'Banjo Beat', sub: 'Banjo', bpm: 91, offset: 0, bars: 44, loopFrom: 4, loopTo: 44, file: 'beats/Banjo-Beat.m4a' },
+    { id: 'dusty-boom-bap', name: 'Dusty Boom Bap', sub: 'Boom bap', bpm: 92, offset: PRE_MP3, bars: 52, loopFrom: 4, loopTo: 48, file: 'beats/ligero/Dusty-Boom-Bap.mp3' },
+    { id: 'vinyl-battle', name: 'Vinyl Battle', sub: 'Boom bap de batalla', bpm: 85, offset: PRE_MP3, bars: 42, loopFrom: 0, loopTo: 40, file: 'beats/ligero/Vinyl-Battle.mp3' },
+    { id: 'piano-loop-trap', name: 'Piano Loop Trap', sub: 'Trap con piano', bpm: 134, offset: PRE_MP3, bars: 79, loopFrom: 8, loopTo: 72, file: 'beats/ligero/Piano-Loop-Trap.mp3' },
+    { id: 'menace-in-the-air', name: 'Menace in the Air', sub: 'Trap oscuro', bpm: 142, offset: PRE_MP3, bars: 61, loopFrom: 8, loopTo: 60, file: 'beats/ligero/Menace-in-th-Air.mp3' },
+    { id: 'frase-intima', name: 'Frase íntima', sub: 'Íntimo', bpm: 85, offset: PRE_MP3, bars: 53, loopFrom: 4, loopTo: 52, file: 'beats/ligero/Frase-intima.mp3' },
+    { id: 'guitar-loop', name: 'Guitar Loop', sub: 'Guitarra', bpm: 80, offset: PRE_MP3, bars: 51, loopFrom: 4, loopTo: 48, file: 'beats/ligero/Guitar-Loop.mp3' },
+    { id: 'banjo-beat', name: 'Banjo Beat', sub: 'Banjo', bpm: 91, offset: PRE_MP3, bars: 44, loopFrom: 4, loopTo: 44, file: 'beats/ligero/Banjo-Beat.mp3' },
   ].map(b => Object.assign({ house: true, unlock: UNLOCK_RATINGS, range: [b.bpm, b.bpm], swing: 0, play: () => {} }, b));
   // ¿Puede usar este beat? Los de práctica siempre; los de la casa con suficientes calificaciones.
   const isUnlocked = (st, ratings) => !st.house || (ratings || 0) >= (st.unlock || UNLOCK_RATINGS);

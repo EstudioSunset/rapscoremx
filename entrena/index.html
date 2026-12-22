@@ -172,7 +172,7 @@ try {
 </section>
 </div>
 
-<script src="../freestyle.js?v=20261219"></script>
+<script src="../freestyle.js?v=20261222"></script>
 <script>// Banco de "Rima la palabra": familias de rima consonante (todas las palabras de una familia riman igual
 // desde la vocal tónica, con pronunciación de México). La primera palabra de cada familia es el "ancla".
 // Lo revisa validar.js con el mismo analizador del juego Batalla (batalla/fuente/rima.js).
@@ -333,7 +333,7 @@ const epCada = () => Math.max(1, (EP.tiempos || 4) / 4);
 const ENG = FS ? new FS.BeatEngine() : null;
 // Beats en versión ligera (beats/ligero/generar.js). El MP3 agrega 1105 muestras de silencio al inicio: se descuentan para que el golpe caiga exacto.
 const KBPS = 112, DESFASE = 1105 / 44100;
-const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { offset: DESFASE, file: ROOT + b.file.replace(/^\.?\//, '').replace('beats/', 'beats/ligero/').replace('.m4a', '.mp3') })) : [];
+const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { offset: DESFASE, file: ROOT + b.file.replace(/^\.?\//, '').replace('beats/ligero/', 'beats/ligero/') })) : [];
 const RESPALDO = FS ? FS.STYLES_PRACTICE.find(s => s.id === 'boombap') : null;
 if (qs.get('beat') && BEATS.some(b => b.id === qs.get('beat'))) S.beat = qs.get('beat');
 else if (EP && EP.beat && BEATS.some(b => b.id === EP.beat)) S.beat = EP.beat;

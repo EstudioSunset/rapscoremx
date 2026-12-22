@@ -105,7 +105,7 @@ try {
 } catch (e) {}
 </script>
 <!-- Motor de beats, beats de la casa y banco de palabras del Freestyle Lab (mismo archivo que usa index.html) -->
-<script src="../freestyle.js?v=20261219"></script>
+<script src="../freestyle.js?v=20261222"></script>
 ${cabeza.trim()}
 </head>
 <body>

@@ -74,7 +74,7 @@ const epCada = () => Math.max(1, (EP.tiempos || 4) / 4);
 const ENG = FS ? new FS.BeatEngine() : null;
 // Beats en versión ligera (beats/ligero/generar.js). El MP3 agrega 1105 muestras de silencio al inicio: se descuentan para que el golpe caiga exacto.
 const KBPS = 112, DESFASE = 1105 / 44100;
-const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { offset: DESFASE, file: ROOT + b.file.replace(/^\.?\//, '').replace('beats/', '{{BEATS}}').replace('.m4a', '.mp3') })) : [];
+const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { offset: DESFASE, file: ROOT + b.file.replace(/^\.?\//, '').replace('beats/ligero/', '{{BEATS}}') })) : [];
 const RESPALDO = FS ? FS.STYLES_PRACTICE.find(s => s.id === 'boombap') : null;
 if (qs.get('beat') && BEATS.some(b => b.id === qs.get('beat'))) S.beat = qs.get('beat');
 else if (EP && EP.beat && BEATS.some(b => b.id === EP.beat)) S.beat = EP.beat;
