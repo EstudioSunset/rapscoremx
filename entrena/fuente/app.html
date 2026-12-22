@@ -1,11 +1,11 @@
 <div class="app" id="app">
 <!--BANNER-->
 <section id="inicio" class="vista">
-  <h1 class="sr">Entrena tu flow</h1>
   <header class="top">
     <a href="{{ROOT}}" data-track="hub_logo"><img src="arte/firma.svg" alt="RapScore MX" width="122" height="32"></a>
     <button class="liga" type="button" data-ir="aprende">Cómo se juega</button>
   </header>
+  <h1 class="promesa">Entrena tu freestyle, gratis y sin cuenta</h1>
   <div class="carril" id="carril" role="group" aria-label="Modalidades. Desliza para cambiar" tabindex="0"></div>
   <p class="sr" id="avisoModo" aria-live="polite"></p>
   <div class="pasa"><button type="button" class="flecha" id="modoAntes" aria-label="Modalidad anterior">{{IZQ}}</button><div id="puntos" role="group" aria-label="Modalidades"></div><button type="button" class="flecha" id="modoSig" aria-label="Modalidad siguiente">{{DER}}</button></div>
@@ -18,6 +18,7 @@
     <button class="cta" id="btnGo" type="button"><span id="goTxt">Empezar</span><span id="iniDur"></span></button>
     <div class="resumen"><span id="resumen"></span><button class="liga" type="button" id="btnAjusta" data-ir="beats">Ajustar</button></div>
     <p class="estado" id="estado" role="status"></p>
+    <div class="semana" id="iniSemana" hidden></div>
   </div>
   <footer class="pie">
     <button type="button" id="btnIntro">Saludo de MC Calavera</button>
@@ -30,7 +31,8 @@
 
 <section id="intro" class="vista" hidden>
   <video src="video/intro-mc-calavera.mp4" poster="video/intro.webp" preload="none" playsinline disablepictureinpicture aria-label="MC Calavera te da la bienvenida"></video>
-  <button class="contorno" type="button" id="btnSaltarIntro">Saltar</button>
+  <div class="introbarra" aria-hidden="true"><i id="introVa"></i></div>
+  <button class="contorno" type="button" id="btnSaltarIntro">Ir a la ronda</button>
 </section>
 
 <section id="aprende" class="vista" hidden>
@@ -53,6 +55,7 @@
   <div class="jarriba">
     <div class="prog" id="prog" aria-hidden="true"></div>
     <div class="jdat"><b id="jBarra"></b><span id="jDato"></span></div>
+    <p class="ayuda" id="jAyuda" hidden></p>
     <div class="grande" id="grande" aria-live="assertive"></div>
   </div>
   <div class="tablero" id="tablero" aria-hidden="true"></div>
@@ -73,15 +76,15 @@
 <section id="final" class="vista" hidden>
   <div class="escena"><button class="equis" id="fiCerrar" type="button" aria-label="Volver al inicio">{{EQUIS}}</button><img loading="lazy" src="arte/mc-ofrece.webp" alt="MC Calavera te pasa el micrófono"></div>
   <div class="cuerpo">
-    <h1 id="fiT" tabindex="-1"></h1><p id="fiP"></p>
-    <div class="estrellas"><p id="fiPreg"></p><div id="estrellas" role="group" aria-labelledby="fiPreg"></div></div>
-    <p class="estado" id="gracias" role="status" style="font-size:16px;padding:0"></p>
+    <h1 id="fiT" tabindex="-1"></h1><p id="fiP"></p><p class="logro" id="fiLogro"></p>
+    <div class="semana" id="fiSemana"></div>
   </div>
   <div class="abajo">
     <button class="cta sola" id="fiOtra" type="button">Otra ronda</button>
     <button class="contorno" id="fiSube" type="button">Súbele<span id="fiSubeTxt"></span></button>
     <div class="ligas"><button class="liga" id="fiComparte" type="button">Comparte con tu clika y rétalos</button><button class="liga" id="fiCambia" type="button">Ajustar</button></div>
     <p class="estado" id="copiado" role="status" style="padding:0"></p>
+    <div class="estrellas"><p id="fiPreg" role="status"></p><div id="estrellas" role="group" aria-label="Califica las palabras"></div></div>
   </div>
 </section>
 </div>
