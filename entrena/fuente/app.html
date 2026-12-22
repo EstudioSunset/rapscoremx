@@ -20,6 +20,7 @@
   <nav class="menu" aria-label="Más formas de entrenar">
     <button type="button" id="btnReto"><span class="t">Reto del día</span><span id="retoTxt"></span></button>
     <button type="button" data-ir="aprende"><span class="t">Cómo se juega</span><span>Míralo en tres pasos</span></button>
+    <button type="button" id="btnIntro"><span class="t">MC Calavera</span><span>Mira su saludo</span></button>
     <div class="apagado"><span class="t">Reto 4x4</span><span>Muy pronto</span></div>
   </nav>
   <footer class="pie">
@@ -29,15 +30,20 @@
   </footer>
 </section>
 
+<section id="intro" class="vista" hidden>
+  <video src="video/intro-mc-calavera.mp4" poster="video/intro.webp" preload="none" playsinline disablepictureinpicture aria-label="MC Calavera te da la bienvenida"></video>
+  <button class="contorno" type="button" id="btnSaltarIntro">Saltar</button>
+</section>
+
 <section id="aprende" class="vista" hidden>
-  <div class="escena"><button class="liga" type="button" id="btnSaltar">Saltar</button><h1 id="apT" tabindex="-1"></h1><img src="arte/mc-senala.webp" alt="MC Calavera te explica" class="cabecea"></div>
+  <div class="escena"><button class="liga" type="button" id="btnSaltar">Saltar</button><h1 id="apT" tabindex="-1"></h1><img loading="lazy" src="arte/mc-senala.webp" alt="MC Calavera te explica" class="cabecea"></div>
   <div class="barra" id="apBarra" aria-hidden="true"><div></div><div></div><div></div><div></div><span class="pelota"></span></div>
   <p class="explica" id="apP" aria-live="polite"></p>
   <div class="abajo"><div class="pasos" id="apPasos"><i></i><i></i><i></i></div><button class="cta sola clara" id="btnSig" type="button">Siguiente</button></div>
 </section>
 
 <section id="beats" class="vista" hidden>
-  <header class="cab"><button class="equis" type="button" data-volver aria-label="Volver">{{FLECHA}}</button><h1 tabindex="-1">Elige tu beat</h1><img src="arte/mc-marca.webp" alt="" class="cabecea"></header>
+  <header class="cab"><button class="equis" type="button" data-volver aria-label="Volver">{{FLECHA}}</button><h1 tabindex="-1">Elige tu beat</h1><img loading="lazy" src="arte/mc-marca.webp" alt="" class="cabecea"></header>
   <div class="elige" id="listaBeats"></div>
   <div class="campo"><div class="trio" id="durs" role="group" aria-label="Duración"><button type="button" data-v="16">16 barras</button><button type="button" data-v="32">32 barras</button><button type="button" data-v="64">64 barras</button></div></div>
   <div class="abajo fijo"><button class="cta" id="btnAPal" type="button"><span>Elegir palabras</span><span data-dur></span></button></div>
@@ -58,7 +64,7 @@
     <div class="grande" id="grande" aria-live="assertive"></div>
   </div>
   <div class="tablero" id="tablero" aria-hidden="true"></div>
-  <div class="jabajo"><img id="jMc" src="arte/mc-marca.webp" alt=""><button class="contorno" id="btnPausa" type="button">{{PAUSA}}Pausa</button></div>
+  <div class="jabajo"><img id="jMc" loading="lazy" src="arte/mc-marca.webp" alt=""><button class="contorno" id="btnPausa" type="button">{{PAUSA}}Pausa</button></div>
 </section>
 
 <section id="pausa" class="vista" role="dialog" aria-modal="true" aria-labelledby="paT" hidden>
@@ -73,7 +79,7 @@
 </section>
 
 <section id="final" class="vista" hidden>
-  <div class="escena"><button class="equis" id="fiCerrar" type="button" aria-label="Volver al inicio">{{EQUIS}}</button><img src="arte/mc-ofrece.webp" alt="MC Calavera te pasa el micrófono"></div>
+  <div class="escena"><button class="equis" id="fiCerrar" type="button" aria-label="Volver al inicio">{{EQUIS}}</button><img loading="lazy" src="arte/mc-ofrece.webp" alt="MC Calavera te pasa el micrófono"></div>
   <div class="cuerpo">
     <h1 id="fiT" tabindex="-1"></h1><p id="fiP"></p>
     <div class="estrellas"><p id="fiPreg"></p><div id="estrellas" role="group" aria-labelledby="fiPreg"></div></div>

@@ -72,7 +72,9 @@ const epCada = () => Math.max(1, (EP.tiempos || 4) / 4);
 
 /* ── audio ── */
 const ENG = FS ? new FS.BeatEngine() : null;
-const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { file: ROOT + b.file.replace(/^\.?\//, '') })) : [];
+// Beats en versión ligera (beats/ligero/generar.js). El MP3 agrega 1105 muestras de silencio al inicio: se descuentan para que el golpe caiga exacto.
+const KBPS = 112, DESFASE = 1105 / 44100;
+const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { offset: DESFASE, file: ROOT + b.file.replace(/^\.?\//, '').replace('beats/', '{{BEATS}}').replace('.m4a', '.mp3') })) : [];
 const RESPALDO = FS ? FS.STYLES_PRACTICE.find(s => s.id === 'boombap') : null;
 if (qs.get('beat') && BEATS.some(b => b.id === qs.get('beat'))) S.beat = qs.get('beat');
 else if (EP && EP.beat && BEATS.some(b => b.id === EP.beat)) S.beat = EP.beat;
@@ -80,20 +82,57 @@ const beatSel = () => BEATS.find(b => b.id === S.beat) || BEATS[0];
 const medio = b => b > 115;   // trap: se cuenta a medio tiempo, como en Batalla y /rima/
 const segundos = () => { const b = beatSel() ? beatSel().bpm : 90; return barras() * 240 / (medio(b) ? b / 2 : b); };
 const barras = () => epVivo ? EP.familias.flat().length * epCada() : S.dur;
-const bajados = new Map();
-function prebajar(st) {
-  if (!st || !st.file || bajados.has(st.id)) return;
-  const p = fetch(st.file).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
-  bajados.set(st.id, p); p.catch(() => bajados.delete(st.id));   // si falló la red, se puede volver a intentar
+/* Un beat pesa ~1.6 MB. Para no esperar, se baja primero un pedazo (de 240 a 370 KB: hasta 6 barras después de la entrada del loop) y con eso
+   ya suena; el resto llega mientras se juega y se cambia sin que se note, en el mismo punto. Escuchar un beat en la lista solo gasta el pedazo. */
+const bajados = new Map();   // id → { parte, todo } en MP3
+const bytesDe = st => Math.ceil(((st.loopFrom || 0) + 6) * 240 / st.bpm * KBPS * 125) + 4000;
+async function pedir(url, desde, hasta) {
+  const res = await fetch(url, { headers: { Range: 'bytes=' + desde + '-' + (hasta || '') } });
+  if (!res.ok) throw new Error(res.status);
+  return { entero: res.status === 200, data: await res.arrayBuffer() };   // 200 = el servidor no parte archivos y lo mandó completo
 }
-async function decodificar(st) {
+function prebajar(st) {
+  if (!st || !st.file) return;
+  if (bajados.has(st.id)) return bajados.get(st.id);
+  const e = { parte: pedir(st.file, 0, bytesDe(st) - 1), todo: null }; bajados.set(st.id, e);
+  e.parte.catch(() => bajados.delete(st.id));   // si falló la red, se puede volver a intentar
+  return e;
+}
+const decodificarMp3 = data => new Promise((ok, bad) => { const p = ENG.ctx.decodeAudioData(data.slice(0), ok, bad); if (p && p.then) p.then(ok, bad); });
+async function decodificar(st) {   // deja listo al menos el pedazo
   ENG.buffers = ENG.buffers || {};
   if (ENG.buffers[st.id]) return;
-  prebajar(st);
-  const data = (await bajados.get(st.id)).slice(0);
-  const buf = await new Promise((ok, bad) => { const p = ENG.ctx.decodeAudioData(data, ok, bad); if (p && p.then) p.then(ok, bad); });
-  ENG.buffers[st.id] = { buf, off: 0 };
+  const { entero, data } = await prebajar(st).parte;
+  try { ENG.buffers[st.id] = { buf: await decodificarMp3(data), off: 0, parcial: !entero, seg: data.byteLength / (KBPS * 125) }; }
+  catch (err) { if (entero) throw err; await completar(st); }
 }
+async function completar(st) {
+  if (!st.file || (ENG.buffers[st.id] && !ENG.buffers[st.id].parcial)) return;
+  const e = prebajar(st);
+  if (!e.todo) { e.todo = e.parte.then(async a => { if (a.entero) return a.data; const z = await pedir(st.file, a.data.byteLength); if (z.entero) return z.data; const u = new Uint8Array(a.data.byteLength + z.data.byteLength); u.set(new Uint8Array(a.data)); u.set(new Uint8Array(z.data), a.data.byteLength); return u.buffer; }); e.todo.catch(() => { e.todo = null; }); }
+  const buf = await decodificarMp3(await e.todo);
+  ENG.buffers[st.id] = { buf, off: 0 }; crecer(st.id);
+}
+let suena = null;   // lo que está sonando: hace falta para cambiar el pedazo por el beat completo en el mismo punto
+const puntoEn = t => { const p = suena.off + t - suena.t; return p < suena.fin ? p : suena.ini + (p - suena.ini) % (suena.fin - suena.ini); };
+function sonar(st, t, desde, entrada) {
+  const b = ENG.buffers[st.id], bar = 240 / st.bpm, src = ENG.ctx.createBufferSource(), g = ENG.ctx.createGain();
+  const off = st.offset, ini = off + (st.loopFrom || 0) * bar; let fin = off + (st.loopTo || st.bars) * bar;
+  const hay = Math.min(b.buf.duration, b.seg || Infinity) - 0.1;
+  if (fin > hay) fin = off + Math.floor((hay - off) / bar) * bar;   // con el pedazo, da la vuelta en barra completa
+  src.buffer = b.buf; src.loop = true; src.loopStart = ini; src.loopEnd = fin;
+  g.gain.setValueAtTime(entrada ? 0 : 1, t); if (entrada) g.gain.linearRampToValueAtTime(1, t + entrada);
+  src.connect(g); g.connect(ENG.bus); src.start(t, desde);
+  suena = { id: st.id, st, t, off: desde, ini, fin, g, parcial: !!b.parcial }; ENG.loopSrc = src;
+}
+function crecer(id) {
+  if (!ENG.playing || !ENG.loopSrc || !suena || suena.id !== id || !suena.parcial) return;
+  const t = Math.max(ENG.ctx.currentTime + 0.12, suena.t), viejo = ENG.loopSrc, g = suena.g, st = suena.st, X = 0.012;
+  const punto = puntoEn(t);
+  g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0, t + X); viejo.stop(t + X + 0.01);
+  sonar(st, t, punto, X);
+}
+if (ENG) ENG.startLoop = function (st, t) { this.stopLoop(t); if (this.buffers && this.buffers[st.id]) sonar(st, t, st.offset, 0); };
 let mudo = false, apagado = 0, turno = 0;
 const volumen = () => ENG.setVolume(mudo ? 0 : 0.85);
 function despertar() {   // siempre dentro de un toque: así suena en iPhone y en el navegador de Facebook
@@ -129,10 +168,10 @@ function saltar(el, w, alto, a, b, p) {
 }
 
 /* ── pantallas ── */
-const VISTAS = ['inicio', 'aprende', 'beats', 'palabras', 'juego', 'final'];
+const VISTAS = ['inicio', 'intro', 'aprende', 'beats', 'palabras', 'juego', 'final'];
 let actual = 'inicio', viaje = false;   // viaje = primera vez: aprende → beat → palabras → ronda
 function ir(v, sinHistoria) {
-  if (v !== actual) { callar(); if (actual === 'aprende') cerrarLeccion(); }
+  if (v !== actual) { callar(); if (actual === 'aprende') cerrarLeccion(); if (actual === 'intro') VID.pause(); }
   actual = v; VISTAS.forEach(x => { $('#' + x).hidden = x !== v; }); $('#pausa').hidden = true;
   window.scrollTo(0, 0);
   if (!sinHistoria) try { history.pushState({ v }, ''); } catch (e) {}
@@ -169,6 +208,27 @@ function pintarSonando() {
   $('#btnOir').setAttribute('aria-label', (oyendo === S.beat ? 'Parar ' : 'Escuchar ') + (beatSel() ? beatSel().name : ''));
   $$('#listaBeats button').forEach(b => b.classList.toggle('sonando', b.dataset.v === oyendo));
 }
+
+/* ── saludo de MC Calavera ── sale una vez, al tocar Empezar (así suena: ningún celular deja sonar un video solo). Si la red va lenta, no estorba. */
+const VID = $('#intro video'), RED = navigator.connection || {};
+let alSalir = null, espera = 0, introT0 = 0;
+function verIntro(luego, via) {
+  ir('intro'); alSalir = luego; introT0 = Date.now(); VID.currentTime = 0; VID.muted = false;
+  track('intro_view', { via, in_app: IN_APP });
+  clearTimeout(espera); espera = setTimeout(() => salirIntro('lento'), 2500);
+  const p = VID.play(); if (p && p.catch) p.catch(e => { if (e.name !== 'AbortError') salirIntro('error'); });
+}
+function salirIntro(como) {
+  if (actual !== 'intro' || !alSalir) return;
+  clearTimeout(espera); const f = alSalir; alSalir = null;
+  if (como === 'fin' || como === 'saltar') store.set('intro', true);
+  track('intro_end', { como, segundos: Math.round((Date.now() - introT0) / 1000), in_app: IN_APP }); f();
+}
+VID.addEventListener('playing', () => clearTimeout(espera));
+VID.addEventListener('waiting', () => { clearTimeout(espera); espera = setTimeout(() => salirIntro('lento'), 2500); });
+VID.addEventListener('ended', () => salirIntro('fin'));
+$('#btnSaltarIntro').addEventListener('click', () => salirIntro('saltar'));
+$('#btnIntro').addEventListener('click', () => verIntro(() => ir('inicio'), 'menu'));
 
 /* ── lección de tres pasos ── */
 const LECCION = [
@@ -261,7 +321,9 @@ async function empezar(modo) {   // modo: 'libre' | 'diario' | 'episodio' | 'rep
   ENG.style = usado; ENG.pendingStyle = null; ENG.setBpm(usado.bpm); volumen();
   if (actual === 'juego') { $('#pausa').hidden = true; } else ir('juego');
   montarTablero(); prenderVela(true);
-  ENG.start(true); golpe = { t: ENG.now + 0.12, seg: 60 / usado.bpm };
+  ENG.start(true); completar(usado).catch(() => {});
+  Object.keys(ENG.buffers).forEach(k => { if (k !== usado.id && !ENG.buffers[k].parcial) delete ENG.buffers[k]; });   // un beat completo ya abierto ocupa ~40 MB de memoria
+  golpe = { t: ENG.now + 0.12, seg: 60 / usado.bpm };
   correr(alTiempo, alPintar);
   track('challenge_start', datos());
 }
@@ -359,7 +421,7 @@ $('#paNuevo').addEventListener('click', () => { const m = R.modo; abandonar(); e
 $('#paBeat').addEventListener('click', () => { abandonar(); ir('beats'); });
 $('#paSalir').addEventListener('click', () => { abandonar(); ir('inicio'); });
 $('#paMudo').addEventListener('click', () => { mudo = !mudo; volumen(); $('#paMudo').textContent = mudo ? 'Prender el beat' : 'Silenciar el beat'; });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (R && R.vivo) { if (regreso) { clearInterval(regreso); regreso = 0; } pausar(); } else { callar(); if (actual === 'aprende') ir('inicio', true); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (R && R.vivo) { if (regreso) { clearInterval(regreso); regreso = 0; } pausar(); } else { callar(); if (actual === 'intro') { clearTimeout(espera); alSalir = null; } if (actual === 'aprende' || actual === 'intro') ir('inicio', true); } });
 
 /* ── cierre ── solo datos reales: barras, tiempo, palabras y días seguidos. Sin puntajes. */
 function siguienteReto() {
@@ -438,8 +500,10 @@ alElegir('#listaRiman', elegirPack); alElegir('#listaSueltas', elegirPack);
 alElegir('#durs', v => { S.dur = +v; }); alElegir('#cadas', v => ponCada(+v));
 $('#btnOir').addEventListener('click', () => oir(S.beat));
 $('#btnGo').addEventListener('click', () => {
-  if (!store.get('leccion', false) && !epVivo && !conLink) { viaje = true; return ir('aprende'); }   // solo la primera vez
-  empezar();
+  if (epVivo || conLink) return empezar();   // viene de un reel o del link de un compa: directo a jugar
+  const sigue = () => { if (store.get('leccion', false)) return empezar(); viaje = true; ir('aprende'); };   // lección: solo la primera vez
+  if (!store.get('intro', false) && !RED.saveData) return verIntro(sigue, 'empezar');
+  sigue();
 });
 $('#btnGo2').addEventListener('click', () => empezar());
 $('#btnAPal').addEventListener('click', () => { if (epVivo) return empezar(); ir('palabras'); });
@@ -451,9 +515,17 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-trac
 pintar();
 if (EP_PIDE && !EP) $('#estado').textContent = 'Ese episodio no está disponible. Elige tus palabras y arma otra ronda.';
 if (qs.get('reto')) $('#dice').textContent = 'Te retaron. Toca Reto del día.';
-// El beat (~2 MB) se baja cuando la página ya se pintó, o antes si la persona toca algo.
+// Con la página ya pintada se adelanta lo que sigue, en orden: el saludo (si le toca), el pedazo del beat y las otras poses. Con ahorro de datos, nada.
 const bajarYa = () => prebajar(beatSel());
-addEventListener('pointerdown', bajarYa, { once: true, capture: true });
-if (document.readyState === 'complete') setTimeout(bajarYa, 1200); else addEventListener('load', () => setTimeout(bajarYa, 1200), { once: true });
+function adelantar() {
+  if (RED.saveData) return;
+  const resto = () => { bajarYa(); ['senala', 'marca', 'ofrece'].forEach(n => { new Image().src = 'arte/mc-' + n + '.webp'; }); };
+  if (store.get('intro', false) || epVivo || conLink) return resto();
+  VID.addEventListener('canplaythrough', resto, { once: true }); setTimeout(resto, 5000);
+  VID.preload = 'auto'; VID.load();
+}
+if (epVivo || conLink) bajarYa();   // va a jugar de una vez: el beat primero
+else addEventListener('pointerdown', () => { if (!RED.saveData) bajarYa(); }, { once: true, capture: true });
+if (document.readyState === 'complete') adelantar(); else addEventListener('load', adelantar, { once: true });
 track('challenge_view', { modo: epVivo ? 'episodio' : 'libre', ep: EP_ID || '(ninguno)', modalidad: pack().mod, in_app: IN_APP, dias_jugados: store.get('dias', []).length, utm_campaign: qs.get('utm_campaign') || '(ninguna)', version: 'v2' });
 }

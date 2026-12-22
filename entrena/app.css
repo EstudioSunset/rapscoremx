@@ -55,6 +55,11 @@ h1:focus{outline:none}
 .pie{padding:10px var(--m) 18px;display:flex;flex-wrap:wrap;gap:0 20px;margin-top:auto}
 .pie a{min-height:44px;display:flex;align-items:center;color:var(--gris)}
 
+/* saludo */
+#intro{position:relative;height:100dvh;padding:0;overflow:hidden}
+#intro video{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;background:var(--negro)}
+#intro button{position:absolute;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));min-height:52px;padding:0 24px;font-size:18px}
+
 /* aprende */
 #aprende .escena{height:clamp(190px,38dvh,340px)}
 #aprende .escena img{height:150%;width:auto;right:-26%;top:10%}

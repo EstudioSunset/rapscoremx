@@ -1,5 +1,5 @@
 // Desde la raíz del repo:  node entrena/fuente/build.js .
-// Escribe entrena/index.html, app.css, arte/ y letras/ (no editarlos a mano).
+// Escribe entrena/index.html, app.css, arte/, letras/ y video/ (no editarlos a mano).
 // Reutiliza: freestyle.js (motor y beats), rima/fuente/palabras.js (palabras y episodios) y la medición de batalla/.
 // Con --vista-previa <carpeta> escribe además una copia sin medición, con freestyle.js al lado y los beats en beats/*.mp3.
 const fs = require('fs'), path = require('path');
@@ -7,7 +7,7 @@ const d = __dirname, repo = process.argv[2];
 if (!repo) { console.error('Falta la ruta del repo'); process.exit(1); }
 const i = process.argv.indexOf('--vista-previa'), vp = i > 0 ? process.argv[i + 1] : null;
 const lee = f => fs.readFileSync(path.join(d, f), 'utf8');
-const V = '20261222', VFS = '20261219';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
+const V = '20261222b', VFS = '20261219';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
 
 const svg = (cl, p) => '<svg class="' + cl + '" aria-hidden="true" viewBox="0 0 18 18"><path d="' + p + '" fill="currentColor"/></svg>';
 const PIEZAS = {
@@ -48,21 +48,21 @@ function pagina({ root, med, banner, previa }) {
 <link rel="preload" href="letras/barlow-condensed-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css?v=${V}">
 ${med}
-<script src="${root}freestyle.js?v=${VFS}"></script>
 </head>
 <body>
 ${cuerpo}
+<script src="${root}freestyle.js?v=${VFS}"></script>
 <script>${fs.readFileSync(path.join(repo, 'rima/fuente/palabras.js'), 'utf8')}</script>
 <script>
 ${js}</script>
 </body>
 </html>
-`.replace(/\{\{ROOT\}\}/g, root);
+`.replace(/\{\{BEATS\}\}/g, previa ? 'beats/' : 'beats/ligero/').replace(/\{\{ROOT\}\}/g, root);
 }
 function copiar(dest) {
   fs.mkdirSync(dest, { recursive: true });
   fs.copyFileSync(path.join(d, 'app.css'), path.join(dest, 'app.css'));
-  for (const c of ['arte', 'letras']) { fs.mkdirSync(path.join(dest, c), { recursive: true }); fs.readdirSync(path.join(d, c)).forEach(f => fs.copyFileSync(path.join(d, c, f), path.join(dest, c, f))); }
+  for (const c of ['arte', 'letras', 'video']) { fs.mkdirSync(path.join(dest, c), { recursive: true }); fs.readdirSync(path.join(d, c)).forEach(f => fs.copyFileSync(path.join(d, c, f), path.join(dest, c, f))); }
 }
 // noindex mientras sea prueba: se quita cuando Adn decida lanzarlo (y se agrega a PAGINAS_FIJAS del sitemap).
 const sitio = pagina({ root: '../', med: medicion, banner: '' });
@@ -72,6 +72,7 @@ if (vp) {
   copiar(vp); fs.mkdirSync(path.join(vp, 'beats'), { recursive: true });
   const med = '<script>window.rsLog=[];window.rsTrack=function(n,p){window.rsLog.push([n,p||{}]);};</script>';
   fs.writeFileSync(path.join(vp, 'index.html'), pagina({ root: '', med, banner: '', previa: true }).replace('freestyle.js?v=' + VFS, 'freestyle.js').replace(/<link rel="icon"[^>]*>\n/, ''));
-  fs.writeFileSync(path.join(vp, 'freestyle.js'), fs.readFileSync(path.join(repo, 'freestyle.js'), 'utf8').replace(/beats\/([A-Za-z-]+)\.m4a/g, 'beats/$1.mp3'));
+  fs.writeFileSync(path.join(vp, 'freestyle.js'), fs.readFileSync(path.join(repo, 'freestyle.js')));
+  const lig = path.join(repo, 'beats/ligero'); fs.readdirSync(lig).filter(f => f.endsWith('.mp3')).forEach(f => fs.copyFileSync(path.join(lig, f), path.join(vp, 'beats', f)));
   console.log('vista previa en', vp);
 }
