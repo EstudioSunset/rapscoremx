@@ -15,7 +15,9 @@ const MEDICION = ('<!-- ═══ MEDICIÓN' + medicion).replace(/\\\\/g, '\\')
     "window._rsReady((name, params) => logEvent(analytics, name, Object.assign({ section: 'mc_calavera' }, params)));");
 if (!MEDICION.includes("'mc_calavera'")) { console.error('No se pudo adaptar el bloque de medición de batalla/'); process.exit(1); }
 
-const BARRA_V = (fs.readFileSync(path.join(repo, 'index.html'), 'utf8').match(/barra\.js\?v=(\w+)/) || [])[1] || '1';
+// Desde HUB02 (22 dic 2026) la portada es Entrena y no lleva la barra: la versión se lee del ranking.
+const BARRA_V = (fs.readFileSync(path.join(repo, 'ranking', 'index.html'), 'utf8').match(/barra\.js\?v=(\w+)/) || [])[1];
+if (!BARRA_V) { console.error('No encontré barra.js?v= en ranking/index.html'); process.exit(1); }
 
 // Ilustración provisional (vector propio, sin derechos de terceros). Se cambia por el arte oficial
 // de MC Calavera cuando Adn o ChatGPT Diseño lo pasen: guardar en mc-calavera/img/ y cambiar CALAVERA.
