@@ -401,7 +401,7 @@ const guardar = () => { if (S.modo !== 'ep' && S.modo !== 'lab') store.set('hub2
 const EP_PIDE = qs.get('ep') || (VP && location.hash.startsWith('#ep-') ? location.hash.slice(4) : '');
 const EP = Object.hasOwn(window.RimaPalabras.EPISODIOS || {}, EP_PIDE) ? window.RimaPalabras.EPISODIOS[EP_PIDE] : null;
 const EP_ID = EP ? EP_PIDE : '';
-if (EP) { MODOS.unshift({ id: 'ep', nom: EP.nombre, d: () => 'Las mismas palabras del reel.', c: '#E51D32', t: '#fff', h: '#5A0F18', pose: 'escucha' }); S.modo = 'ep'; }
+if (EP) { MODOS.unshift({ id: 'ep', nom: EP.nombre, d: () => 'Las mismas palabras del reel.' + (EP.beatReel && S.beat === EP.beat ? ' Con el beat del video.' : ' Beat alternativo: el del video aún no está en la web.'), c: '#E51D32', t: '#fff', h: '#5A0F18', pose: 'escucha' }); S.modo = 'ep'; }
 if (!MODOS.some(m => m.id === S.modo)) S.modo = 'rima';
 const esEp = () => S.modo === 'ep', fija = () => esEp() || S.modo === 'reto';   // fija = palabras y duración ya vienen puestas
 const epCada = () => Math.max(1, (EP.tiempos || 4) / 4);
