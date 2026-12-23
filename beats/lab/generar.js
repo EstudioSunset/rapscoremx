@@ -4,7 +4,7 @@
 // Mezcla: 1) empareja los tres loops de cada fila (promedio de cómo se oyen en audífonos y en una bocina de celular);
 //         2) al bajo le suma una copia saturada, solo en medios: una bocina chica no da 40–80 Hz, pero con los armónicos el oído reconoce la nota.
 const { spawnSync } = require('child_process'), path = require('path'), fs = require('fs');
-const BPM = { base: 90, callejon: 90 }, [, , kit, de] = process.argv;
+const BPM = { base: 90, callejon: 90, boombap: 90, gfunk: 96, trapsoul: 70, lofi: 80 }, [, , kit, de] = process.argv;
 if (!BPM[kit] || !de) { console.error('Uso: node beats/lab/generar.js <' + Object.keys(BPM).join('|') + '> <carpeta>'); process.exit(1); }
 const META = { bateria: -20.5, melodia: -24.5, bajo: -21, bajoCel: -26 };   // batería y melodía: promedio audífonos/celular. Bajo: cuerpo en audífonos y armónicos en celular, por separado
 const dur = 960 / BPM[kit], fuera = path.join(__dirname, kit); fs.mkdirSync(fuera, { recursive: true });

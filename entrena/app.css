@@ -171,7 +171,7 @@ h1:focus{outline:none}
 @media(max-height:600px) and (min-height:441px){.ops .ej{display:none}}
 
 /* Beat Lab: 9 pads, cada uno es un loop completo. El color dice la fila; prendido se nota también por el relleno, el ícono y la palabra «Suena». */
-#lab{--c:#7A2BF0;--ct:#fff;--pad:clamp(58px,calc((100dvh - 470px)/3),132px)}
+#lab{--c:#7A2BF0;--ct:#fff;--pad:clamp(58px,calc((100dvh - 526px)/3),132px)}
 .labcab{position:relative;height:84px;flex:none;overflow:hidden;display:flex;align-items:center;gap:2px;padding:0 0 0 6px}
 .labcab h1{font-size:clamp(32px,10vw,42px)}
 .labcab img{position:absolute;right:-14px;top:2px;width:118px;height:auto}
@@ -179,6 +179,8 @@ h1:focus{outline:none}
 .labreloj .redondo{background:var(--blanco);color:var(--negro);border-color:var(--blanco)}
 .luces{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:104px;flex:none}.luces i{height:14px;background:var(--linea)}.luces .on{background:var(--blanco)}
 .labreloj p{flex:1;line-height:1.25;color:var(--gris)}
+.estilos{display:flex;gap:8px;overflow-x:auto;padding:0 var(--m) 12px;flex:none;scrollbar-width:none}.estilos::-webkit-scrollbar{display:none}
+.estilos button{flex:none;min-height:44px;padding:0 13px;border:2px solid #555;border-radius:4px;background:none;color:var(--blanco);font:600 16px/1 var(--texto);white-space:nowrap}.estilos [aria-pressed=true]{background:var(--blanco);border-color:var(--blanco);color:var(--negro)}
 .caja{padding:0 var(--m);display:flex;flex-direction:column;gap:10px;flex:none}
 .lfila h2{font:600 16px/1.2 var(--texto);margin:0 0 5px;display:flex;justify-content:space-between}
 .lfila>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -201,7 +203,8 @@ h1:focus{outline:none}
 .rayas{display:flex;justify-content:center;gap:5px;margin-top:4px}.rayas i{width:10px;height:4px;background:#555}.rayas .on{background:var(--blanco)}
 #lab .abajo{padding:14px var(--m) 4px}
 .labliga{display:flex;justify-content:center}
-@media(max-height:700px){#lab{--pad:clamp(58px,calc((100dvh - 420px)/3),96px)}.labcab{height:64px}.labcab img{width:92px}.labreloj{padding:4px var(--m) 8px}.caja{gap:7px}.lfila h2{margin-bottom:3px}.vel{padding-top:10px}#lab .abajo{padding-top:10px}.paso{height:48px}}
+@media(max-height:700px){#lab{--pad:clamp(58px,calc((100dvh - 470px)/3),96px)}.labcab{height:64px}.labcab img{width:92px}.labreloj{padding:4px var(--m) 8px}.estilos{padding-bottom:6px}.caja{gap:7px}.lfila h2{margin-bottom:3px}.vel{padding-top:10px}#lab .abajo{padding-top:10px}.paso{height:48px}}
 @media(max-height:600px){#lab .fijo{position:static}}
 #lab .cta{font-size:clamp(26px,8vw,32px);white-space:nowrap}
 @media(max-width:350px){.luces{width:76px}.vel{grid-template-columns:1fr 46px 104px 46px}.paso{width:46px}.veldato b{font-size:23px}.lpad{padding:8px 7px}}
+.lpad b{font-size:clamp(20px,5.9vw,26px)}
