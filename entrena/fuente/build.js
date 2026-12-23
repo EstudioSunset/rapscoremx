@@ -8,8 +8,8 @@ if (!repo) { console.error('Falta la ruta del repo'); process.exit(1); }
 const i = process.argv.indexOf('--vista-previa'), vp = i > 0 ? process.argv[i + 1] : null;
 const lee = f => fs.readFileSync(path.join(d, f), 'utf8');
 // Beat Lab «Arma tu beat» (lab.html, lab.css, lab.js y beats/lab/). Con --sin-beat-lab sale la portada sin él.
-const CON_LAB = !process.argv.includes('--sin-beat-lab'), KIT = 'base';
-const V = '20261223d', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
+const CON_LAB = !process.argv.includes('--sin-beat-lab'), KITS = ['base', 'boombap', 'gfunk', 'trapsoul', 'lofi'];   // los mismos ids que ESTILOS en lab.js
+const V = '20261223e', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
 
 const svg = (cl, p) => '<svg class="' + cl + '" aria-hidden="true" viewBox="0 0 18 18"><path d="' + p + '" fill="currentColor"/></svg>';
 const PIEZAS = {
@@ -37,7 +37,7 @@ const LD = `<script type="application/ld+json">
 </script>`;
 function pagina({ root, med, banner, previa }) {
   let cuerpo = lee('app.html').replace('<!--BANNER-->', banner), js = lee('app.js');
-  js = js.replace('/*LAB:JS*/\n', () => CON_LAB ? lee('lab.js').replace('{{KIT}}', previa ? 'beats/lab/' : root + 'beats/lab/' + KIT + '/') : '');
+  js = js.replace('/*LAB:JS*/\n', () => CON_LAB ? lee('lab.js').replace('{{KIT}}', (previa ? '' : root) + 'beats/lab/') : '');
   if (CON_LAB) cuerpo = cuerpo.replace('<section id="juego"', () => lee('lab.html') + '\n<section id="juego"');
   for (const [k, v] of Object.entries(PIEZAS)) { cuerpo = cuerpo.split(k).join(v); js = js.split(k).join(v); }
   if (previa) { js = js.replace('/*VP*/false', 'true'); cuerpo = cuerpo.replace(/href="\{\{ROOT\}\}/g, 'target="_blank" rel="noopener" href="https://www.rapscoremx.com/'); }
@@ -116,6 +116,6 @@ if (vp) {
   fs.writeFileSync(path.join(vp, 'index.html'), pagina({ root: '', med, banner: '', previa: true }).replace('freestyle.js?v=' + VFS, 'freestyle.js').replace(/<link rel="icon"[^>]*>\n/, ''));
   fs.writeFileSync(path.join(vp, 'freestyle.js'), fs.readFileSync(path.join(repo, 'freestyle.js')));
   const lig = path.join(repo, 'beats/ligero'); fs.readdirSync(lig).filter(f => f.endsWith('.mp3')).forEach(f => fs.copyFileSync(path.join(lig, f), path.join(vp, 'beats', f)));
-  if (CON_LAB) { const k = path.join(repo, 'beats/lab', KIT); fs.mkdirSync(path.join(vp, 'beats/lab'), { recursive: true }); fs.readdirSync(k).forEach(f => fs.copyFileSync(path.join(k, f), path.join(vp, 'beats/lab', f))); }
+  if (CON_LAB) KITS.forEach(k => fs.cpSync(path.join(repo, 'beats/lab', k), path.join(vp, 'beats/lab', k), { recursive: true }));
   console.log('vista previa en', vp);
 }

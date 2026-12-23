@@ -3,23 +3,31 @@
    Es un beat más de la lista ('mezcla'): por eso la ronda, la pausa y el cierre funcionan igual que con los de la casa. */
 const LAB_PRUEBA = true;   // en prueba (23 dic 2026): solo aparece con su link (/beat-lab/). false = también en el carrusel de la portada y en la lista de beats, para todos
 if (ENG && (!LAB_PRUEBA || VP || qs.get('lab') || qs.get('mezcla'))) LAB = (() => {
-  const BPM = 90, COMPAS = 240 / BPM, LARGO = 4 * COMPAS, DENTRO = 0.15, X = 0.006;
+  const DENTRO = 0.15, X = 0.006;
+  // Estilos: cada uno trae sus 9 loops, su tempo y su tonalidad (beats/lab/<id>/). p = nombres de los pads por fila: batería, bajo y melodía.
+  const ESTILOS = [
+    { id: 'base',     nom: 'Clásico',  bpm: 90, p: [['Limpia', 'Golpe', 'Hi-hats'], ['Simple', 'Movido', 'Pesado'], ['Piano', 'Guitarra', 'Oscura']] },
+    { id: 'boombap',  nom: 'Boom bap', bpm: 90, p: [['Seca', 'Sucia', 'Platillo'], ['Simple', 'Camina', 'Duro'], ['Piano', 'Metales', 'Vibráfono']] },
+    { id: 'gfunk',    nom: 'G-funk',   bpm: 96, p: [['Aplauso', 'Pandero', 'Cencerro'], ['Simple', 'Funky', 'Resbala'], ['Silbido', 'Teclas', 'Cuerdas']] },
+    { id: 'trapsoul', nom: 'Trapsoul', bpm: 70, p: [['Suave', 'Redoble', 'Dedos'], ['808', 'Resbala', 'Rebota'], ['Teclas', 'Coro', 'Guitarra']] },
+    { id: 'lofi',     nom: 'Lo-fi',    bpm: 80, p: [['Suave', 'Vinil', 'Aro'], ['Simple', 'Camina', 'Salta'], ['Piano', 'Guitarra', 'Vibráfono']] },
+  ], estilo = id => ESTILOS.find(e => e.id === id);
   const FILAS = [
-    { id: 'bateria', nom: 'Batería', c: '#E51D32', t: '#fff', o: '#5A0F18', p: ['Limpia', 'Golpe', 'Hi-hats'] },
-    { id: 'bajo',    nom: 'Bajo',    c: '#FFC700', t: '#000', o: '#5C4800', p: ['Simple', 'Movido', 'Pesado'] },
-    { id: 'melodia', nom: 'Melodía', c: '#19C463', t: '#000', o: '#0A4A26', p: ['Piano', 'Guitarra', 'Oscura'] },
+    { id: 'bateria', nom: 'Batería', c: '#E51D32', t: '#fff', o: '#5A0F18' },
+    { id: 'bajo',    nom: 'Bajo',    c: '#FFC700', t: '#000', o: '#5C4800' },
+    { id: 'melodia', nom: 'Melodía', c: '#19C463', t: '#000', o: '#0A4A26' },
   ];
-  // Lámina en el carrusel de la portada, junto a Rima la palabra
-  MODOS.splice(MODOS.findIndex(m => m.id === 'rima') + 1, 0, { id: 'lab', nom: 'Arma tu\u00a0beat', d: () => 'Junta batería, bajo y melodía. Luego rimas encima.', c: '#7A2BF0', t: '#fff', h: '#2E1060', pose: 'ofrece', abre: 'lab', boton: 'Armar mi beat', pie: '9 pads. Todo cae a tiempo solo.' });
-  const clave = (f, n) => FILAS[f].id + '-' + n;
-  const M = { m: [1, 0, 0], v: 0, vol: {} };   // m = pieza prendida por fila (0 = apagada); v = -2 a 2 semitonos; vol = volumen de cada pad, solo si no es 100
+  // Lámina en el carrusel de la portada, al final (a pedido de Adn)
+  MODOS.push({ id: 'lab', nom: 'Arma tu\u00a0beat', d: () => 'Junta batería, bajo y melodía. Luego rimas encima.', c: '#7A2BF0', t: '#fff', h: '#2E1060', pose: 'ofrece', abre: 'lab', boton: 'Armar mi beat', pie: '5 estilos. Todo cae a tiempo solo.' });
+  const clave = (f, n, k = M.k) => k + '/' + FILAS[f].id + '-' + n;
+  const M = { k: 'base', m: [1, 0, 0], v: 0, vol: {} };   // k = estilo; m = pieza prendida por fila (0 = apagada); v = -2 a 2 semitonos; vol = volumen de cada pad, solo si no es 100
   const VMAX = 150, volDe = k => M.vol[k] === undefined ? 100 : M.vol[k], ponVol = (k, x) => { x = Math.max(0, Math.min(VMAX, Math.round(x / 5) * 5)); if (x === 100) delete M.vol[k]; else M.vol[k] = x; return x; };
-  const leer = (a, v, vols) => { a = String(a || '').split('-').map(Number); if (a.length !== 3 || !a.every(n => [0, 1, 2, 3].includes(n)) || !a.some(Boolean)) return false; M.m = a; M.v = [-2, -1, 0, 1, 2].includes(+v) ? +v : 0;
+  const leer = (a, v, vols, k) => { a = String(a || '').split('-').map(Number); if (a.length !== 3 || !a.every(n => [0, 1, 2, 3].includes(n)) || !a.some(Boolean)) return false; M.k = estilo(k) ? k : 'base'; M.m = a; M.v = [-2, -1, 0, 1, 2].includes(+v) ? +v : 0;
     String(vols || '').split('-').forEach((x, f) => { if (f < 3 && a[f] && /^\d{1,3}$/.test(x)) ponVol(clave(f, a[f]), +x); }); return true; };
-  const guardado = store.get('mezcla', null); if (guardado && leer(guardado.m, guardado.v)) for (const k in guardado.vol || {}) if (/^(bateria|bajo|melodia)-[123]$/.test(k) && Number.isFinite(guardado.vol[k])) ponVol(k, guardado.vol[k]);
-  const deLink = leer(qs.get('mezcla'), qs.get('vel'), qs.get('vol')) || (VP && /^#beat-/.test(location.hash) && leer(location.hash.slice(6, 11), location.hash.slice(12)));
-  const guardaM = () => store.set('mezcla', { m: M.m.join('-'), v: M.v, vol: M.vol });
-  const tasa = () => Math.pow(2, M.v / 12);
+  const guardado = store.get('mezcla', null); if (guardado && leer(guardado.m, guardado.v, '', guardado.k)) for (const k in guardado.vol || {}) { const c = k.includes('/') ? k : 'base/' + k; if (/^[a-z]+\/(bateria|bajo|melodia)-[123]$/.test(c) && estilo(c.split('/')[0]) && Number.isFinite(guardado.vol[k])) ponVol(c, guardado.vol[k]); }
+  const deLink = leer(qs.get('mezcla'), qs.get('vel'), qs.get('vol'), qs.get('estilo')) || (VP && /^#beat-/.test(location.hash) && leer(location.hash.slice(6, 11), location.hash.slice(12)));
+  const guardaM = () => store.set('mezcla', { k: M.k, m: M.m.join('-'), v: M.v, vol: M.vol });
+  const tasa = () => Math.pow(2, M.v / 12), bpmDe = k => estilo(k).bpm;
 
   /* piezas */
   const bufs = {}, pidiendo = {}, falla = {};
@@ -29,37 +37,43 @@ if (ENG && (!LAB_PRUEBA || VP || qs.get('lab') || qs.get('mezcla'))) LAB = (() =
   const cargar = () => Promise.all(puestas().map(abrirPieza));
 
   /* sonido: el motor llama a compas() al principio de cada barra, con el tiempo exacto */
-  let son = [null, null, null], tasaVa = 0, vivas = [0, 0, 0], golpeN = -1;
+  let son = [null, null, null], tasaVa = 0, estiloVa = '', vivas = [0, 0, 0], golpeN = -1;
   const soltar = (a, t) => { try { a.g.gain.setValueAtTime(1, t); a.g.gain.linearRampToValueAtTime(0, t + X); a.src.stop(t + X + 0.01); } catch (e) {} };
   function poner(f, n, bar, t) {
-    const c = ENG.ctx, src = c.createBufferSource(), g = c.createGain(), v = c.createGain(), en = DESFASE + ((bar % 4) + 4) % 4 * COMPAS;
-    src.buffer = bufs[clave(f, n)]; src.loop = true; src.loopStart = DESFASE + DENTRO; src.loopEnd = DESFASE + DENTRO + LARGO; src.playbackRate.value = tasaVa;
-    v.gain.value = volDe(clave(f, n)) / 100; g.gain.setValueAtTime(1, t); src.connect(g); g.connect(v); v.connect(ENG.bus); src.start(t, en);
+    const k = clave(f, n, estiloVa), COMPAS = 240 / bpmDe(estiloVa), LARGO = 4 * COMPAS, c = ENG.ctx, src = c.createBufferSource(), g = c.createGain(), v = c.createGain(), en = DESFASE + ((bar % 4) + 4) % 4 * COMPAS;
+    src.buffer = bufs[k]; src.loop = true; src.loopStart = DESFASE + DENTRO; src.loopEnd = DESFASE + DENTRO + LARGO; src.playbackRate.value = tasaVa;
+    v.gain.value = volDe(k) / 100; g.gain.setValueAtTime(1, t); src.connect(g); g.connect(v); v.connect(ENG.bus); src.start(t, en);
     return { n, src, g, v };
   }
-  const mando = { stop() { son.forEach(a => { if (a) try { a.src.stop(); } catch (e) {} }); son = [null, null, null]; tasaVa = 0; } };   // lo que el motor apaga al parar
+  const mando = { stop() { son.forEach(a => { if (a) try { a.src.stop(); } catch (e) {} }); son = [null, null, null]; tasaVa = 0; estiloVa = ''; } };   // lo que el motor apaga al parar
   function compas(e, bar, s, t) {
     if (s) return;
     ENG.loopSrc = mando;
-    const r = tasa(), otra = r !== tasaVa; if (otra) { tasaVa = r; e.bpm = BPM * r; }
+    const r = tasa(), cambia = estiloVa !== M.k && (!estiloVa || puestas().every(k => bufs[k]));   // el estilo nuevo entra completo; si algo no ha bajado, sigue el que estaba
+    if (cambia) { estiloVa = M.k; for (const k in bufs) if (!k.startsWith(M.k + '/')) delete bufs[k]; }   // en memoria, solo el estilo que suena (ya abiertos pesan ~45 MB)
+    const otra = cambia || r !== tasaVa; if (otra) { tasaVa = r; e.bpm = bpmDe(estiloVa) * r; }
+    if (estiloVa !== M.k && !otra) return;
     M.m.forEach((n, f) => {
-      const a = son[f], toca = n && !bufs[clave(f, n)] ? (a ? a.n : 0) : n;   // si la pieza nueva no ha bajado, sigue la que estaba
+      const a = son[f], toca = estiloVa !== M.k ? (a ? a.n : 0) : n && !bufs[clave(f, n)] ? (a ? a.n : 0) : n;   // si la pieza nueva no ha bajado, sigue la que estaba
       if (a && a.n === toca && !otra) return;
       if (a) soltar(a, t);
       son[f] = toca ? poner(f, toca, bar, t) : null;
     });
   }
-  const st = { id: 'mezcla', name: 'Tu beat', sub: 'Lo armaste en Beat Lab', get bpm() { return BPM * tasa(); }, swing: 0, play: compas, cargar };
+  const st = { id: 'mezcla', name: 'Tu beat', sub: 'Lo armaste en Beat Lab', get bpm() { return bpmDe(M.k) * tasa(); }, swing: 0, play: compas, cargar };
   BEATS.push(st);
 
   /* pantalla */
-  $('#labPads').innerHTML = FILAS.map((f, i) => '<div class="lfila" role="group" aria-label="' + f.nom + '" style="--f:' + f.c + ';--ft:' + f.t + ';--fo:' + f.o + '"><h2>' + f.nom + '<span></span></h2><div>' + f.p.map((p, k) => '<button type="button" class="lpad" aria-describedby="labAyuda" data-f="' + i + '" data-n="' + (k + 1) + '"><i class="nivel" aria-hidden="true"></i><b>' + p + '</b><span><span class="barritas" aria-hidden="true"><i></i><i></i><i></i></span><em style="font-style:normal"></em></span></button>').join('') + '</div></div>').join('');
+  $('#labPads').innerHTML = FILAS.map((f, i) => '<div class="lfila" role="group" aria-label="' + f.nom + '" style="--f:' + f.c + ';--ft:' + f.t + ';--fo:' + f.o + '"><h2>' + f.nom + '<span></span></h2><div>' + [0, 1, 2].map(k => '<button type="button" class="lpad" aria-describedby="labAyuda" data-f="' + i + '" data-n="' + (k + 1) + '"><i class="nivel" aria-hidden="true"></i><b></b><span><span class="barritas" aria-hidden="true"><i></i><i></i><i></i></span><em style="font-style:normal"></em></span></button>').join('') + '</div></div>').join('');
+  $('#labEstilos').innerHTML = ESTILOS.map(e => '<button type="button" data-v="' + e.id + '">' + e.nom + '</button>').join('');
   const PADS = $$('.lpad'), LUCES = [...$('#labLuces').children], tocando = () => oyendo === 'mezcla' && actual === 'lab';
   let aviso = '', ajusta = null, toques = 0;   // ajusta = pad que se está subiendo o bajando con el dedo
   function pintarLab() {
-    const va = tocando();
+    const va = tocando(), E = estilo(M.k), ya = estiloVa === M.k;
+    $$('#labEstilos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === M.k)));
     PADS.forEach(b => {
-      const f = +b.dataset.f, n = +b.dataset.n, si = M.m[f] === n, suena = va && vivas[f] === n, k = clave(f, n);
+      const f = +b.dataset.f, n = +b.dataset.n, si = M.m[f] === n, suena = va && ya && vivas[f] === n, k = clave(f, n);
+      b.querySelector('b').textContent = E.p[f][n - 1];
       b.setAttribute('aria-pressed', String(si));
       b.className = 'lpad' + (suena && si || si && !va ? ' suena' : '') + (si && va && !suena ? ' espera' : '') + (suena && !si ? ' sale' : '');
       b.querySelector('em').textContent = falla[k] && si ? 'Sin señal' : si && va && !suena ? (bufs[k] ? 'Ya entra' : 'Cargando') : si ? (va ? 'Suena' : 'Listo') : suena ? 'Ya sale' : '';
@@ -85,15 +99,22 @@ if (ENG && (!LAB_PRUEBA || VP || qs.get('lab') || qs.get('mezcla'))) LAB = (() =
         golpe = { t: ev.t, seg: 60 / ENG.bpm }; golpeN = ev.beat; LUCES.forEach((l, i) => { l.className = i === golpeN ? 'on' : ''; });
         if (ev.beat === 0) { vivas = son.map(a => a ? a.n : 0); pintarLab(); }
       }, p => { if (!quieto.matches) $('#labPads').style.setProperty('--p', Math.pow(1 - p, 2).toFixed(2)); cabecear($('#lab .cabecea'), p); });
-      resto();
+      resto(M.k);
     } catch (e) { if (yo !== turno) return; callar(); aviso = 'No se pudo cargar. Revisa tu conexión y vuelve a tocar.'; pintarLab(); track('audio_error', { tipo: 'lab', in_app: IN_APP }); }
   }
-  let pidioResto = false;
-  function resto() {   // con el beat sonando se abren las demás piezas, una por una
-    if (pidioResto || RED.saveData) return; pidioResto = true;
-    (async () => { for (let f = 0; f < 3; f++) for (let n = 1; n < 4; n++) try { await abrirPieza(clave(f, n)); } catch (e) {} })();
+  function resto(k) {   // con el beat sonando se abren las demás piezas del estilo, una por una
+    if (RED.saveData) return;
+    (async () => { for (let f = 0; f < 3; f++) for (let n = 1; n < 4; n++) { if (M.k !== k) return; try { await abrirPieza(clave(f, n, k)); } catch (e) {} } })();
   }
-  const dato = x => Object.assign({ section: 'beat_lab', mezcla: M.m.join('-'), velocidad: M.v, in_app: IN_APP }, x || {});
+  $('#labEstilos').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.v === M.k) return;
+    const k = b.dataset.v; M.k = k; aviso = ''; if (!M.m.some(Boolean)) M.m = [1, 0, 0];
+    guardaM(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); track('lab_estilo', dato());
+    if (!tocando()) return tocar();   // elegir un estilo lo pone a sonar
+    pintarLab(); puestas().forEach(p => { delete falla[p]; });
+    cargar().then(() => { pintarLab(); resto(k); }, () => { if (M.k === k) { puestas().forEach(p => { if (!bufs[p]) falla[p] = true; }); pintarLab(); } });
+  });
+  const dato = x => Object.assign({ section: 'beat_lab', estilo: M.k, mezcla: M.m.join('-'), velocidad: M.v, in_app: IN_APP }, x || {});
   $('#labPads').addEventListener('click', e => {
     const b = e.target.closest('.lpad'); if (!b) return;
     if (recien) { recien = false; return; }   // venía de ajustar el volumen: ese soltar no es un toque
@@ -109,7 +130,7 @@ if (ENG && (!LAB_PRUEBA || VP || qs.get('lab') || qs.get('mezcla'))) LAB = (() =
   let recien = false, reloj2 = 0, inicio = null;
   function subir(b, x) {
     const f = +b.dataset.f, n = +b.dataset.n, k = clave(f, n), v = ponVol(k, x);
-    if (son[f] && son[f].n === n) son[f].v.gain.setTargetAtTime(v / 100, ENG.ctx.currentTime, 0.015);
+    if (estiloVa === M.k && son[f] && son[f].n === n) son[f].v.gain.setTargetAtTime(v / 100, ENG.ctx.currentTime, 0.015);
     pintarLab(); return v;
   }
   function empezarAjuste() {
@@ -143,11 +164,11 @@ if (ENG && (!LAB_PRUEBA || VP || qs.get('lab') || qs.get('mezcla'))) LAB = (() =
     if (S.modo === 'lab' || S.modo === 'ep' || S.modo === 'reto') S.modo = 'rima';
     S.beat = 'mezcla'; guardar(); track('lab_improvisa', dato()); entrar();
   });
-  const alLink = q => { q.set('mezcla', M.m.join('-')); if (M.v) q.set('vel', M.v); if (M.m.some((n, f) => n && volDe(clave(f, n)) !== 100)) q.set('vol', M.m.map((n, f) => n ? volDe(clave(f, n)) : 100).join('-')); };
+  const alLink = q => { if (M.k !== 'base') q.set('estilo', M.k); q.set('mezcla', M.m.join('-')); if (M.v) q.set('vel', M.v); if (M.m.some((n, f) => n && volDe(clave(f, n)) !== 100)) q.set('vol', M.m.map((n, f) => n ? volDe(clave(f, n)) : 100).join('-')); };
   $('#labComparte').addEventListener('click', async () => {
     const q = new URLSearchParams(); alLink(q); const con = navigator.share && !VP ? 'native' : 'copiar';
     q.set('utm_source', con); q.set('utm_medium', 'share'); q.set('utm_campaign', 'beat_lab');
-    const piezas = FILAS.map((f, i) => M.m[i] ? f.nom.toLowerCase() + ' ' + f.p[M.m[i] - 1] : '').filter(Boolean).join(', '), txt = 'Armé este beat: ' + piezas + ', a ' + Math.round(st.bpm) + ' BPM. Improvisa encima o cámbialo:', url = 'https://www.rapscoremx.com/beat-lab/?' + q;
+    const piezas = FILAS.map((f, i) => M.m[i] ? f.nom.toLowerCase() + ' ' + estilo(M.k).p[i][M.m[i] - 1] : '').filter(Boolean).join(', '), txt = 'Armé este beat' + (M.k === 'base' ? '' : ' de ' + estilo(M.k).nom) + ': ' + piezas + ', a ' + Math.round(st.bpm) + ' BPM. Improvisa encima o cámbialo:', url = 'https://www.rapscoremx.com/beat-lab/?' + q;
     track('lab_comparte', dato({ metodo: con }));
     if (con === 'native') try { return await navigator.share({ title: 'Beat Lab · RapScore MX', text: txt, url }); } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(VP ? txt : txt + ' ' + url); aviso = VP ? 'Texto copiado. El link se agrega al publicar.' : 'Copiado. Pégalo en WhatsApp o Facebook.'; } catch (e) { aviso = VP ? txt : url; }
