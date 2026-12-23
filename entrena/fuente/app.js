@@ -111,7 +111,7 @@ if (!DURS.includes(S.dur)) S.dur = 32; if (!DURS.includes(S.durM)) S.durM = 16;
 if (CADAS.includes(+qs.get('cada'))) ponCada(+qs.get('cada'));
 if (!CADAS.includes(S.cadaR)) S.cadaR = 1; if (!CADAS.includes(S.cadaS)) S.cadaS = 4;
 const modoLink = S.modo;
-const guardar = () => { if (S.modo !== 'ep') store.set('hub2', S); };
+const guardar = () => { if (S.modo !== 'ep' && S.modo !== 'lab') store.set('hub2', S); };
 
 /* ── episodio del reel (?ep=) ── */
 const EP_PIDE = qs.get('ep') || (VP && location.hash.startsWith('#ep-') ? location.hash.slice(4) : '');
@@ -127,9 +127,12 @@ const ENG = FS ? new FS.BeatEngine() : null;
 // Beats en versión ligera (beats/ligero/generar.js). El MP3 agrega 1105 muestras de silencio al inicio: se descuentan para que el golpe caiga exacto.
 const KBPS = 112, DESFASE = 1105 / 44100;
 const BEATS = FS ? FS.HOUSE_BEATS.map(b => Object.assign({}, b, { offset: DESFASE, file: ROOT + b.file.replace(/^\.?\//, '').replace('beats/ligero/', '{{BEATS}}') })) : [];
+let LAB = null;   // Beat Lab (lab.js): solo existe si el build lo prende y, mientras esté en prueba, si llegaron con su link
+/*LAB:JS*/
 const RESPALDO = FS ? FS.STYLES_PRACTICE.find(s => s.id === 'boombap') : null;
 if (qs.get('beat') && BEATS.some(b => b.id === qs.get('beat'))) S.beat = qs.get('beat');
 else if (EP && EP.beat && BEATS.some(b => b.id === EP.beat)) S.beat = EP.beat;
+if (S.beat === 'mezcla' && !LAB) S.beat = 'vinyl-battle';   // armó su beat en otra visita y hoy entró sin el Beat Lab
 const beatSel = () => BEATS.find(b => b.id === S.beat) || BEATS[0];
 const medio = b => b > 115;   // trap: se cuenta a medio tiempo, como en Batalla y /rima/
 const segundos = () => { const b = beatSel() ? beatSel().bpm : 90; return barras() * 240 / (medio(b) ? b / 2 : b); };
@@ -153,6 +156,7 @@ function prebajar(st) {
 const decodificarMp3 = data => new Promise((ok, bad) => { const p = ENG.ctx.decodeAudioData(data.slice(0), ok, bad); if (p && p.then) p.then(ok, bad); });
 async function decodificar(st) {   // deja listo al menos el pedazo
   ENG.buffers = ENG.buffers || {};
+  if (st.cargar) return st.cargar();
   if (ENG.buffers[st.id]) return;
   const { entero, data } = await prebajar(st).parte;
   try { ENG.buffers[st.id] = { buf: await decodificarMp3(data), off: 0, parcial: !entero, seg: data.byteLength / (KBPS * 125) }; }
@@ -220,7 +224,7 @@ function saltar(el, w, alto, a, b, p) {
 }
 
 /* ── pantallas ── */
-const VISTAS = ['inicio', 'intro', 'aprende', 'beats', 'juego', 'final'];
+const VISTAS = ['inicio', 'intro', 'aprende', 'beats', 'juego', 'final'].concat(LAB ? 'lab' : []);
 let actual = 'inicio', viaje = false;   // viaje = primera vez: al terminar la lección entra a la ronda
 function ir(v, sinHistoria) {
   if (v !== actual) { callar(); if (actual === 'aprende') cerrarLeccion(); if (actual === 'intro') VID.pause(); }
@@ -256,6 +260,7 @@ async function oir(id) {
   } catch (e) { if (yo === turno) { oyendo = ''; pintarSonando(); $('#estado').textContent = 'No se pudo cargar el beat. Revisa tu conexión y vuelve a tocar.'; track('audio_error', { tipo: 'preview', beat: id, in_app: IN_APP }); } }
 }
 function pintarSonando() {
+  if (LAB) LAB.pintar();
   $('#iniBeat').classList.toggle('sonando', !!oyendo && oyendo === S.beat);
   $('#btnOir').setAttribute('aria-label', (oyendo === S.beat ? 'Parar ' : 'Escuchar ') + (beatSel() ? beatSel().name : ''));
   $$('#listaBeats .f').forEach(f => { const va = f.dataset.v === oyendo; f.classList.toggle('sonando', va); f.classList.toggle('si', f.dataset.v === S.beat); f.firstChild.setAttribute('aria-label', (va ? 'Parar ' : 'Escuchar ') + BEATS.find(b => b.id === f.dataset.v).name); });
@@ -446,7 +451,7 @@ function datos(x) {
 }
 let cargando = false;
 async function empezar() {
-  if (cargando) return;
+  if (cargando || modoAct().abre) return;
   callar(); if (actual === 'aprende') cerrarLeccion();
   const st = beatSel(), modo = esEp() ? 'episodio' : S.modo === 'reto' ? 'diario' : 'libre';
   cargando = true; $$('#btnGo,#btnGo2,#fiOtra,#fiSube,#btnSig').forEach(b => { b.disabled = true; });
@@ -635,9 +640,9 @@ function siguienteReto() {   // primero el siguiente nivel, luego más barras y 
 function pintarFinal() {
   $('#fiT').textContent = R.barras + ' barras';
   const n = R.lista.length, oc = R.lista.filter(x => x.o).length;
-  $('#fiP').textContent = (R.nv ? 'Nivel ' + NIVELES[R.nv - 1] + ': ' : '') + mmss(R.barras * 4 * R.seg) + ' sobre ' + R.nomBeat + (n ? ', con ' + n + ' palabras' + (oc && oc < n ? ', ' + oc + ' escondidas.' : '.') : '.') + (R.tipo === 'memoria' ? ' ¿Cuántas recordaste?' : R.tipo ? ' ¿Cuántas clavaste?' : '');
+  $('#fiP').textContent = (R.nv ? 'Nivel ' + NIVELES[R.nv - 1] + ': ' : '') + mmss(R.barras * 4 * R.seg) + ' sobre ' + (R.beat === 'mezcla' ? 'tu beat' : R.nomBeat) + (n ? ', con ' + n + ' palabras' + (oc && oc < n ? ', ' + oc + ' escondidas.' : '.') : '.') + (R.tipo === 'memoria' ? ' ¿Cuántas recordaste?' : R.tipo ? ' ¿Cuántas clavaste?' : '');
   $('#fiPreg').textContent = n ? '¿Qué tal las palabras?' : '¿Qué tal la ronda?';
-  $('#copiado').textContent = ''; estrellas(0); $('#fiLogro').textContent = R.logro; pintarSemana($('#fiSemana'));
+  $('#copiado').textContent = ''; estrellas(0); if (LAB) $('#fiCambia').textContent = R.beat === 'mezcla' ? 'Cambiar mi beat' : 'Ajustar'; $('#fiLogro').textContent = R.logro; pintarSemana($('#fiSemana'));
   $('#fiOtra').textContent = R.modo === 'libre' ? 'Otra ronda' : 'Otra vez'; $('#fiSube').firstChild.textContent = R.modo === 'libre' && R.lista.length ? 'Súbele' : 'Sigue con';
   const s = siguienteReto(); $('#fiSube').hidden = !s; if (s) $('#fiSubeTxt').textContent = s.t;
 }
@@ -650,13 +655,14 @@ $('#estrellas').addEventListener('click', e => {
 });
 $('#fiOtra').addEventListener('click', () => { track('challenge_replay', datos({ tipo: 'nueva' })); empezar(); });
 $('#fiSube').addEventListener('click', () => { const s = siguienteReto(); track('challenge_replay', datos({ tipo: 'sube' })); s.hacer(); guardar(); entrar(); });
-$('#fiCambia').addEventListener('click', () => ir('beats'));
+$('#fiCambia').addEventListener('click', () => ir(LAB && R.beat === 'mezcla' ? 'lab' : 'beats'));
 $('#fiCerrar').addEventListener('click', () => ir('inicio'));
 // El link lleva la misma configuración (o el mismo episodio). share_tap = tocó; challenge_share = compartió o copió; share_cancel = cerró el menú.
 $('#fiComparte').addEventListener('click', async () => {
   const ep = R.modo === 'episodio', q = new URLSearchParams(ep ? { ep: R.ep } : R.modo === 'diario' ? { reto: 1 } : { modo: R.m.id, dur: R.barras });
   if (R.modo === 'libre' && R.nv) { q.set('nivel', R.nv); if (!R.m.uno) q.set('cada', R.cada); if (R.m.pals && R.pack.id !== 'imposible') q.set('pack', R.pack.id); }
   if (BEATS.some(b => b.id === R.beat)) q.set('beat', R.beat);
+  if (LAB && R.beat === 'mezcla') LAB.alLink(q);
   const con = navigator.share && !VP ? 'native' : 'copiar';
   q.set('utm_source', con); q.set('utm_medium', 'share'); q.set('utm_campaign', 'hub_' + (R.modo === 'libre' ? R.m.id : R.modo));
   const txt = ep ? 'Me aventé las palabras del reel «' + EP.nombre + '». Te reto:' : R.modo === 'diario' ? 'Me aventé el Reto del día #' + retoN() + '. Hoy a todos nos tocan las mismas palabras, ¿aguantas?'
@@ -710,7 +716,7 @@ $('#beatAntes').addEventListener('click', () => pasarBeat(-1)); $('#beatSig').ad
   f.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) { e.preventDefault(); pasarBeat(d < 0 ? 1 : -1); } }); }
 
 const subDe = b => b.sub + (medio(b.bpm) ? ', cuenta a ' + b.bpm / 2 : '');
-$('#listaBeats').innerHTML = BEATS.map(b => '<div class="f" data-v="' + b.id + '"><button type="button" class="oir" aria-label="Escuchar ' + b.name + '"><span class="redondo">' + PL + '</span></button><button type="button" class="sel" data-v="' + b.id + '"><span class="q"><b>' + b.name + '</b><small>' + subDe(b) + '</small></span><span class="n">' + b.bpm + '</span></button></div>').join('');
+$('#listaBeats').innerHTML = BEATS.map(b => '<div class="f" data-v="' + b.id + '"><button type="button" class="oir" aria-label="Escuchar ' + b.name + '"><span class="redondo">' + PL + '</span></button><button type="button" class="sel" data-v="' + b.id + '"><span class="q"><b>' + b.name + '</b><small>' + subDe(b) + '</small></span><span class="n">' + Math.round(b.bpm) + '</span></button></div>').join('');
 const dicho = m => m.d(m.id === 'suelta' ? S.cadaS : S.cadaR, nivel(m.id));
 let palsDe = '';
 function pintar() {
@@ -725,9 +731,9 @@ function pintar() {
   if (pals && palsDe !== m.id) { palsDe = m.id; $('#pals').innerHTML = pals.map(o => '<button type="button" data-v="' + o[0] + '">' + o[1] + '</button>').join(''); }
   marca('#pals', p.id); marca('#listaBeats .sel', S.beat); marca('#durs', S[cualDur()]); marca('#cadas', cada());
   const d = mmss(segundos()), c = esEp() ? epCada() : S.modo === 'reto' ? 1 : cada();
-  $('#iniDur').textContent = d; $$('[data-dur]').forEach(e => { e.textContent = d; });
-  $('#resumen').textContent = S.modo === 'reto' && store.get('diario2', '') === fecha() ? 'Hecho. Mañana sale el #' + (retoN() + 1) + '.' : (S.modo === 'reto' ? 'Siempre ' : '') + barras() + ' barras' + (p.tipo === 'libre' ? ' seguidas' : ' y ' + (S.modo === 'extremo' ? barras() / 4 * nivel() : barras() / c) + ' palabras');
-  pintarSemana($('#iniSemana'));
+  $('#iniDur').textContent = m.abre ? '' : d; $('#goTxt').textContent = m.abre ? m.boton : 'Empezar'; $$('[data-dur]').forEach(e => { e.textContent = d; });
+  $('#resumen').textContent = m.abre ? m.pie : S.modo === 'reto' && store.get('diario2', '') === fecha() ? 'Hecho. Mañana sale el #' + (retoN() + 1) + '.' : (S.modo === 'reto' ? 'Siempre ' : '') + barras() + ' barras' + (p.tipo === 'libre' ? ' seguidas' : ' y ' + (S.modo === 'extremo' ? barras() / 4 * nivel() : barras() / c) + ' palabras');
+  $('#btnAjusta').hidden = !!m.abre; pintarSemana($('#iniSemana'));
   $('#campoDur').hidden = fija(); $('#campoCada').hidden = fija() || !!m.uno || p.tipo === 'libre';
   pintarSonando();
 }
@@ -737,6 +743,7 @@ alElegir('#durs', v => ponDur(+v)); alElegir('#cadas', v => ponCada(+v));
 alElegir('#pals', v => { S[S.modo === 'memoria' ? 'pM' : 'pS'] = v; track('pack_select', { paquete: v, modalidad: S.modo, in_app: IN_APP }); });
 $('#btnOir').addEventListener('click', () => oir(S.beat));
 $('#btnGo').addEventListener('click', () => {
+  if (modoAct().abre) return ir(modoAct().abre);
   if (esEp() || (conLink && S.modo === modoLink)) return empezar();   // viene de un reel o del link de un compa: directo a jugar
   if (conLink || store.get('rondas', 0)) return entrar();   // ya jugó alguna vez
   const sigue = como => { if (como === 'saltar') return empezar(); if (store.get('leccion', false)) return entrar(); viaje = true; ir('aprende'); };   // lección: solo la primera vez, y un solo toque la brinca con todo y saludo
@@ -749,6 +756,7 @@ $$('[data-volver]').forEach(b => b.addEventListener('click', () => ir('inicio'))
 document.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a) track('cta_click', { cta: a.dataset.track, section: 'entrena' }); });
 
 pintar(); centrar(false);
+if (LAB) LAB.abrir();
 if (!store.get('rondas', 0) && !esEp() && !conLink) CAR.classList.add('asoma');   // primera visita: la lámina se mueve un poco para enseñar que se desliza
 if (EP_PIDE && !EP) $('#estado').textContent = 'Ese episodio no está disponible. Desliza y elige otra modalidad.';
 // Con la página ya pintada se adelanta lo que sigue, en orden: el saludo (si le toca), el pedazo del beat y las otras poses. Con ahorro de datos, nada.
