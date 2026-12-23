@@ -86,12 +86,13 @@ h1:focus{outline:none}
 #intro button{position:absolute;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));min-height:52px;padding:0 24px;font-size:18px}
 
 /* aprende */
-#aprende .escena{height:clamp(190px,38dvh,340px)}
+#aprende .escena{height:clamp(172px,31dvh,300px)}
 #aprende .escena img{height:150%;width:auto;right:-26%;top:10%}
-#aprende .escena .liga{position:absolute;right:16px;top:4px;font-size:18px;z-index:1}
-#aprende h1{position:absolute;left:var(--m);top:26px;width:46%;max-width:180px;font-size:clamp(28px,8.6vw,36px);line-height:1.05;text-transform:none}
-.barra{position:relative;margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;height:clamp(84px,15dvh,128px);flex:none}
-.barra>div{background:var(--celda);display:grid;place-items:center;text-align:center;padding:0 4px;font-weight:600;font-size:19px;line-height:1.15}
+#aprende .escena .liga{position:absolute;right:12px;top:10px;min-height:44px;padding:0 14px;background:#000;color:#fff;text-decoration:none;z-index:1}
+#apM{position:absolute;z-index:1;left:var(--m);top:14px;font-weight:600}
+#aprende h1{position:absolute;z-index:1;left:var(--m);top:42px;width:46%;max-width:180px;font-size:clamp(28px,8.6vw,36px);line-height:1.05;text-transform:none}
+.barra{position:relative;margin-top:34px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(37px,6.6dvh,60px);gap:2px;flex:none}
+.barra>div{background:var(--celda);display:grid;place-items:center;text-align:center;padding:0 3px;font:italic 700 24px/1 var(--titular)}.barra .meta{color:var(--blanco)}.barra small{font:600 16px/1.05 var(--texto)}
 .explica{margin:22px var(--m) 0;font-size:20px;min-height:84px}
 .pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:18px}.pasos i{height:6px;background:#444}.pasos i.si{background:var(--blanco)}
 .cta.clara{background:var(--blanco);color:var(--negro)}.cta.clara:active{background:#ddd}
@@ -130,7 +131,7 @@ h1:focus{outline:none}
 .tablero>div{background:var(--celda);display:grid;place-content:center;font:italic 700 26px/1 var(--titular);white-space:nowrap}
 .hecha{background:var(--hecho)!important}.on{background:var(--c)!important;color:var(--ct)}.cierra{background:var(--blanco)!important;color:var(--negro)}
 /* Modo Memoria: azul = grábatela, amarillo = por dónde va la pelota. Reto Extremo: los cuadros con palabra se marcan antes de que llegue. */
-#juego[data-m=memoria] .on{background:#FFC700!important;color:#000}
+#juego[data-m=memoria] .on,#aprende[data-m=memoria] .on{background:#FFC700!important;color:#000}
 .graba{background:var(--c)!important;color:var(--ct)}.tapada{color:var(--gris);box-shadow:inset 0 0 0 2px #555}.meta{background:var(--celda)!important;color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
 .pelota{position:absolute;left:0;top:0;width:28px;height:28px;margin:-13px 0 0 -14px;border-radius:50%;background:var(--blanco);border:3px solid var(--negro);z-index:2;will-change:transform;pointer-events:none}
 .jabajo{flex:1 1 0;min-height:112px;max-height:300px;position:relative;overflow:hidden}
@@ -162,7 +163,7 @@ h1:focus{outline:none}
 #final .contorno{min-height:56px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px}#final .contorno span{color:var(--gris);font-weight:400;font-size:16px}
 #final .ligas{display:flex;justify-content:space-between;gap:16px}
 
-@media(max-height:700px){.top{height:50px}.cuerpo{padding-top:14px}.lam{padding-top:12px}.lam p{font-size:16px;margin-top:6px}.lam h2{font-size:clamp(38px,11.6vw,46px)}.renglon{padding-bottom:8px}#final .cta{min-height:58px;font-size:32px}#final .contorno{min-height:50px}#final .escena{height:24dvh}#final .abajo{gap:8px;padding-top:8px;padding-bottom:4px}#final .cuerpo>p{font-size:16px;margin-top:4px}.explica{font-size:18px;margin-top:16px;min-height:76px}.barra{margin-top:36px}}
+@media(max-height:700px){.top{height:50px}.cuerpo{padding-top:14px}.lam{padding-top:12px}.lam p{font-size:16px;margin-top:6px}.lam h2{font-size:clamp(38px,11.6vw,46px)}.renglon{padding-bottom:8px}#final .cta{min-height:58px;font-size:32px}#final .contorno{min-height:50px}#final .escena{height:24dvh}#final .abajo{gap:8px;padding-top:8px;padding-bottom:4px}#final .cuerpo>p{font-size:16px;margin-top:4px}.explica{font-size:18px;margin-top:16px;min-height:76px}.barra{margin-top:28px}#aprende .abajo{padding-top:8px;padding-bottom:12px}#aprende .pasos{margin-bottom:12px}}
 /* teléfono acostado */
 @media(max-height:440px){:root{--fila:44px}.jabajo{min-height:64px}.jabajo img{display:none}.jabajo button{height:44px;bottom:8px}.jarriba{min-height:96px}#juego{min-height:100dvh;height:auto}#aprende .escena,#final .escena{height:150px}.fijo{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
