@@ -7,7 +7,7 @@ const d = __dirname, repo = process.argv[2];
 if (!repo) { console.error('Falta la ruta del repo'); process.exit(1); }
 const i = process.argv.indexOf('--vista-previa'), vp = i > 0 ? process.argv[i + 1] : null;
 const lee = f => fs.readFileSync(path.join(d, f), 'utf8');
-const V = '20261222e', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
+const V = '20261223a', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
 
 const svg = (cl, p) => '<svg class="' + cl + '" aria-hidden="true" viewBox="0 0 18 18"><path d="' + p + '" fill="currentColor"/></svg>';
 const PIEZAS = {

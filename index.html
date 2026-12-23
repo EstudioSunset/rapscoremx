@@ -28,7 +28,7 @@
 </script>
 <link rel="icon" type="image/png" href="./images/rs-favicon.png">
 <link rel="preload" href="entrena/letras/barlow-condensed-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="entrena/app.css?v=20261222e">
+<link rel="stylesheet" href="entrena/app.css?v=20261223a">
 <!-- ═══ MEDICIÓN: igual que index.html (GA4 G-D6QMGC5N67 vía Firebase + Microsoft Clarity) ═══ -->
 <script>
 window.RS_SITIO = true;
@@ -116,7 +116,7 @@ try {
   </footer>
   <section class="sobre">
     <h2>Cómo entrenar freestyle</h2>
-    <p>El freestyle se entrena rimando a tiempo. Elige un beat, sigue la pelota y cierra la barra con la palabra que te toca. Hay rimas fáciles y con colmillo, palabras sueltas, puras esdrújulas y un modo libre con solo el beat.</p>
+    <p>El freestyle se entrena rimando a tiempo. Elige un beat, sigue la pelota y cierra la barra con la palabra que te toca. Hay rimas fáciles y con colmillo, palabras sueltas, puras esdrújulas, un modo memoria donde las palabras se esconden, un reto extremo donde la palabra cae en un tiempo distinto cada barra y un modo libre con solo el beat.</p>
     <p>RapScore MX también tiene el <a href="./ranking/">ranking de raperos mexicanos</a> que deciden los fans, los <a href="./estados/">raperos por estado</a> y la <a href="./historia/">historia del rap mexicano</a>.</p>
   </section>
 </section>
@@ -313,6 +313,11 @@ const FS = window.Freestyle || null, FAM = window.RimaPalabras.FAMILIAS;
 const partir = o => Object.values(o).map(l => l.split(',').map(w => w.trim()));
 const banco = cat => (FS ? FS.BANK : []).filter(x => x.cat === cat && !/\s/.test(x.w) && x.w.length <= 12).map(x => x.w);
 const imposibles = () => { const f = Object.assign({}, FAM[3]); delete f.az; return partir(f).flat(); };   // -az no son esdrújulas
+// Reto Extremo: grupos de 4 palabras del mismo tema. El lugar en el grupo manda: la 1.ª cae en el tiempo 1 de la primera barra, la 4.ª en el 4 de la cuarta.
+// Los primeros ocho son los del reel (RapScoreMX-Reto-Extremo-01). Palabras de 7 letras o menos y ninguna repetida entre grupos.
+const EXTREMO = ['fuego,hielo,humo,ceniza', 'barrio,muro,pinta,asfalto', 'ruido,eco,vinilo,ritmo', 'sombra,luna,lobo,noche', 'golpe,sudor,miedo,coraje', 'tinta,papel,verso,verdad', 'rayo,lluvia,trueno,calma', 'sueño,salto,cielo,gloria',
+  'calle,poste,cable,esquina', 'maíz,comal,salsa,limón', 'ring,guante,campana,lona', 'tren,vagón,túnel,destino', 'mar,ola,ancla,puerto', 'reloj,prisa,minuto,siglo', 'rey,trono,corona,reino', 'llave,puerta,candado,casa',
+  'piedra,polvo,cerro,cumbre', 'espejo,cara,máscara,mentira', 'carta,beso,adiós,herida', 'dado,suerte,apuesta,premio'].map(l => l.split(','));
 const PACKS = [
   { id: 'faciles',    tipo: 'riman',   nom: 'Rimas fáciles',      ej: 'canción, corazón, razón',    fams: partir(FAM[1]) },
   { id: 'colmillo',   tipo: 'riman',   nom: 'Rimas con colmillo', ej: 'memoria, historia, gloria',  fams: partir(FAM[2]) },
@@ -320,15 +325,19 @@ const PACKS = [
   { id: 'barrio',     tipo: 'sueltas', nom: 'Barrio y ciudad',    ej: 'esquina, cancha, azotea',    pal: banco('lug') },
   { id: 'sentir',     tipo: 'sueltas', nom: 'Sentimientos',       ej: 'amor, rabia, orgullo',       pal: banco('emo') },
   { id: 'imposible',  tipo: 'sueltas', nom: 'Nivel Imposible',    ej: 'poético, magnético, irónico', pal: imposibles() },
+  { id: 'extremo',    tipo: 'escalera', nom: 'Reto Extremo',      ej: 'fuego, hielo, humo, ceniza', fams: EXTREMO },
   { id: 'libre',      tipo: 'libre',   nom: 'Libre',              ej: 'sin palabras, solo el beat', pal: [] },
 ].filter(p => p.tipo === 'libre' || (p.fams || p.pal).length >= 12);
 PACKS.forEach(p => { p.n = p.fams ? p.fams.flat().length : p.pal.length; });
 const DURS = [16, 32, 64], CADAS = [4, 2, 1];
 
 /* ── modalidades ── una lámina por modalidad en la portada; el color la acompaña en la ronda y el cierre.
-   c = color, t = texto encima, h = el mismo color apagado (barras ya hechas). ops = [paquete, nombre corto]. */
+   c = color, t = texto encima, h = el mismo color apagado (barras ya hechas). ops = [paquete, nombre corto].
+   uno = siempre va una palabra por barra (no se ajusta); previo = barras de beat antes de empezar, además de la cuenta; ayuda = línea que sale la primera vez en esa modalidad. */
 const MODOS = [
   { id: 'rima',      nom: 'Rima la palabra', d: c => 'Te doy palabras que riman. Cierra ' + (c === 1 ? 'cada barra' : 'cada ' + c + ' barras') + ' con una.', c: '#E51D32', t: '#fff', h: '#5A0F18', pose: 'escucha', ops: [['faciles', 'Fáciles'], ['colmillo', 'Con colmillo']] },
+  { id: 'memoria',   nom: 'Modo Memoria',    d: 'Ves cuatro palabras, se esconden y las cierras de memoria.', c: '#22D3EE', t: '#000', h: '#5C4800', pose: 'marca', uno: true, previo: 1, ayuda: 'Las palabras se esconden. Di cada una cuando caiga la pelota.', ops: [['faciles', 'Fáciles'], ['colmillo', 'Con colmillo']] },
+  { id: 'extremo',   nom: 'Reto Extremo',    d: 'La palabra cae en el 1, luego en el 2, el 3 y el 4. Atínale.', c: '#C5FF22', t: '#000', h: '#3F5210', pose: 'senala', uno: true, ayuda: 'Di cada palabra justo cuando la toque la pelota.' },
   { id: 'reto',      nom: 'Reto del\u00a0día',    d: 'Hoy a todos nos tocan las mismas palabras.', c: '#FFC700', t: '#000', h: '#5C4800', pose: 'ofrece' },
   { id: 'suelta',    nom: 'Palabra suelta',  d: c => 'Cae una palabra ' + (c === 1 ? 'por barra' : 'cada ' + c + ' barras') + '. Tú le buscas las rimas.', c: '#19C463', t: '#000', h: '#0A4A26', pose: 'senala', ops: [['mexico', 'México'], ['barrio', 'Barrio'], ['sentir', 'Emociones']] },
   { id: 'imposible', nom: 'Nivel Imposible', d: c => 'Una esdrújula ' + (c === 1 ? 'por barra' : 'cada ' + c + ' barras') + ', como poético o magnético.', c: '#FF6B00', t: '#000', h: '#5C2700', pose: 'marca' },
@@ -336,24 +345,26 @@ const MODOS = [
   { id: '4x4',       nom: 'Reto 4x4',        d: 'Tú contra MC Calavera. Muy pronto.', c: '#2456F5', t: '#fff', h: '#0F2260', pose: 'senala', pronto: true },
 ];
 
-/* ── ajustes ── cadaR / cadaS: cada cuántas barras cambia la palabra, por tipo de paquete; pR / pS: paquete elegido en Rima y en Palabra suelta */
-const S = Object.assign({ beat: 'vinyl-battle', modo: 'rima', pR: 'faciles', pS: 'mexico', dur: 32, cadaR: 1, cadaS: 4 }, store.get('hub2', {}));
+/* ── ajustes ── cadaR / cadaS: cada cuántas barras cambia la palabra, por tipo de paquete; pR / pS: paquete elegido en Rima y en Palabra suelta; pM / durM: paquete y duración de Modo Memoria (de inicio 16 barras, como el reel) */
+const S = Object.assign({ beat: 'vinyl-battle', modo: 'rima', pR: 'faciles', pS: 'mexico', pM: 'faciles', dur: 32, durM: 16, cadaR: 1, cadaS: 4 }, store.get('hub2', {}));
 function ponPack(id) {   // deja lista la modalidad de ese paquete
-  if (id === 'faciles' || id === 'colmillo') { S.modo = 'rima'; S.pR = id; } else if (id === 'imposible' || id === 'libre') S.modo = id; else { S.modo = 'suelta'; S.pS = id; }
+  if (id === 'faciles' || id === 'colmillo') { S.modo = 'rima'; S.pR = id; } else if (id === 'imposible' || id === 'libre' || id === 'extremo') S.modo = id; else { S.modo = 'suelta'; S.pS = id; }
 }
 if (S.pack) { if (PACKS.some(p => p.id === S.pack)) ponPack(S.pack); delete S.pack; }   // ajustes guardados antes del menú deslizable
-const viejo = { imposible: 'imposible', libre: 'libre' }[qs.get('modo')], pidePack = PACKS.some(p => p.id === qs.get('pack')) ? qs.get('pack') : viejo;
-if (pidePack) ponPack(pidePack); else if (qs.get('reto')) S.modo = 'reto';
-if (!['faciles', 'colmillo'].includes(S.pR)) S.pR = 'faciles'; if (!['mexico', 'barrio', 'sentir'].includes(S.pS)) S.pS = 'mexico';
-const packDe = m => PACKS.find(p => p.id === (m === 'suelta' ? S.pS : m === 'imposible' || m === 'libre' ? m : m === 'reto' ? PACKS[(retoN() - 1) % 2].id : S.pR)) || PACKS[0];
+const viejo = { imposible: 'imposible', libre: 'libre', extremo: 'extremo' }[qs.get('modo')], pidePack = PACKS.some(p => p.id === qs.get('pack')) ? qs.get('pack') : viejo;
+if (qs.get('modo') === 'memoria') { S.modo = 'memoria'; if (pidePack) S.pM = pidePack; } else if (pidePack) ponPack(pidePack); else if (qs.get('reto')) S.modo = 'reto';
+if (!['faciles', 'colmillo'].includes(S.pR)) S.pR = 'faciles'; if (!['faciles', 'colmillo'].includes(S.pM)) S.pM = 'faciles'; if (!['mexico', 'barrio', 'sentir'].includes(S.pS)) S.pS = 'mexico';
+const modoAct = () => MODOS.find(m => m.id === S.modo) || MODOS[0];
+const packDe = m => PACKS.find(p => p.id === (m === 'suelta' ? S.pS : m === 'imposible' || m === 'libre' || m === 'extremo' ? m : m === 'memoria' ? S.pM : m === 'reto' ? PACKS[(retoN() - 1) % 2].id : S.pR)) || PACKS[0];
 const pack = () => packDe(S.modo);
-const cada = () => pack().tipo === 'riman' ? S.cadaR : S.cadaS;
-const ponCada = v => { S[pack().tipo === 'riman' ? 'cadaR' : 'cadaS'] = v; };
-if (DURS.includes(+qs.get('dur'))) S.dur = +qs.get('dur');
-if (!DURS.includes(S.dur)) S.dur = 32;
+const cada = () => modoAct().uno ? 1 : pack().tipo === 'riman' ? S.cadaR : S.cadaS;
+const ponCada = v => { if (!modoAct().uno) S[pack().tipo === 'riman' ? 'cadaR' : 'cadaS'] = v; };
+const cualDur = () => S.modo === 'memoria' ? 'durM' : 'dur', ponDur = v => { S[cualDur()] = v; };
+if (DURS.includes(+qs.get('dur'))) ponDur(+qs.get('dur'));
+if (!DURS.includes(S.dur)) S.dur = 32; if (!DURS.includes(S.durM)) S.durM = 16;
 if (CADAS.includes(+qs.get('cada'))) ponCada(+qs.get('cada'));
 if (!CADAS.includes(S.cadaR)) S.cadaR = 1; if (!CADAS.includes(S.cadaS)) S.cadaS = 4;
-const conLink = !!(pidePack || qs.get('reto'));   // llegó con la configuración de alguien: no se le manda a la lección
+const conLink = !!(pidePack || qs.get('modo') === 'memoria' || qs.get('reto'));   // llegó con la configuración de alguien: no se le manda a la lección
 const guardar = () => { if (S.modo !== 'ep' && S.modo !== '4x4') store.set('hub2', S); };
 
 /* ── episodio del reel (?ep=) ── */
@@ -362,7 +373,7 @@ const EP = Object.hasOwn(window.RimaPalabras.EPISODIOS || {}, EP_PIDE) ? window.
 const EP_ID = EP ? EP_PIDE : '';
 if (EP) { MODOS.unshift({ id: 'ep', nom: EP.nombre, d: 'Las mismas palabras del reel.', c: '#E51D32', t: '#fff', h: '#5A0F18', pose: 'escucha' }); S.modo = 'ep'; }
 if (!MODOS.some(m => m.id === S.modo)) S.modo = 'rima';
-const modoAct = () => MODOS.find(m => m.id === S.modo), esEp = () => S.modo === 'ep', fija = () => esEp() || S.modo === 'reto';   // fija = palabras y duración ya vienen puestas
+const esEp = () => S.modo === 'ep', fija = () => esEp() || S.modo === 'reto';   // fija = palabras y duración ya vienen puestas
 const epCada = () => Math.max(1, (EP.tiempos || 4) / 4);
 
 /* ── audio ── */
@@ -376,7 +387,7 @@ else if (EP && EP.beat && BEATS.some(b => b.id === EP.beat)) S.beat = EP.beat;
 const beatSel = () => BEATS.find(b => b.id === S.beat) || BEATS[0];
 const medio = b => b > 115;   // trap: se cuenta a medio tiempo, como en Batalla y /rima/
 const segundos = () => { const b = beatSel() ? beatSel().bpm : 90; return barras() * 240 / (medio(b) ? b / 2 : b); };
-const barras = () => esEp() ? EP.familias.flat().length * epCada() : S.modo === 'reto' ? 32 : S.dur;
+const barras = () => esEp() ? EP.familias.flat().length * epCada() : S.modo === 'reto' ? 32 : S[cualDur()];
 /* Un beat pesa ~1.6 MB. Para no esperar, se baja primero un pedazo (de 240 a 370 KB: hasta 6 barras después de la entrada del loop) y con eso
    ya suena; el resto llega mientras se juega y se cambia sin que se note, en el mismo punto. Escuchar un beat en la lista solo gasta el pedazo. */
 const bajados = new Map();   // id → { parte, todo } en MP3
@@ -566,6 +577,7 @@ function armar(p, c, dur, r = Math.random) {
   const n = dur / c;
   if (p.tipo === 'libre') return [];
   if (p.tipo === 'sueltas') { const l = mezclar(p.pal, r); return Array.from({ length: n }, (_, i) => ({ w: l[i % l.length], f: i })); }
+  if (p.tipo === 'escalera') { const l = mezclar(p.fams, r).flat(); return Array.from({ length: n }, (_, i) => ({ w: l[i % l.length], f: Math.floor(i / 4) })); }   // el orden dentro del grupo no se toca
   const orden = mezclar(p.fams.map((_, i) => i), r), usadas = {}, out = [];
   for (let k = 0; out.length < n; k++) {
     const f = orden[k % orden.length], l = p.fams[f];
@@ -610,11 +622,12 @@ async function empezar() {
   }
   fin();
   const c = modo === 'diario' ? 1 : modo === 'episodio' ? epCada() : cada(), pk = modo === 'diario' ? RETO_PACK() : pack();
-  const lista = modo === 'diario' ? armarReto() : modo === 'episodio' ? EP.familias.flatMap((f, i) => f.map(w => ({ w, f: i }))) : armar(pk, c, S.dur);
+  const lista = modo === 'diario' ? armarReto() : modo === 'episodio' ? EP.familias.flatMap((f, i) => f.map(w => ({ w, f: i }))) : armar(pk, c, barras());
   nRonda++;
-  R = { vivo: true, modo, m: modoAct(), ep: modo === 'episodio' ? EP_ID : '', pack: pk, cada: c, lista, barras: modo === 'diario' ? 32 : modo === 'episodio' ? lista.length * c : S.dur,
+  R = { vivo: true, modo, m: modoAct(), ep: modo === 'episodio' ? EP_ID : '', pack: pk, cada: c, lista, barras: modo === 'diario' ? 32 : modo === 'episodio' ? lista.length * c : barras(),
     riman: modo === 'episodio' ? !EP.libre : pk.tipo === 'riman', bpm: usado.bpm, beat: usado.id, nomBeat: usado.name, medio: medio(usado.bpm), g: -4, t0: Date.now() };
-  R.ayuda = !store.get('rondas', 0); $('#jAyuda').hidden = !R.ayuda; $('#jAyuda').textContent = lista.length ? 'Cierra cuando la pelota toque la palabra.' : 'Improvisa. La pelota marca cada tiempo.';
+  R.tipo = R.m.id === 'memoria' || R.m.id === 'extremo' ? R.m.id : ''; R.previo = (R.m.previo || 0) * 4;
+  R.ayuda = R.m.ayuda ? !store.get('vio-' + R.m.id, false) : !store.get('rondas', 0); $('#jAyuda').hidden = !R.ayuda; $('#jAyuda').textContent = R.m.ayuda || (lista.length ? 'Cierra cuando la pelota toque la palabra.' : 'Improvisa. La pelota marca cada tiempo.');
   R.total = R.barras * 4; R.seg = 60 / usado.bpm * (R.medio ? 2 : 1);
   ENG.style = usado; ENG.pendingStyle = null; ENG.setBpm(usado.bpm); volumen();
   if (actual === 'juego') { $('#pausa').hidden = true; } else ir('juego');
@@ -632,14 +645,43 @@ function montarTablero() {
   $('#prog').innerHTML = '<i></i>'.repeat(R.barras / 4);
   $('#jMc').src = 'entrena/arte/mc-senala.webp';
   $('#jBarra').textContent = R.barras + ' barras'; $('#jDato').textContent = R.nomBeat;
-  R.tab = -1; ponTablero(0); letrero('Prepárate');
+  $('#juego').dataset.m = R.tipo; R.tab = -1; ponTablero(0);
+  if (R.tipo === 'memoria') { pintarMemoria(-1); letrero('Memoriza'); $('#jDato').textContent = 'Se van a esconder'; }
+  else { letrero('Prepárate'); if (R.tipo === 'extremo') { [0, 5, 10, 15].forEach(k => { celdas[k].className = 'meta'; }); $('#jDato').textContent = 'Abre con ' + R.lista[0].w; } }
+}
+function escribir(c, w) {
+  if (c.textContent === w) return;
+  c.textContent = w; c.style.fontSize = w ? Math.max(14, Math.min(28, Math.floor((c.clientWidth - 8) / (w.length * 0.46)))) + 'px' : '';
+}
+/* Modo Memoria (mecánica de Adn, 22 dic 2026): el primer grupo se ve en la cuenta y se esconde al empezar. La palabra se revela cuando la pelota toca su cuadro
+   (tiempo 4); en la barra siguiente ese cuadro enseña la de la próxima vuelta y al terminar esa barra se esconde. Ninguna palabra se dice dos veces. */
+function pintarMemoria(g) {
+  const bar = Math.floor(g / 4), fila = bar % 4, col = g % 4, base = bar - fila;
+  for (let f = 0; f < 4; f++) {
+    const c = celdas[f * 4 + 3], b = base + f; let w = '?', cl = 'tapada';
+    if (g < 0) { w = R.lista[f].w; cl = 'graba'; }
+    else if (b === bar) { if (col === 3) { w = R.lista[b].w; cl = 'cierra'; } }
+    else if (bar > 0 && f === (bar - 1) % 4 && bar + 3 < R.barras) { w = R.lista[bar + 3].w; cl = 'graba'; }
+    else if (b < bar && b + 4 >= R.barras) { w = R.lista[b].w; cl = 'hecha'; }   // última vuelta: ya no hay nuevas, se quedan a la vista
+    escribir(c, w); c.className = cl;
+  }
+}
+/* Reto Extremo (reel de ChatGPT, 22 dic 2026): la palabra baja en diagonal, tiempo 1 de la barra 1 a tiempo 4 de la barra 4. Como la del siguiente
+   grupo cae de inmediato en el 1, se adelanta en el primer cuadro dos tiempos antes. */
+function pintarExtremo(bar, fila, col) {
+  for (let f = 0; f < 4; f++) if (f > fila || (f === fila && col < f)) celdas[f * 5].className = 'meta';
+  const sig = R.lista[bar + 1];
+  if (fila === 3 && col >= 2 && sig) { escribir(celdas[0], sig.w); celdas[0].className = 'meta'; }
+  if (col === fila) { letrero(R.lista[bar].w); $('#jDato').textContent = '¡Ahora!'; }
+  else if (col < fila) { if (!col) { letrero(R.lista[bar].w); $('#jDato').textContent = 'Cae en el ' + (fila + 1); } }
+  else if (col === fila + 1 && sig) { letrero(sig.w); $('#jDato').textContent = 'Sigue en el ' + (fila + 2); }
 }
 function ponTablero(n) {   // n = tablero de 4 barras que se ve; la palabra va en el tiempo 4 de la barra que cierra
   if (R.tab === n) return; R.tab = n;
-  for (let f = 0; f < 4; f++) {
-    const bar = n * 4 + f, cierra = (bar + 1) % R.cada === 0, it = cierra ? R.lista[(bar + 1) / R.cada - 1] : null, c = celdas[f * 4 + 3];
-    c.textContent = it ? it.w : ''; c.style.fontSize = '';
-    if (it) { c.style.fontSize = Math.max(14, Math.min(28, Math.floor((c.clientWidth - 8) / (it.w.length * 0.46)))) + 'px'; }
+  if (R.tipo === 'extremo') celdas.forEach(c => { c.textContent = ''; });
+  if (R.tipo !== 'memoria') for (let f = 0; f < 4; f++) {   // en Memoria las palabras las pone pintarMemoria
+    const bar = n * 4 + f, cierra = (bar + 1) % R.cada === 0, it = cierra ? R.lista[(bar + 1) / R.cada - 1] : null;
+    escribir(celdas[f * 4 + (R.tipo === 'extremo' ? f : 3)], it ? it.w : '');
   }
   [...$('#prog').children].forEach((i, k) => { i.className = k < n ? 'ya' : k === n ? 'va' : ''; });
 }
@@ -652,20 +694,24 @@ function letrero(w) {   // la palabra más grande que quepa: se mide el texto, n
 }
 function alTiempo(ev) {
   const i = ev.bar * 4 + ev.beat;
-  if (i < 0) { golpe = { t: ev.t, seg: 60 / R.bpm }; R.cuenta = 4 + i; if (i > -4) letrero(String(-i)); return; }
+  if (i < 0) { golpe = { t: ev.t, seg: 60 / R.bpm }; R.cuenta = 4 + i; if (i > -4 && !R.previo) letrero(String(-i)); return; }
   if (R.medio && i % 2) return;
-  const g = R.medio ? i / 2 : i;
+  const g = (R.medio ? i / 2 : i) - R.previo;
+  if (g < 0) { golpe = { t: ev.t, seg: R.seg }; R.cuenta = (g + R.previo) % 4; letrero(['Listo', '3', '2', '1'][R.cuenta]); return; }   // barra previa, ya con beat
   if (g >= R.total) return terminar();
   golpe = { t: ev.t, seg: R.seg }; R.g = g;
   const bar = Math.floor(g / 4), fila = bar % 4, col = g % 4;
   if (g === 0) $('#jMc').src = 'entrena/arte/mc-marca.webp';
   ponTablero(Math.floor(bar / 4));
   const cierraBar = (bar + 1) % R.cada === 0 && R.lista.length;
-  celdas.forEach((c, k) => { const n = fila * 4 + col; c.className = k < fila * 4 ? 'hecha' : k <= n ? (k === n && col === 3 && cierraBar ? 'cierra' : 'on') : ''; });
+  celdas.forEach((c, k) => { const n = fila * 4 + col; c.className = k < fila * 4 ? 'hecha' : k <= n ? (k === n && col === (R.tipo === 'extremo' ? fila : 3) && cierraBar ? 'cierra' : 'on') : ''; });
+  if (R.tipo === 'memoria') pintarMemoria(g); else if (R.tipo === 'extremo') pintarExtremo(bar, fila, col);
   if (g === 16) $('#jAyuda').hidden = true;
   if (col === 0) {
     $('#jBarra').textContent = 'Barra ' + (bar + 1) + ' de ' + R.barras;
-    if (!R.lista.length) { letrero(String(bar + 1)); $('#jDato').textContent = fila === 3 ? 'Cierra la cuarta' : R.nomBeat; }
+    if (R.tipo === 'memoria') { letrero('?'); $('#jDato').textContent = bar && bar + 3 < R.barras ? 'Grábate la azul' : bar + 4 >= R.barras ? 'Última vuelta' : '¿Cuál seguía?'; }
+    else if (R.tipo) { /* lo pone pintarExtremo */ }
+    else if (!R.lista.length) { letrero(String(bar + 1)); $('#jDato').textContent = fila === 3 ? 'Cierra la cuarta' : R.nomBeat; }
     else {
       const j = Math.floor(bar / R.cada), faltan = R.cada - bar % R.cada;
       if (bar % R.cada === 0) letrero(R.lista[j].w);
@@ -673,8 +719,12 @@ function alTiempo(ev) {
       $('#jDato').textContent = R.cada > 1 ? (faltan === 1 ? 'Cierra en esta barra' : 'Cierra en ' + faltan + ' barras') : term ? 'Rima en ' + term : 'Cierra con';
     }
   }
+  if (R.tipo === 'memoria' && col === 3) letrero(R.lista[bar].w);
 }
 function alPintar(p) {
+  if (R.tipo === 'extremo' && R.g >= 0 && R.g % 16 === 15 && p >= 0.5 && R.avisada !== R.g) {   // del 4 al 1 no hay tiempo de aire: la que sigue sale a medio golpe
+    R.avisada = R.g; const s = R.lista[(R.g + 1) / 4]; if (s) { letrero(s.w); $('#jDato').textContent = 'Sigue en el 1'; }
+  }
   const t = $('#tablero'), w = t.clientWidth / 4, alto = celdas[0].offsetHeight + 2, bola = t.lastElementChild;
   let a, b;
   if (R.g < 0) { const c = R.cuenta || 0; a = [c, 0]; b = [(c + 1) % 4, 0]; }
@@ -689,6 +739,7 @@ function terminar() {
   const antes = store.get('rondas', 0), larga = store.get('larga', 0);   // rondas también cuenta las de /rima/: a quien ya jugó ahí no se le dice que es su primera
   R.logro = !antes ? 'Tu primera ronda. Ya rompiste el hielo.' : R.modo === 'diario' ? 'Reto de hoy completado. Mañana salen otras palabras.'
     : larga && R.barras > larga ? 'Tu ronda más larga: pasaste de ' + larga + ' a ' + R.barras + ' barras.' : racha() > 1 ? 'Llevas ' + racha() + ' días seguidos.' : '';
+  if (R.m.ayuda) store.set('vio-' + R.m.id, true);
   store.set('rondas', antes + 1); store.set('larga', Math.max(larga, R.barras)); store.set('leccion', true); store.set('intro', true);   // ya jugó: no se le manda a la bienvenida
   track('challenge_complete', datos({ segundos: Math.round((Date.now() - R.t0) / 1000) }));
   viaje = false; pintarFinal(); ir('final');
@@ -728,6 +779,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) retu
 function siguienteReto() {
   const p = R.pack.id, aRima = t => ({ t, hacer: () => ponPack('faciles') });
   if (R.modo !== 'libre') return aRima('Palabras nuevas');
+  if (R.tipo) {
+    if (R.tipo === 'memoria' && p === 'faciles') return { t: 'Memoria con colmillo', hacer: () => { S.modo = 'memoria'; S.pM = 'colmillo'; } };
+    if (R.barras < 64) return { t: R.barras * 2 + ' barras', hacer: () => { S.modo = R.tipo; ponDur(R.barras * 2); } };
+    return R.tipo === 'memoria' ? { t: 'Reto Extremo', hacer: () => { S.modo = 'extremo'; } } : { t: 'Modo Memoria', hacer: () => { S.modo = 'memoria'; } };
+  }
   if (p === 'libre') return aRima('Ponle palabras');
   if (R.cada > 1) { const c = R.cada / 2; return { t: c === 1 ? 'Una palabra por barra' : 'Palabra cada 2 barras', hacer: () => ponCada(c) }; }
   if (p === 'faciles') return { t: 'Rimas con colmillo', hacer: () => { ponPack('colmillo'); S.cadaR = 1; } };
@@ -737,7 +793,7 @@ function siguienteReto() {
 function pintarFinal() {
   $('#fiT').textContent = R.barras + ' barras';
   const n = R.lista.length;
-  $('#fiP').textContent = mmss(R.barras * 4 * R.seg) + ' sobre ' + R.nomBeat + (n ? ', con ' + n + ' palabras.' : '.') ;
+  $('#fiP').textContent = mmss(R.barras * 4 * R.seg) + ' sobre ' + R.nomBeat + (n ? ', con ' + n + ' palabras.' : '.') + (R.tipo === 'memoria' ? ' ¿Cuántas recordaste?' : R.tipo ? ' ¿Cuántas clavaste?' : '');
   $('#fiPreg').textContent = n ? '¿Qué tal las palabras?' : '¿Qué tal la ronda?';
   $('#copiado').textContent = ''; estrellas(0); $('#fiLogro').textContent = R.logro; pintarSemana($('#fiSemana'));
   $('#fiOtra').textContent = R.modo === 'libre' ? 'Otra ronda' : 'Otra vez'; $('#fiSube').firstChild.textContent = R.modo === 'libre' && R.lista.length ? 'Súbele' : 'Sigue con';
@@ -757,11 +813,13 @@ $('#fiCerrar').addEventListener('click', () => ir('inicio'));
 // El link lleva la misma configuración (o el mismo episodio). share_tap = tocó; challenge_share = compartió o copió; share_cancel = cerró el menú.
 $('#fiComparte').addEventListener('click', async () => {
   const ep = R.modo === 'episodio', q = new URLSearchParams(ep ? { ep: R.ep } : R.modo === 'diario' ? { reto: 1 } : { pack: R.pack.id, dur: R.barras });
-  if (!ep && R.modo !== 'diario' && R.lista.length) q.set('cada', R.cada);
+  if (R.tipo) q.set('modo', R.tipo); else if (!ep && R.modo !== 'diario' && R.lista.length) q.set('cada', R.cada);
   if (BEATS.some(b => b.id === R.beat)) q.set('beat', R.beat);
   const con = navigator.share && !VP ? 'native' : 'copiar';
-  q.set('utm_source', con); q.set('utm_medium', 'share'); q.set('utm_campaign', 'hub_' + (R.modo === 'libre' ? R.pack.id : R.modo));
+  q.set('utm_source', con); q.set('utm_medium', 'share'); q.set('utm_campaign', 'hub_' + (R.tipo ? R.tipo : R.modo === 'libre' ? R.pack.id : R.modo));
   const txt = ep ? 'Me aventé las palabras del reel «' + EP.nombre + '». Te reto:' : R.modo === 'diario' ? 'Me aventé el Reto del día #' + retoN() + '. Hoy a todos nos tocan las mismas palabras, ¿aguantas?'
+    : R.tipo === 'memoria' ? 'Me aventé ' + R.barras + ' palabras de memoria con el beat corriendo. ¿Cuántas recuerdas tú?'
+    : R.tipo ? 'Me aventé el Reto Extremo: ' + R.barras + ' palabras y cada una cae en otro tiempo. ¿Cuántas clavas tú?'
     : 'Me aventé ' + R.barras + ' barras' + (R.lista.length ? ' de «' + R.pack.nom + '»' : ' de freestyle libre') + '. Juega con mi configuración, ¿aguantas?';
   const url = 'https://www.rapscoremx.com/?' + q;
   track('share_tap', datos({ metodo: con }));
@@ -799,7 +857,7 @@ CAR.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 
 CAR.addEventListener('click', e => {
   const b = e.target.closest('.trio button'), l = e.target.closest('.lam');
   if (l && l.dataset.m !== S.modo) { elegirModo(l.dataset.m, 'boton'); centrar(true); }   // tocar la orilla de la que sigue también la trae
-  if (b) { ponPack(b.dataset.v); guardar(); pintar(); track('pack_select', { paquete: b.dataset.v, in_app: IN_APP }); }
+  if (b) { if (l.dataset.m === 'memoria') S.pM = b.dataset.v; else ponPack(b.dataset.v); guardar(); pintar(); track('pack_select', { paquete: b.dataset.v, in_app: IN_APP }); }
 });
 /* el beat también se pasa de lado, y suena al cambiar */
 function ponBeat(id) { const otro = id !== S.beat; S.beat = id; guardar(); pintar(); oir(id); if (otro) track('beat_select', { beat: id, bpm: beatSel().bpm, in_app: IN_APP }); }
@@ -820,17 +878,17 @@ function pintar() {
   LAMS.forEach(l => l.setAttribute('aria-current', String(l.dataset.m === S.modo)));
   $$('#puntos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.modo)));
   $('#modoAntes').disabled = lugar() === 0; $('#modoSig').disabled = lugar() === MODOS.length - 1;
-  marca('[data-m=rima]', S.pR); marca('[data-m=suelta]', S.pS); marca('#listaBeats .sel', S.beat); marca('#durs', S.dur); marca('#cadas', cada());
+  marca('[data-m=rima]', S.pR); marca('[data-m=suelta]', S.pS); marca('[data-m=memoria]', S.pM); marca('#listaBeats .sel', S.beat); marca('#durs', S[cualDur()]); marca('#cadas', cada());
   const d = mmss(segundos()), c = esEp() ? epCada() : S.modo === 'reto' ? 1 : cada();
   $('#iniDur').textContent = m.pronto ? '' : d; $('#goTxt').textContent = m.pronto ? 'Muy pronto' : 'Empezar'; if (!cargando) $('#btnGo').disabled = !!m.pronto; $$('[data-dur]').forEach(e => { e.textContent = d; });
   $('#resumen').textContent = m.pronto ? 'Practica con las otras mientras llega.' : S.modo === 'reto' && store.get('diario2', '') === fecha() ? 'Hecho. Mañana sale el #' + (retoN() + 1) + '.' : (S.modo === 'reto' ? 'Siempre ' : '') + barras() + ' barras' + (p.tipo === 'libre' ? ' seguidas' : ' y ' + barras() / c + ' palabras');
   $('#btnAjusta').hidden = !!m.pronto; pintarSemana($('#iniSemana'));
-  $('#campoDur').hidden = fija(); $('#campoCada').hidden = fija() || p.tipo === 'libre';
+  $('#campoDur').hidden = fija(); $('#campoCada').hidden = fija() || !!m.uno || p.tipo === 'libre';
   pintarSonando();
 }
 $('#listaBeats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.closest('.f').dataset.v; if (b.classList.contains('oir')) return oir(id); if (id !== S.beat) track('beat_select', { beat: id, bpm: BEATS.find(x => x.id === id).bpm, in_app: IN_APP }); S.beat = id; guardar(); pintar(); });   // escuchar no cambia el elegido
 const alElegir = (sel, f) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f(b.dataset.v); guardar(); pintar(); });
-alElegir('#durs', v => { S.dur = +v; }); alElegir('#cadas', v => ponCada(+v));
+alElegir('#durs', v => ponDur(+v)); alElegir('#cadas', v => ponCada(+v));
 $('#btnOir').addEventListener('click', () => oir(S.beat));
 $('#btnGo').addEventListener('click', () => {
   if (esEp() || conLink) return empezar();   // viene de un reel o del link de un compa: directo a jugar
