@@ -28,7 +28,7 @@
   </footer>
   <section class="sobre">
     <h2>Cómo entrenar freestyle</h2>
-    <p>El freestyle se entrena rimando a tiempo. Elige un beat, sigue la pelota y cierra la barra con la palabra que te toca. Hay rimas fáciles y con colmillo, palabras sueltas, puras esdrújulas, un modo memoria donde las palabras se esconden, un reto extremo donde la palabra cae en un tiempo distinto cada barra y un modo libre con solo el beat.</p>
+    <p>El freestyle se entrena rimando a tiempo. Elige un beat, sigue la pelota y cierra la barra con la palabra que te toca. Primero eliges la mecánica y luego la dificultad, de fácil a imposible: palabras que riman, palabras sueltas, un modo memoria donde las palabras se esconden y un reto extremo donde caen en un tiempo exacto. También hay un reto del día y un modo libre con solo el beat.</p>
     <p>RapScore MX también tiene el <a href="{{ROOT}}ranking/">ranking de raperos mexicanos</a> que deciden los fans, los <a href="{{ROOT}}estados/">raperos por estado</a> y la <a href="{{ROOT}}historia/">historia del rap mexicano</a>.</p>
   </section>
 </section>
@@ -40,8 +40,8 @@
 </section>
 
 <section id="aprende" class="vista" hidden>
-  <div class="escena"><button class="liga" type="button" id="btnSaltar">Saltar</button><h1 id="apT" tabindex="-1"></h1><img loading="lazy" src="arte/mc-senala.webp" alt="MC Calavera te explica" class="cabecea"></div>
-  <div class="barra" id="apBarra" aria-hidden="true"><div></div><div></div><div></div><div></div><span class="pelota"></span></div>
+  <div class="escena"><button class="liga" type="button" id="btnSaltar">Saltar</button><p id="apM"></p><h1 id="apT" tabindex="-1"></h1><img loading="lazy" src="arte/mc-senala.webp" alt="MC Calavera te explica" class="cabecea"></div>
+  <div class="barra" id="apBarra" aria-hidden="true"></div>
   <p class="explica" id="apP" aria-live="polite"></p>
   <div class="abajo"><div class="pasos" id="apPasos"><i></i><i></i><i></i></div><button class="cta sola clara" id="btnSig" type="button">Siguiente</button></div>
 </section>
@@ -50,6 +50,7 @@
   <header class="cab"><button class="equis" type="button" data-volver aria-label="Volver">{{FLECHA}}</button><h1 tabindex="-1">Ajusta tu ronda</h1></header>
   <div class="campo" id="campoDur"><p id="durT">Cuánto dura</p><div class="trio" id="durs" role="group" aria-labelledby="durT"><button type="button" data-v="16">16 barras</button><button type="button" data-v="32">32 barras</button><button type="button" data-v="64">64 barras</button></div></div>
   <div class="campo" id="campoCada"><p id="cadaT">Palabra nueva cada</p><div class="trio" id="cadas" role="group" aria-labelledby="cadaT"><button type="button" data-v="4">4 barras</button><button type="button" data-v="2">2 barras</button><button type="button" data-v="1">1 barra</button></div></div>
+  <div class="campo" id="campoPal"><p id="palT">Qué palabras salen</p><div class="trio" id="pals" role="group" aria-labelledby="palT"></div></div>
   <div class="campo"><p>Beat</p></div>
   <div class="elige" id="listaBeats"></div>
   <div class="abajo fijo"><button class="cta" id="btnGo2" type="button"><span>Empezar</span><span data-dur></span></button></div>
