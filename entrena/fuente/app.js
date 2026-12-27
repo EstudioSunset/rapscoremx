@@ -11,6 +11,7 @@ const store = {   // mismas llaves rp-* que /rima/: los días y la racha se comp
 const UA = navigator.userAgent || '';
 const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|TikTok|musical_ly|Bytedance|Line\//i.test(UA) ? 'yes' : 'no';
 const qs = new URLSearchParams(location.search);
+let DE = qs.get('de') === 'ficha' && /^[a-z0-9-]{1,60}$/.test(qs.get('artista') || '') ? qs.get('artista') : '';   // HUB02-E-01 (PRUEBA): llegó desde la ficha de un rapero
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ── fechas, azar y reto del día ── */
@@ -224,7 +225,8 @@ function saltar(el, w, alto, a, b, p) {
 }
 
 /* ── pantallas ── */
-const VISTAS = ['inicio', 'intro', 'aprende', 'beats', 'juego', 'final'].concat(LAB ? 'lab' : []);
+/*HUB:JS*/
+const VISTAS = ['inicio', 'intro', 'aprende', 'beats', 'juego', 'final'].concat(LAB ? 'lab' : [], HUB ? HUB.vistas : []);
 let actual = 'inicio', viaje = false;   // viaje = primera vez: al terminar la lección entra a la ronda
 function ir(v, sinHistoria) {
   if (v !== actual) { callar(); if (actual === 'aprende') cerrarLeccion(); if (actual === 'intro') VID.pause(); }
@@ -232,13 +234,14 @@ function ir(v, sinHistoria) {
   window.scrollTo(0, 0);
   if (!sinHistoria) try { history.pushState({ v }, ''); } catch (e) {}
   if (v === 'aprende') abrirLeccion();
+  if (HUB) HUB.alIr(v);
   pintar(); if (v === 'inicio') centrar(false);
   const h = v !== 'juego' && v !== 'inicio' && $('#' + v + ' h1'); if (h) h.focus({ preventScroll: true });
 }
 // Botón "atrás" del celular: en la ronda pausa; en lo demás regresa al inicio.
-addEventListener('popstate', () => {
+addEventListener('popstate', ev => {
   if (R && R.vivo) { try { history.pushState({ v: 'juego' }, ''); } catch (e) {} pausar(); return; }
-  if (actual !== 'inicio') ir('inicio', true);
+  const va = HUB ? HUB.destino(ev.state && ev.state.v) : 'inicio'; if (actual !== va) ir(va, true);
 });
 
 /* ── escuchar un beat antes de elegirlo ── */
@@ -447,7 +450,7 @@ async function prenderVela(si) {   // que no se apague la pantalla: en la ronda 
 }
 function datos(x) {
   return Object.assign({ modo: R.modo, ep: R.ep || '(ninguno)', modalidad: R.m.id, paquete: R.modo === 'episodio' ? 'reel' : R.pack.id, nivel: R.nv ? NIVELES[R.nv - 1] : '(ninguno)', cadencia: R.tipo === 'extremo' ? 16 / R.nv : R.cada * 4, duracion: R.barras, palabras: R.lista.length,
-    beat: R.beat, bpm: R.bpm, reto: retoN(), dias_jugados: store.get('dias', []).length, ronda_n: nRonda, in_app: IN_APP, version: 'v5' }, x || {});
+    beat: R.beat, bpm: R.bpm, reto: retoN(), dias_jugados: store.get('dias', []).length, ronda_n: nRonda, in_app: IN_APP, version: 'v5', origen: DE ? 'ficha' : '(directo)', artista: DE || '(ninguno)' }, x || {});
 }
 let cargando = false;
 async function empezar() {
@@ -593,7 +596,7 @@ function terminar() {
   R.logro = !antes ? 'Tu primera ronda. Ya rompiste el hielo.' : R.modo === 'diario' ? 'Reto de hoy completado. Mañana salen otras palabras.'
     : larga && R.barras > larga ? 'Tu ronda más larga: pasaste de ' + larga + ' a ' + R.barras + ' barras.' : racha() > 1 ? 'Llevas ' + racha() + ' días seguidos.' : '';
   if (R.m.ayuda) { store.set('vio-' + R.m.id, true); store.set('vio-' + R.m.id + '-' + R.nv, true); }
-  store.set('rondas', antes + 1); store.set('larga', Math.max(larga, R.barras)); store.set('leccion', true); store.set('intro', true);   // ya jugó: no se le manda a la bienvenida
+  store.set('ultima', { m: R.m.nom, n: R.nv ? NIVELES[R.nv - 1] : '', b: R.barras, f: hoy }); store.set('rondas', antes + 1); store.set('larga', Math.max(larga, R.barras)); store.set('leccion', true); store.set('intro', true);   // ya jugó: no se le manda a la bienvenida
   track('challenge_complete', datos({ segundos: Math.round((Date.now() - R.t0) / 1000) }));
   viaje = false; pintarFinal(); ir('final');
 }
@@ -637,7 +640,18 @@ function siguienteReto() {   // primero el siguiente nivel, luego más barras y 
   if (R.barras < 64) return { t: R.barras * 2 + ' barras', hacer: () => { S.modo = m; ponDur(R.barras * 2); } };
   return a({ rima: 'memoria', memoria: 'extremo', extremo: 'memoria', suelta: 'memoria' }[m]);
 }
+async function pintarArtistas() {   // cierre: volver a la ficha y dos raperos con la misma habilidad. Si el archivo no baja, no sale nada.
+  const caja = $('#fiArt'); if (!DE) return; caja.hidden = true; caja.textContent = '';
+  try {
+    const A = await (await fetch('datos/artistas.json')).json(), yo = Object.hasOwn(A, DE) && A[DE]; if (!yo) return;
+    const otros = Object.keys(A).filter(s => s !== DE && A[s].h === yo.h).sort((a, b) => (A[b].e === yo.e) - (A[a].e === yo.e)).slice(0, 2);
+    const liga = (s, t, via) => { const a = document.createElement('a'); a.className = 'liga'; a.href = 'artista/' + s + '/'; a.textContent = t; a.addEventListener('click', () => track('artist_suggestion_click', datos({ destino: s, via }))); return a; };
+    caja.append(liga(DE, 'Volver a ' + yo.n, 'regreso'), ...otros.map(s => liga(s, A[s].n, 'sugerido'))); caja.hidden = false;
+    track('artist_suggestion_view', datos({ sugeridos: otros.length }));
+  } catch (e) {}
+}
 function pintarFinal() {
+  if (HUB) HUB.cierre(); else pintarArtistas();
   $('#fiT').textContent = R.barras + ' barras';
   const n = R.lista.length, oc = R.lista.filter(x => x.o).length;
   $('#fiP').textContent = (R.nv ? 'Nivel ' + NIVELES[R.nv - 1] + ': ' : '') + mmss(R.barras * 4 * R.seg) + ' sobre ' + (R.beat === 'mezcla' ? 'tu beat' : R.nomBeat) + (n ? ', con ' + n + ' palabras' + (oc && oc < n ? ', ' + oc + ' escondidas.' : '.') : '.') + (R.tipo === 'memoria' ? ' ¿Cuántas recordaste?' : R.tipo ? ' ¿Cuántas clavaste?' : '');
@@ -756,6 +770,7 @@ $$('[data-volver]').forEach(b => b.addEventListener('click', () => ir('inicio'))
 document.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a) track('cta_click', { cta: a.dataset.track, section: 'entrena' }); });
 
 pintar(); centrar(false);
+if (HUB) HUB.alIr('inicio');
 if (LAB) LAB.abrir();
 if (!store.get('rondas', 0) && !esEp() && !conLink) CAR.classList.add('asoma');   // primera visita: la lámina se mueve un poco para enseñar que se desliza
 if (EP_PIDE && !EP) $('#estado').textContent = 'Ese episodio no está disponible. Desliza y elige otra modalidad.';
@@ -771,5 +786,5 @@ function adelantar() {
 if (esEp() || conLink) bajarYa();   // va a jugar de una vez: el beat primero
 else addEventListener('pointerdown', () => { if (!RED.saveData) bajarYa(); }, { once: true, capture: true });
 if (document.readyState === 'complete') adelantar(); else addEventListener('load', adelantar, { once: true });
-track('challenge_view', { modo: esEp() ? 'episodio' : S.modo === 'reto' ? 'diario' : 'libre', ep: EP_ID || '(ninguno)', modalidad: S.modo, in_app: IN_APP, dias_jugados: store.get('dias', []).length, utm_campaign: qs.get('utm_campaign') || '(ninguna)', version: 'v5' });
+track('challenge_view', { modo: esEp() ? 'episodio' : S.modo === 'reto' ? 'diario' : 'libre', ep: EP_ID || '(ninguno)', origen: DE ? 'ficha' : '(directo)', artista: DE || '(ninguno)', modalidad: S.modo, in_app: IN_APP, dias_jugados: store.get('dias', []).length, utm_campaign: qs.get('utm_campaign') || '(ninguna)', version: 'v5' });
 }

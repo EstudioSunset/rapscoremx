@@ -9,6 +9,13 @@ const i = process.argv.indexOf('--vista-previa'), vp = i > 0 ? process.argv[i + 
 const lee = f => fs.readFileSync(path.join(d, f), 'utf8');
 // Beat Lab «Arma tu beat» (lab.html, lab.css, lab.js y beats/lab/). Con --sin-beat-lab sale la portada sin él.
 const CON_LAB = !process.argv.includes('--sin-beat-lab'), KITS = ['base', 'boombap', 'gfunk', 'trapsoul', 'lofi'];   // los mismos ids que ESTILOS en lab.js
+// HUB02 en vista previa: Explorar, ficha y Mi progreso. Solo sale con --hub02; sin eso la portada queda igual que la publicada.
+const CON_HUB = process.argv.includes('--hub02');
+function artistas() {
+  const h = fs.readFileSync(path.join(repo, 'ranking/index.html'), 'utf8'), i = h.indexOf('const RAW_ARTISTS = [') + 20, raw = require('vm').runInNewContext('(' + h.slice(i, h.indexOf('\n];', i) + 2) + ')');
+  const slug = require(path.resolve(repo, 'noticias/fuente/comun')).slugify, T = { legend: 'Leyenda', emerging: 'Emergente' };
+  return raw.map(a => { const c = String((a.tags || [])[0] || '').replace(/,\s*[A-Za-zÁÉÍÓÚ.]{2,6}$/, '').trim(); return { s: slug(a.name), n: a.name, c: ['CDMX', 'BCS', a.estado].includes(c) ? '' : c, e: a.estado || '', t: T[a.tier] || '', b: a.bio || '' }; }).sort((a, b) => a.n.localeCompare(b.n, 'es'));
+}
 const V = '20261223e', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
 
 const svg = (cl, p) => '<svg class="' + cl + '" aria-hidden="true" viewBox="0 0 18 18"><path d="' + p + '" fill="currentColor"/></svg>';
@@ -39,6 +46,8 @@ function pagina({ root, med, banner, previa }) {
   let cuerpo = lee('app.html').replace('<!--BANNER-->', banner), js = lee('app.js');
   js = js.replace('/*LAB:JS*/\n', () => CON_LAB ? lee('lab.js').replace('{{KIT}}', (previa ? '' : root) + 'beats/lab/') : '');
   if (CON_LAB) cuerpo = cuerpo.replace('<section id="juego"', () => lee('lab.html') + '\n<section id="juego"');
+  js = js.replace('/*HUB:JS*/\n', () => CON_HUB ? lee('hub.js').replace('{{ARTISTAS}}', () => JSON.stringify(artistas()).replace(/</g, '\\u003c')) : 'const HUB = null;\n');
+  if (CON_HUB) cuerpo = cuerpo.replace('<section id="juego"', () => lee('hub.html') + '\n<section id="juego"').replace('<a class="liga" href="{{ROOT}}ranking/" data-track="hub_ir_ranking">Ranking</a>', '');
   for (const [k, v] of Object.entries(PIEZAS)) { cuerpo = cuerpo.split(k).join(v); js = js.split(k).join(v); }
   if (previa) { js = js.replace('/*VP*/false', 'true'); cuerpo = cuerpo.replace(/href="\{\{ROOT\}\}/g, 'target="_blank" rel="noopener" href="https://www.rapscoremx.com/'); }
   return `<!doctype html>
@@ -81,7 +90,7 @@ ${js}</script>
 }
 function copiar(dest) {
   fs.mkdirSync(dest, { recursive: true });
-  fs.writeFileSync(path.join(dest, 'app.css'), lee('app.css') + (CON_LAB ? lee('lab.css') : ''));
+  fs.writeFileSync(path.join(dest, 'app.css'), lee('app.css') + (CON_LAB ? lee('lab.css') : '') + (CON_HUB ? lee('hub.css') : ''));
   for (const c of ['arte', 'letras', 'video']) { fs.mkdirSync(path.join(dest, c), { recursive: true }); fs.readdirSync(path.join(d, c)).forEach(f => fs.copyFileSync(path.join(d, c, f), path.join(dest, c, f))); }
 }
 // Desde HUB02 esta app es la portada: index.html en la raíz. /entrena/ solo reenvía (links ya compartidos) y guarda css, arte, letras y video.

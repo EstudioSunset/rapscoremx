@@ -1,0 +1,34 @@
+
+/* HUB02: Explorar, ficha, Mi progreso y la barra de tres secciones */
+:root{--nav:64px}
+.hub{--c:#E51D32;--ct:#fff}
+.connav #inicio,.connav .hub,.connav #final{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
+#nav{display:none}.connav #nav{position:fixed;z-index:4;left:0;right:0;bottom:0;max-width:470px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);background:#161616;border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{position:relative;height:var(--nav);border:0;background:none;padding:6px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;line-height:1;color:var(--gris)}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2}
+#nav [aria-current]{color:var(--blanco);font-weight:600}#nav [aria-current]::before{content:'';position:absolute;top:-1px;left:22%;right:22%;height:4px;background:#E51D32}
+#nav button:focus-visible{outline-offset:-4px}
+.connav .carril{height:clamp(236px,calc(48dvh - 40px),470px)}
+.hcuerpo{padding:12px var(--m) 28px;display:flex;flex-direction:column}
+.antet{font-weight:600;color:#FF6B78}.hub h1{font-size:clamp(46px,14vw,60px);line-height:1;margin-top:2px;overflow-wrap:anywhere}.hub h2{font:italic 700 30px/1.05 var(--titular);text-transform:uppercase}
+.busca{margin-top:16px;display:flex;align-items:center;gap:12px;background:var(--celda);border-radius:4px;padding:0 14px}.busca:focus-within{outline:2px solid #fff}
+.busca svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--gris);stroke-width:2.2}.busca input{flex:1;height:54px;border:0;background:none;color:#fff;font:400 17px var(--texto);outline:0;-webkit-appearance:none;appearance:none}.busca input::placeholder{color:var(--gris)}
+.filtro{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--linea);margin-top:6px}.filtro select{height:52px;border:0;background:#000;color:#fff;font:600 17px var(--texto);max-width:66%;padding:0}.filtro span{color:var(--gris);white-space:nowrap}
+.hlista button,.fila2{width:100%;min-height:66px;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-bottom:1px solid var(--linea);background:none;padding:8px 0;text-decoration:none}
+.hlista .onda{width:54px;height:34px;flex:none}.hlista span,.fila2 span{flex:1}.hlista b,.fila2 b{display:block;font-weight:600;font-size:18px;line-height:1.25}.hlista small,.fila2 small{display:block;font-size:16px;line-height:1.3;color:var(--gris)}
+.hlista button>svg,.fila2>svg{width:10px;height:17px;flex:none;color:var(--gris)}
+.nada{padding:24px 0;font-size:18px}.fila2{margin-top:18px;border-top:1px solid var(--linea)}
+.onda svg{display:block;width:100%;height:100%}.onda{color:#E51D32}
+.atras{gap:10px;text-decoration:none!important}.atras svg{width:9px;height:16px}
+#ficha .hcuerpo>.onda{height:104px;margin-bottom:12px}.lugar{font-size:18px;color:var(--gris);margin-top:6px}
+.ejer{border:solid var(--linea);border-width:1px 0;margin:18px 0 20px;padding:16px 0 14px;display:flex;flex-direction:column;gap:6px}.ejer .cta{margin-top:8px}.chico{color:var(--gris)}
+.bio{margin-top:8px;font-size:17px;line-height:1.5}
+#pgNo .onda{height:96px;margin:22px 0}#pgNo p{margin-top:8px;font-size:18px}
+.cifra{font:italic 700 88px/.95 var(--titular);text-transform:uppercase;margin-top:14px}.cifra+p{font-size:18px}
+.sem7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:18px 0 6px}.sem7 i{height:56px;display:grid;place-content:center;background:var(--celda);color:var(--gris);font:italic 700 24px/1 var(--titular)}.sem7 .si{background:#E51D32;color:#fff}.sem7 .hoy{box-shadow:inset 0 -4px 0 #fff}
+#pgDatos{margin:8px 0 0}#pgDatos div{display:flex;justify-content:space-between;align-items:center;min-height:50px;border-bottom:1px solid var(--linea)}#pgDatos dt{color:var(--gris)}#pgDatos dd{margin:0;font-weight:600;font-size:18px}
+.ultima{padding:14px 0 0}.ultima b{font-weight:600;font-size:18px}.ultima p{color:var(--gris);margin-top:2px}
+#progreso .cta{margin:22px 0 14px}
+#final #fiArt:not([hidden]){display:grid;grid-template-columns:1fr;gap:0}#final #fiArt .contorno{justify-content:center;width:100%}
+@media(max-height:700px){.connav .carril{height:clamp(214px,calc(48dvh - 62px),470px)}:root{--nav:58px}}
+@media(max-height:720px){.connav .ops .ej{display:none}}
