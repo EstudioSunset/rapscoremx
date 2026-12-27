@@ -160,10 +160,11 @@ h1:focus{outline:none}
 #final .ligas{display:flex;justify-content:space-between;gap:16px}
 
 @media(max-height:700px){.top{height:50px}.cuerpo{padding-top:14px}.titular{font-size:40px}.panel{height:216px}.lam{padding-top:14px}.lam h2{font-size:34px}.lam p{font-size:16px;margin-top:6px}.lam:has(.ops) p{width:54%}.lam:has(.ops) img{width:54%}.ops .ej{display:none}.renglon{padding-bottom:8px}#final .cta{min-height:58px;font-size:32px}#final .contorno{min-height:50px}#final .escena{height:24dvh}#final .abajo{gap:8px;padding-top:8px;padding-bottom:4px}#final .cuerpo>p{font-size:16px;margin-top:4px}.explica{font-size:18px;margin-top:16px;min-height:76px}.barra{margin-top:28px}#aprende .abajo{padding-top:8px;padding-bottom:12px}#aprende .pasos{margin-bottom:12px}}
+@media(max-height:840px) and (min-height:701px){.ops .ej{display:none}.panel{height:272px}.lam{padding-top:14px}.lam p{font-size:16px;margin-top:8px}.lam:has(.ops) p{width:46%}.lam:has(.ops) img{width:52%}}
 /* teléfono acostado */
 @media(max-height:440px){:root{--fila:44px}.jabajo{min-height:64px}.jabajo img{display:none}.jabajo button{height:44px;bottom:8px}.jarriba{min-height:96px}#juego{min-height:100dvh;height:auto}#aprende .escena,#final .escena{height:150px}.fijo{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:340px){.panel{height:238px}}
+@media(max-width:340px){.panel{height:238px}.lam:has(.ops) p{width:47%}.lam:has(.ops) img{width:49%}}
 
 /* Beat Lab: 9 pads, cada uno es un loop completo. El color dice la fila; prendido se nota también por el relleno, el ícono y la palabra «Suena». */
 #lab{--c:#7A2BF0;--ct:#fff;--pad:clamp(58px,calc((100dvh - 526px)/3),132px)}
