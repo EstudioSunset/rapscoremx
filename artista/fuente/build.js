@@ -186,7 +186,7 @@ ${medicion(seccion)}
 </head>
 <body>
 <header>
-  <a href="${raiz}" class="logo-img"><img src="${raiz}images/rapscore-logo-transparente.png" alt="RapScore MX, inicio" width="1200" height="337"></a>
+  <a href="${raiz}" class="logo-img"><img src="${raiz}images/logo-rapscoremx.svg" alt="RapScore MX, inicio" width="1861" height="457"></a>
   <nav aria-label="Principal">
     <a href="${raiz}">Entrena</a>
     <a href="${raiz}ranking/">Rankings</a>
