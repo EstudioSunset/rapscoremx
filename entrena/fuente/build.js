@@ -47,7 +47,10 @@ function pagina({ root, med, banner, previa }) {
   js = js.replace('/*LAB:JS*/\n', () => CON_LAB ? lee('lab.js').replace('{{KIT}}', (previa ? '' : root) + 'beats/lab/') : '');
   if (CON_LAB) cuerpo = cuerpo.replace('<section id="juego"', () => lee('lab.html') + '\n<section id="juego"');
   js = js.replace('/*HUB:JS*/\n', () => CON_HUB ? lee('hub.js').replace('{{ARTISTAS}}', () => JSON.stringify(artistas()).replace(/</g, '\\u003c')) : 'const HUB = null;\n');
-  if (CON_HUB) cuerpo = cuerpo.replace('<section id="juego"', () => lee('hub.html') + '\n<section id="juego"').replace('<a class="liga" href="{{ROOT}}ranking/" data-track="hub_ir_ranking">Ranking</a>', '');
+  if (CON_HUB) cuerpo = cuerpo.replace('<section id="juego"', () => lee('hub.html') + '\n<section id="juego"').replace('<a class="liga" href="{{ROOT}}ranking/" data-track="hub_ir_ranking">Ranking</a>', '')
+    .replace('<section id="inicio" class="vista">', '<section id="inicio" class="vista">\n  <div id="cual" role="group" aria-label="Vista previa: cómo elegir la modalidad"><span>Vista previa</span><button type="button" data-v="pest">Pestañas</button><button type="button" data-v="lam">Láminas</button></div>')
+    .replace('<div class="carril"', '<p class="titular"><span class="antet">Gratis y sin cuenta</span><b>Entrena</b></p>\n  <div id="pests" role="group" aria-label="Modalidades"></div>\n  <div class="carril"')
+    .replace('<div class="semana" id="iniSemana" hidden></div>', '<div class="semana" id="iniSemana" hidden></div>\n    <button class="fila2" id="iniExp" type="button"><span><b>Explorar artistas</b><small>Encuentra otra forma de practicar</small></span>{{DER}}</button>');
   for (const [k, v] of Object.entries(PIEZAS)) { cuerpo = cuerpo.split(k).join(v); js = js.split(k).join(v); }
   if (previa) { js = js.replace('/*VP*/false', 'true'); cuerpo = cuerpo.replace(/href="\{\{ROOT\}\}/g, 'target="_blank" rel="noopener" href="https://www.rapscoremx.com/'); }
   return `<!doctype html>

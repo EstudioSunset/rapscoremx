@@ -707,7 +707,7 @@ function elegirModo(id, via) {
   clearTimeout(reloj); reloj = setTimeout(() => track('mode_select', { modalidad: S.modo, via, in_app: IN_APP }), 700);
 }
 CAR.addEventListener('scroll', () => {
-  if (actual !== 'inicio' || guiado) return;
+  if (actual !== 'inicio' || guiado || (HUB && HUB.pest)) return;
   const x = CAR.scrollLeft, d = LAMS.map((_, i) => Math.abs(dedo(i) - x)); elegirModo(MODOS[d.indexOf(Math.min(...d))].id, 'deslizar');
 }, { passive: true });
 ['pointerdown', 'touchstart', 'wheel'].forEach(e => CAR.addEventListener(e, () => { guiado = false; }, { passive: true }));
@@ -749,7 +749,7 @@ function pintar() {
   $('#resumen').textContent = m.abre ? m.pie : S.modo === 'reto' && store.get('diario2', '') === fecha() ? 'Hecho. Mañana sale el #' + (retoN() + 1) + '.' : (S.modo === 'reto' ? 'Siempre ' : '') + barras() + ' barras' + (p.tipo === 'libre' ? ' seguidas' : ' y ' + (S.modo === 'extremo' ? barras() / 4 * nivel() : barras() / c) + ' palabras');
   $('#btnAjusta').hidden = !!m.abre; pintarSemana($('#iniSemana'));
   $('#campoDur').hidden = fija(); $('#campoCada').hidden = fija() || !!m.uno || p.tipo === 'libre';
-  pintarSonando();
+  pintarSonando(); if (HUB) HUB.pintar();
 }
 $('#listaBeats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.closest('.f').dataset.v; if (b.classList.contains('oir')) return oir(id); if (id !== S.beat) track('beat_select', { beat: id, bpm: BEATS.find(x => x.id === id).bpm, in_app: IN_APP }); S.beat = id; guardar(); pintar(); });   // escuchar no cambia el elegido
 const alElegir = (sel, f) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f(b.dataset.v); guardar(); pintar(); });

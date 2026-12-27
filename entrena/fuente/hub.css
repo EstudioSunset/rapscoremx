@@ -32,3 +32,22 @@
 #final #fiArt:not([hidden]){display:grid;grid-template-columns:1fr;gap:0}#final #fiArt .contorno{justify-content:center;width:100%}
 @media(max-height:700px){.connav .carril{height:clamp(214px,calc(48dvh - 62px),470px)}:root{--nav:58px}}
 @media(max-height:720px){.connav .ops .ej{display:none}}
+/* Comparar láminas y pestañas (solo en la vista previa) */
+#cual{display:flex;align-items:center;gap:6px;padding:6px var(--m);background:#fff;color:#000;flex:none}#cual span{flex:1;font-weight:600}#cual button{min-height:44px;padding:0 14px;border:2px solid #000;background:#fff;font-weight:600}#cual [aria-pressed=true]{background:#000;color:#fff}
+#pests,.titular,#iniExp{display:none}
+.pest .promesa{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.pest .titular{display:block;padding:4px var(--m) 6px;flex:none}.titular span{display:block}.titular b{font:italic 700 clamp(46px,14vw,60px)/1 var(--titular);text-transform:uppercase}
+.pest #pests{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;padding:0 var(--m);border-bottom:1px solid var(--linea);flex:none;position:relative}#pests::-webkit-scrollbar{display:none}
+#pests button{flex:none;height:48px;border:0;background:none;padding:0;color:var(--gris);font-size:17px;position:relative;white-space:nowrap}#pests [aria-pressed=true]{color:#fff;font-weight:600}#pests [aria-pressed=true]::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--t)}
+.pest .pasa,.pest .carril>i,.pest .lam:not([aria-current=true]){display:none}
+.pest .carril{overflow:hidden;height:clamp(236px,calc(46dvh - 96px),400px)}
+.pest .lam{flex:0 0 100%;background:#000;color:#fff;animation:none}.pest .lam h2{font-size:clamp(34px,10.5vw,46px)}.pest .lam p{width:50%}.pest .lam img{right:-14%;height:96%}.pest .lam[data-m=reto] img{right:-20%}
+.pest .lam .ops{background:#000;bottom:12px}.pest .lam .trio{border-color:#666}.pest .lam .ops .ej{text-align:left;padding:7px 0 8px;color:var(--gris);width:auto}
+.pest #iniExp{display:flex;margin-top:4px}
+@media(max-height:720px){.pest .titular{display:none}.pest .carril{height:216px}.pest .lam h2{font-size:34px}}
+/* MC Calavera completo: antes se salía por la derecha y lo tapaban los niveles (lo vio Adn, 27 dic 2026) */
+.connav .lam img,.connav .lam[data-m=reto] img{right:0;bottom:0;width:66%;height:92%;object-fit:contain;object-position:right bottom}
+.connav .lam:has(.ops) img{bottom:102px;width:57%;height:calc(100% - 110px)}
+.pest .lam:has(.ops) img{bottom:64px;height:calc(100% - 68px);z-index:2;pointer-events:none}.pest .lam p{width:43%}.pest .lam .ops .ej{width:42%;line-height:1.25}
+@media(max-height:720px){.connav .lam:has(.ops) img{bottom:68px;height:calc(100% - 72px);width:54%}.connav .lam p{width:45%;font-size:16px}}
+@media(max-height:720px){.connav.pest .lam:has(.ops) p{width:54%}.connav:not(.pest) .lam:has(.ops) p{width:48%}}

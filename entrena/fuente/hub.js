@@ -46,6 +46,16 @@ const HUB = (() => {
     $('#pgDatos').innerHTML = [['Rondas terminadas', n], ['Días seguidos', racha()], ['Ronda más larga', store.get('larga', 0) + ' barras']].map(x => '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>').join('');
     const u = store.get('ultima', null); $('#pgUlt').hidden = !u; if (u) $('#pgUltP').textContent = [u.m, u.n, u.b + ' barras'].filter(Boolean).join(' · ');
   }
+  // Dos formas de elegir la modalidad, para compararlas en la vista previa: láminas (como está publicado) o pestañas (HUB02-D v0.1).
+  const CORTO = { rima: 'Rima', memoria: 'Memoria', extremo: 'Extremo', reto: 'Reto del día', suelta: 'Sueltas', libre: 'Libre' };
+  let pest = store.get('vista', 'pest') === 'pest';
+  $('#pests').innerHTML = MODOS.map(m => '<button type="button" data-m="' + m.id + '" style="--t:' + m.c + '">' + (CORTO[m.id] || m.nom) + '</button>').join('');
+  const alaVista = b => { const c = $('#pests'); c.scrollTo({ left: b.offsetLeft - (c.clientWidth - b.offsetWidth) / 2, behavior: quieto.matches ? 'instant' : 'smooth' }); };
+  $('#pests').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { elegirModo(b.dataset.m, 'pestana'); alaVista(b); } });
+  function vista() { document.body.classList.toggle('pest', pest); $$('#cual button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === 'pest') === pest))); }
+  $('#cual').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pest = b.dataset.v === 'pest'; store.set('vista', b.dataset.v); vista(); pintar(); centrar(false); });
+  $('#iniExp').addEventListener('click', () => { scroll = 0; ir('explora'); });
+  vista();
   $('#pgVa').addEventListener('click', () => ir('inicio'));
   $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { scroll = 0; track('cta_click', { cta: 'nav_' + b.dataset.v, section: 'entrena' }); ir(b.dataset.v); } });
   return {
@@ -58,6 +68,8 @@ const HUB = (() => {
       if (v === 'explora' && scroll) scrollTo(0, scroll);
       if (v === 'progreso') progreso();
     },
+    get pest() { return pest; },
+    pintar() { $$('#pests button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.modo))); },
     cierre() {
       const c = $('#fiArt'); c.textContent = ''; const pon = (t, cl, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = cl; b.textContent = t; b.addEventListener('click', f); c.append(b); };
       const a = DE && A.find(x => x.s === DE); if (a) pon('Volver a ' + a.n, 'contorno', () => { track('artist_return', { artist_name: a.n }); ir('ficha'); });
