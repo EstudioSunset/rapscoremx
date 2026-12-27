@@ -26,7 +26,7 @@ function dibujar(a, logo) {
   x.strokeStyle = 'rgba(255,60,0,0.22)'; x.lineWidth = 3;
   x.strokeText(ini, 1200 - x.measureText(ini).width + 30, 650);
   x.fillStyle = '#ff3c00'; x.fillRect(0, 0, 1200, 8);
-  const lh = 64; x.drawImage(logo, 64, 52, logo.width * (lh / logo.height), lh);
+  const lh = 62; x.drawImage(logo, 64, 52, logo.width * (lh / logo.height), lh);   // versión sin la línea de afuera: en Facebook la imagen se ve a la mitad
   // nombre: lo más grande que quepa en 2 renglones de ~1000 px
   let size = 170, lines;
   const words = a.name.toUpperCase().split(' ');
@@ -60,7 +60,7 @@ function dibujar(a, logo) {
   await Promise.all(['170px "Bebas Neue"', '700 30px "Space Mono"', '600 34px Barlow'].map(f => document.fonts.load(f)));
   const [lista, logo] = await Promise.all([
     fetch('og-datos.json').then(r => r.json()),
-    img('../../images/rapscore-logo-transparente.png')
+    img('../../images/logo-rapscoremx.svg')
   ]);
   const solo = new URLSearchParams(location.search).get('solo');
   const todos = solo ? lista.filter(a => a.slug === solo) : lista;
