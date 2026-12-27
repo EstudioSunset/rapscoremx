@@ -73,7 +73,7 @@ footer .legal strong { color: var(--text); }
 <main>
   <span class="kicker">Sin letra chiquita</span>
   <h1>Aviso de privacidad</h1>
-  <p class="updated">Última actualización: 22 de octubre de 2026</p>
+  <p class="updated">Última actualización: 27 de diciembre de 2026</p>
 
   <p class="lead">RapScore MX (rapscoremx.com) es un proyecto de Estudio Sunset. Aquí te explicamos qué datos recopilamos, para qué y cómo puedes pedir que los corrijamos o los borremos.</p>
 
@@ -83,7 +83,8 @@ footer .legal strong { color: var(--text); }
       <li>Si creas cuenta guardamos tu <strong>correo</strong>, tu <strong>alias</strong> y tus <strong>calificaciones y propuestas</strong>.</li>
       <li>Tus calificaciones individuales <strong>no se publican</strong>; solo el promedio de la comunidad. Tu alias y tus puntos sí aparecen en el ranking de contribuyentes.</li>
       <li>Medimos cómo se usa el sitio con <strong>Google Analytics</strong> y <strong>Microsoft Clarity</strong> para mejorarlo.</li>
-      <li><strong>No vendemos tus datos</strong> ni los usamos para publicidad.</li>
+      <li><strong>No vendemos tus datos.</strong></li>
+      <li>Usamos el <strong>pixel de Meta</strong> (Facebook e Instagram) para medir nuestras publicaciones y anuncios, y para mostrar anuncios de RapScore MX a quien ya nos visitó. Meta recibe qué páginas abres. <strong>No le mandamos</strong> tu correo, tu alias ni tus calificaciones. <a href="#meta">Puedes apagarlo</a>.</li>
       <li>Puedes pedir ver, corregir o borrar tus datos con el formulario de abajo.</li>
     </ul>
   </section>
@@ -99,6 +100,7 @@ footer .legal strong { color: var(--text); }
   <ul>
     <li>Datos de uso: qué secciones ves, en qué botones das clic, qué buscas, desde qué página o red social llegaste, tipo de dispositivo, navegador y ubicación aproximada (país o ciudad, nunca tu dirección).</li>
     <li>Grabaciones anónimas de la sesión con Microsoft Clarity: movimientos del cursor, clics y desplazamiento, para ver qué partes del sitio son confusas. Clarity <strong>oculta lo que escribes</strong> en los campos de texto.</li>
+    <li>Páginas que abres, con el pixel de Meta: la dirección de la página, desde dónde llegaste, tu dirección IP, tu navegador y un identificador en una cookie. Si usas Facebook o Instagram, Meta puede relacionar esa visita con tu cuenta.</li>
     <li>Si tienes sesión iniciada, tu identificador interno de cuenta (un código, no tu correo) se usa para que las métricas no cuenten doble a la misma persona.</li>
   </ul>
   <p><strong>Si nos mandas una sugerencia (buzón de sugerencias):</strong></p>
@@ -121,6 +123,7 @@ footer .legal strong { color: var(--text); }
     <li>Si juegas <strong>Batalla de Freestyle</strong> (versión de prueba), no grabamos tu voz. En tu navegador se guardan tus estrellas, el beat y el nivel que elegiste y si quitaste el sonido; medimos qué modo y beat usaste, el resultado y tus puntos (en el calentamiento, el nivel, cuántas palabras salieron y cuánto duró).</li>
     <li>Si usas <strong>Freestyle Lab</strong>, no grabamos tu voz ni guardamos lo que improvisas. En tu navegador se guardan tus preferencias (beat, nivel, volumen) y tus minutos practicados; medimos qué beat y nivel usaste y cuánto duró la sesión.</li>
     <li>Entender cómo se usa el sitio y mejorarlo, incluyendo leer y, si nos dejaste contacto, responder tus sugerencias.</li>
+    <li>Medir si nuestras publicaciones y anuncios traen visitas, y mostrar anuncios de RapScore MX en Facebook e Instagram a quien ya visitó el sitio.</li>
     <li>Evitar spam y votos falsos.</li>
   </ul>
 
@@ -133,6 +136,7 @@ footer .legal strong { color: var(--text); }
         <tr><td>Google Firebase</td><td>Cuentas, inicio de sesión y base de datos de votos y propuestas</td></tr>
         <tr><td>Google Analytics 4</td><td>Estadísticas de uso del sitio</td></tr>
         <tr><td>Microsoft Clarity</td><td>Mapas de calor y grabaciones anónimas de sesión</td></tr>
+        <tr><td>Meta (Facebook e Instagram)</td><td>Medir publicaciones y anuncios, y mostrar anuncios de RapScore MX a quien ya visitó el sitio</td></tr>
         <tr><td>Formspree</td><td>Envío por correo de avisos de propuestas nuevas, de las sugerencias del buzón, de las opiniones del juego Batalla de Freestyle y de las solicitudes de este formulario</td></tr>
         <tr><td>GitHub Pages</td><td>Alojamiento del sitio</td></tr>
         <tr><td>Spotify</td><td>Reproductor oficial de los artistas, solo si tocas "Escuchar aquí"</td></tr>
@@ -141,9 +145,12 @@ footer .legal strong { color: var(--text); }
   </div>
 
   <h2>4. Cookies y almacenamiento del navegador</h2>
-  <p>Google Analytics y Microsoft Clarity usan cookies para distinguir visitas. Además, el sitio guarda en tu navegador cosas simples, como si ya viste el mensaje de bienvenida, para no repetírtelo.</p>
+  <p>Google Analytics, Microsoft Clarity y el pixel de Meta usan cookies para distinguir visitas. Además, el sitio guarda en tu navegador cosas simples, como si ya viste el mensaje de bienvenida, para no repetírtelo.</p>
   <p>El reproductor de Spotify <strong>solo se carga si tocas "Escuchar aquí"</strong> en la ficha de un artista. En ese momento Spotify puede usar sus propias cookies, según su <a href="https://www.spotify.com/mx/legal/privacy-policy/" target="_blank" rel="noopener">política de privacidad</a>. Los botones de YouTube y Spotify abren esas plataformas aparte.</p>
   <p>Puedes borrar o bloquear las cookies desde la configuración de tu navegador. Para que Google Analytics no te mida en ningún sitio, puedes instalar el <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">complemento de inhabilitación de Google Analytics</a>.</p>
+  <p id="meta"><strong>Apagar el pixel de Meta:</strong> toca el botón y este navegador deja de avisarle a Meta que nos visitas. Si borras los datos del navegador, hay que tocarlo otra vez. También respetamos la señal «Global Privacy Control» si tu navegador la manda.</p>
+  <p><button type="button" id="metaBtn">No compartir mis visitas con Meta</button> <span id="metaOk" role="status"></span></p>
+  <script>(function(){var b=document.getElementById("metaBtn"),o=document.getElementById("metaOk"),no=function(){try{return localStorage.getItem("rs_sin_meta")==="1"}catch(e){return false}};function p(){b.textContent=no()?"Volver a permitirlo":"No compartir mis visitas con Meta";o.textContent=no()?"Apagado en este navegador.":""}b.addEventListener("click",function(){try{if(no())localStorage.removeItem("rs_sin_meta");else localStorage.setItem("rs_sin_meta","1");p()}catch(e){o.textContent="Tu navegador no deja guardar esta opción. Bloquea las cookies de facebook.com desde su configuración."}});p()})();</script>
 
   <h2>5. Cuánto tiempo los guardamos</h2>
   <p>Los datos de tu cuenta se quedan mientras la tengas activa. Si pides borrarla, eliminamos tu correo y tu alias. Tus calificaciones pueden quedar dentro del promedio de cada artista, pero ya sin relación contigo. Las estadísticas de uso se guardan hasta 14 meses en Google Analytics.</p>
