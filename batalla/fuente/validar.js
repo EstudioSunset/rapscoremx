@@ -63,8 +63,13 @@ for (const [nom, lvl] of [['novato', C.novato], ['medio', C.medio], ['jefe', C.j
 
 // Casos de prueba del analizador
 const casos = [['canción', 'corazón', 'c'], ['calle', 'madre', 'a'], ['camino', 'destino', 'c'], ['vaso', 'bajo', 'a'],
-  ['casa', 'caza', 'c'], ['fuego', 'juego', 'c'], ['clásico', 'sábado', 'x'], ['corazón', 'razones', 'x'], ['que', 'fe', 'c'], ['día', 'vida', 'a'], ['bronca', 'concha', 'a'], ['noche', 'coche', 'c']];
+  ['casa', 'caza', 'c'], ['fuego', 'juego', 'c'], ['clásico', 'sábado', 'x'], ['corazón', 'razones', 'x'],
+  ['que', 'fe', 'c'], ['día', 'vida', 'a'], ['bronca', 'concha', 'a'], ['noche', 'coche', 'c'],
+  ['elegir', 'crujir', 'c'], ['protege', 'teje', 'c'], ['vergüenza', 'fuerza', 'a'], ['pingüino', 'destino', 'c']];
 for (const [a, b, t] of casos) { const r = R.classify(a, b); if (r !== t) err('TEST', `${a}/${b} esperaba ${t} y dio ${r}`); }
+if (R.analyze('corazón').stressType !== 'aguda' || R.analyze('calle').stressType !== 'llana' || R.analyze('clásico').stressType !== 'esdrújula') {
+  err('TEST', 'stressType incorrecto');
+}
 
 const puntos = l => l.reduce((s, v) => s + (v.ok ? (v.t === 'c' ? 1 : .5) : 0), 0);
 // Medio y Jefe: el 4.º verso de cada ronda es REMATE y vale doble (máximo del jugador: 15).

@@ -107,7 +107,7 @@
         {"w": "sala", "t": "c", "ok": true, "why": "llega mucha gente"},
         {"w": "pala", "t": "c", "ok": false, "why": "\"se llena la pala\" no tiene sentido"},
         {"w": "plaza", "t": "a", "ok": true, "why": "la plaza se llena; solo coinciden a-a"},
-        {"w": "papa", "t": "a", "ok": false, "why": "\"se llena la papa\" no tiene sentido"}
+        {"w": "lata", "t": "a", "ok": false, "why": "\"se llena la lata\" no tiene sentido"}
       ]
     },
     {
@@ -508,8 +508,8 @@
         ]
       },
       {
-        "id": "N37", "pie": "Mi verso cae duro, pesa una", "ref": "tonelada",
-        "verso": ["y tú en esta tarima no pesas ni una", ""],
+        "id": "N37", "pie": "Este verso mío pesa una", "ref": "tonelada",
+        "verso": ["y tú frente al micro no pesas ni una", ""],
         "ops": [
           {"w": "almohada", "t": "c", "ok": true, "why": "pesas poquito"},
           {"w": "pomada", "t": "c", "ok": false, "why": "\"pesas ni una pomada\" no tiene sentido"},
@@ -587,7 +587,7 @@
         {"w": "nada", "t": "c", "ok": true, "why": "te quedaste sin nada"},
         {"w": "almohada", "t": "c", "ok": false, "why": "\"no te queda almohada\" no tiene sentido"},
         {"w": "calma", "t": "a", "ok": true, "why": "ya estás nervioso; solo coinciden a-a"},
-        {"w": "papa", "t": "a", "ok": false, "why": "\"no te queda papa\" no tiene sentido"}
+        {"w": "rama", "t": "a", "ok": false, "why": "\"no te queda rama\" no tiene sentido"}
       ]
     },
     {
@@ -674,7 +674,7 @@
     ],
     [
       [
-        {"pie": "Te voy a dar una clase, te voy a", "ref": "enseñar", "verso": "que yo en esta plaza me voy a", "w": "planchar", "t": "c", "ok": false},
+        {"pie": "Te quiero dar cátedra, te quiero", "ref": "enseñar", "verso": "pero tú en la plaza te vas a", "w": "planchar", "t": "c", "ok": false},
         {"pie": "Mi rima es tan fina como un buen", "ref": "reloj", "verso": "y tú te quedas quieto mirando un", "w": "arroz", "t": "a", "ok": false},
         {"pie": "Esta batalla es mía, ya la tengo", "ref": "ganada", "verso": "y tú te vas a casa sin decir", "w": "nada", "t": "c", "ok": true},
         {"pie": "Yo nunca me rindo, yo nunca me", "ref": "canso", "verso": "y tú cuando rimas pareces un", "w": "ganso", "t": "c", "ok": true}
@@ -810,8 +810,8 @@
         ]
       },
       {
-        "id": "M19", "pie": "Hoy vengo a cobrar lo que me debe la", "ref": "calle",
-        "verso": ["y aquí en mi plaza no se me escapa ni un", ""],
+        "id": "M19", "pie": "Vengo a cobrar lo que me debe la", "ref": "calle",
+        "verso": ["y aquí no se me escapa ni un", ""],
         "ops": [
           {"w": "detalle", "t": "c", "ok": true, "why": "me fijo en todo"},
           {"w": "valle", "t": "c", "ok": false, "why": "\"escapa ni un valle\" no tiene sentido"},
@@ -837,6 +837,16 @@
           {"w": "manto", "t": "c", "ok": false, "why": "\"tumbo con mi manto\" no tiene sentido"},
           {"w": "brazo", "t": "a", "ok": true, "why": "te tumbo con fuerza; solo coinciden a-o"},
           {"w": "plato", "t": "a", "ok": false, "why": "\"tumbo con mi plato\" no tiene sentido"}
+        ]
+      },
+      {
+        "id": "M38", "pie": "Las barras que te tiro nacen de mi", "ref": "mente",
+        "verso": ["se nota en la", "quién improvisa de veras"],
+        "ops": [
+          {"w": "gente", "t": "c", "ok": true, "why": "rima interna en medio del verso: la gente nota quién improvisa"},
+          {"w": "fuente", "t": "c", "ok": false, "why": "\"se nota en la fuente\" no tiene sentido aquí"},
+          {"w": "plebe", "t": "a", "ok": true, "why": "rima interna asonante (e-e): en el norte la plebe es la banda"},
+          {"w": "leche", "t": "a", "ok": false, "why": "\"se nota en la leche\" no tiene sentido"}
         ]
       }
     ],
@@ -990,7 +1000,7 @@
           {"w": "aguanta", "t": "c", "ok": true, "why": "nadie te soporta, ni tu mamá"},
           {"w": "manta", "t": "c", "ok": false, "why": "\"ni tu madre te manta\" no existe"},
           {"w": "habla", "t": "a", "ok": true, "why": "ni tu mamá te dirige la palabra; solo coinciden a-a"},
-          {"w": "casa", "t": "a", "ok": false, "why": "\"ni tu madre te casa\" no tiene sentido"}
+          {"w": "rama", "t": "a", "ok": false, "why": "\"ni tu madre te rama\" no tiene sentido"}
         ]
       },
       {
@@ -1070,7 +1080,7 @@
           {"w": "nada", "t": "c", "ok": true, "why": "te quito todo"},
           {"w": "granada", "t": "c", "ok": false, "why": "\"te dejo sin granada\" no tiene sentido"},
           {"w": "calma", "t": "a", "ok": true, "why": "te pongo nervioso; solo coinciden a-a"},
-          {"w": "papa", "t": "a", "ok": false, "why": "\"te dejo sin papa\" no tiene sentido"}
+          {"w": "bata", "t": "a", "ok": false, "why": "\"te dejo sin bata\" no tiene sentido"}
         ]
       },
       {
@@ -1081,6 +1091,16 @@
           {"w": "vaso", "t": "c", "ok": false, "why": "\"con un buen vaso\" no tiene sentido"},
           {"w": "regaño", "t": "a", "ok": true, "why": "te vas regañado; solo coinciden a-o"},
           {"w": "garbanzo", "t": "a", "ok": false, "why": "\"con un buen garbanzo\" no tiene sentido"}
+        ]
+      },
+      {
+        "id": "M39", "pie": "Mi estilo tiene peso, tiene mucho", "ref": "porte",
+        "verso": ["no aguantas un", "en medio de mi tarima"],
+        "ops": [
+          {"w": "corte", "t": "c", "ok": true, "why": "rima interna: un corte es un remate seco que corta tu verso"},
+          {"w": "soporte", "t": "c", "ok": false, "why": "\"no aguantas un soporte\" no tiene sentido"},
+          {"w": "golpe", "t": "a", "ok": true, "why": "rima interna asonante (o-e): no aguantas un golpe"},
+          {"w": "sobre", "t": "a", "ok": false, "why": "\"no aguantas un sobre\" no tiene sentido"}
         ]
       }
     ]
@@ -1098,8 +1118,8 @@
         ]
       },
       {
-        "id": "J2", "pie": "Te subes a la tarima y te abuchea la", "ref": "tribuna",
-        "verso": ["tú no naciste pa' esto, te faltó la", ""],
+        "id": "J2", "pie": "Te subes al micro y te abuchea la", "ref": "tribuna",
+        "verso": ["tú no eres de esto, te faltó la", ""],
         "ops": [
           {"w": "fortuna", "t": "c", "ok": true, "why": "no tuviste la suerte de nacer con talento"},
           {"w": "aceituna", "t": "c", "ok": false, "why": "\"te faltó la aceituna\" no viene al caso"},
@@ -1138,13 +1158,13 @@
         ]
       },
       {
-        "id": "J14", "pie": "Te subes a la tarima con tu flow", "ref": "romántico",
-        "verso": ["y yo te contesto con un verso", ""],
+        "id": "J14", "pie": "Presumes que tu estilo es muy", "ref": "poético",
+        "verso": ["pero ese flow tan tieso suena", ""],
         "ops": [
-          {"w": "gigántico", "t": "c", "ok": true, "why": "mi verso es enorme"},
-          {"w": "atlántico", "t": "c", "ok": false, "why": "\"con un verso atlántico\" no tiene sentido"},
-          {"w": "drástico", "t": "a", "ok": true, "why": "mi verso es fuerte; solo coinciden a-i-o"},
-          {"w": "gástrico", "t": "a", "ok": false, "why": "\"con un verso gástrico\" no tiene sentido"}
+          {"w": "sintético", "t": "c", "ok": true, "why": "suena artificial, sin alma"},
+          {"w": "atlético", "t": "c", "ok": false, "why": "\"flow tan tieso suena atlético\" no tiene sentido"},
+          {"w": "idéntico", "t": "a", "ok": true, "why": "suena igual que los demás; en esdrújulas coinciden e-i-o"},
+          {"w": "céntrico", "t": "a", "ok": false, "why": "\"flow suena céntrico\" no tiene sentido"}
         ]
       },
       {
@@ -1205,6 +1225,16 @@
           {"w": "caricia", "t": "c", "ok": false, "why": "\"no eres ni caricia\" no tiene sentido"},
           {"w": "chispa", "t": "a", "ok": true, "why": "no tienes chispa; solo coinciden i-a"},
           {"w": "tripa", "t": "a", "ok": false, "why": "\"no eres ni tripa\" no tiene sentido"}
+        ]
+      },
+      {
+        "id": "J37", "pie": "Dibujo cada escena con un solo", "ref": "trazo",
+        "verso": ["te tiembla hasta el", "cuando agarras el micrófono"],
+        "ops": [
+          {"w": "brazo", "t": "c", "ok": true, "why": "rima interna: te tiembla el brazo de los nervios"},
+          {"w": "plazo", "t": "c", "ok": false, "why": "\"te tiembla hasta el plazo\" no tiene sentido"},
+          {"w": "labio", "t": "a", "ok": true, "why": "rima interna asonante (a-o): te tiembla el labio"},
+          {"w": "barco", "t": "a", "ok": false, "why": "\"te tiembla hasta el barco\" no tiene sentido"}
         ]
       }
     ],
@@ -1332,13 +1362,13 @@
     ],
     [
       {
-        "id": "J9", "pie": "Yo rimo con el alma y rimo con", "ref": "conciencia",
-        "verso": ["y tú con esas barras le faltas el respeto a la", ""],
+        "id": "J9", "pie": "Yo rimo con el alma y con", "ref": "conciencia",
+        "verso": ["y tú con esas barras ofendes a la", ""],
         "ops": [
-          {"w": "audiencia", "t": "c", "ok": true, "why": "tus barras son una falta de respeto para el público"},
-          {"w": "decadencia", "t": "c", "ok": false, "why": "\"le faltas el respeto a la decadencia\" no tiene sentido"},
-          {"w": "escena", "t": "a", "ok": true, "why": "le faltas el respeto a la escena del rap; solo coinciden e-a"},
-          {"w": "cerveza", "t": "a", "ok": false, "why": "\"le faltas el respeto a la cerveza\" no viene al caso"}
+          {"w": "audiencia", "t": "c", "ok": true, "why": "tus barras ofenden al público"},
+          {"w": "decadencia", "t": "c", "ok": false, "why": "\"ofendes a la decadencia\" no tiene sentido"},
+          {"w": "escena", "t": "a", "ok": true, "why": "ofendes a la escena del rap; solo coinciden e-a"},
+          {"w": "cerveza", "t": "a", "ok": false, "why": "\"ofendes a la cerveza\" no viene al caso"}
         ]
       },
       {
@@ -1449,6 +1479,16 @@
           {"w": "nido", "t": "c", "ok": false, "why": "\"queda en el nido\" no tiene sentido"},
           {"w": "piso", "t": "a", "ok": true, "why": "tu nombre se queda abajo; solo coinciden i-o"},
           {"w": "higo", "t": "a", "ok": false, "why": "\"queda en el higo\" no tiene sentido"}
+        ]
+      },
+      {
+        "id": "J38", "pie": "Yo tengo el diccionario, yo tengo la", "ref": "clave",
+        "verso": ["me subo a la", "y la pongo a reventar"],
+        "ops": [
+          {"w": "nave", "t": "c", "ok": true, "why": "rima interna: subirse a la nave es tomar el mando del beat"},
+          {"w": "llave", "t": "c", "ok": false, "why": "\"me subo a la llave\" no tiene sentido"},
+          {"w": "calle", "t": "a", "ok": true, "why": "rima interna asonante (a-e): me subo a la calle"},
+          {"w": "tarde", "t": "a", "ok": false, "why": "\"me subo a la tarde\" no tiene sentido"}
         ]
       }
     ]
@@ -1571,7 +1611,7 @@
       ],
       [
         {"pie": "Mi rima te deja sin", "ref": "aliento", "verso": "y yo te gané desde el", "w": "comienzo", "t": "a", "ok": true},
-        {"pie": "Te tiembla la voz y te tiemblan los", "ref": "dientes", "verso": "y tú en esta plaza pareces", "w": "serpientes", "t": "c", "ok": false},
+        {"pie": "Te tiembla la voz y te tiemblan los", "ref": "dientes", "verso": "y tú en esta plaza pintas", "w": "puentes", "t": "c", "ok": false},
         {"pie": "Yo vengo del barrio y traigo la", "ref": "calle", "verso": "y a mí no se me escapa ningún", "w": "detalle", "t": "c", "ok": true},
         {"pie": "Esta es mi plaza y aquí soy", "ref": "eterno", "verso": "y a ti te mando directo al", "w": "infierno", "t": "c", "ok": true}
       ]

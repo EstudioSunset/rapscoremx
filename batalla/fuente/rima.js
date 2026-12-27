@@ -49,13 +49,17 @@
     const vowels = [plain(w[pos])].concat(g.slice(t + 1).map(vowelOf));
     const vowelPos = [pos].concat(g.slice(t + 1).map(grp =>
       grp.find(i => ACC.includes(w[i])) ?? grp.find(i => STRONG.includes(w[i])) ?? grp[grp.length - 1]));
-    return { word: w, tonic: pos, stress: g.length - 1 - t, tail: w.slice(pos), sound: sound(w.slice(pos)), vowels, vowelPos };
+    const stress = g.length - 1 - t;
+    const stressType = stress === 0 ? 'aguda' : stress === 1 ? 'llana' : 'esdrújula';
+    return { word: w, tonic: pos, stress, stressType, tail: w.slice(pos), sound: sound(w.slice(pos)), vowels, vowelPos };
   }
 
   function sound(s) {
+    s = String(s).toLowerCase().normalize('NFC');
+    s = s.replace(/ch/g, 'ʧ').replace(/qu(?=[eiéí])/g, 'k').replace(/gu(?=[eiéí])/g, 'G').replace(/gü/g, 'Gu');
     s = s.split('').map(plain).join('');
-    s = s.replace(/ch/g, 'ʧ').replace(/qu/g, 'k').replace(/gu(?=[ei])/g, 'g').replace(/c(?=[ei])/g, 's').replace(/z/g, 's')
-      .replace(/c/g, 'k').replace(/ll/g, 'y').replace(/v/g, 'b').replace(/h/g, '').replace(/x/g, 'ks').replace(/y$/, 'i');
+    s = s.replace(/g(?=[ei])/g, 'j').replace(/G/g, 'g').replace(/c(?=[ei])/g, 's').replace(/z/g, 's')
+      .replace(/c/g, 'k').replace(/q/g, 'k').replace(/ll/g, 'y').replace(/v/g, 'b').replace(/h/g, '').replace(/x/g, 'ks').replace(/y$/, 'i');
     return s;
   }
 

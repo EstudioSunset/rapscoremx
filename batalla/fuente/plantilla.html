@@ -4,17 +4,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;600;700;800;900&display=swap">
 <style>
-/* Una columna de celular: marcador arriba, tarima con personajes, tarjeta del verso y opciones al alcance del pulgar. Un solo look oscuro de batalla, a propósito. */
+/* Diseño responsivo: ágil al pulgar en celular y arena completa en computadora. */
 :root {
   --bg: #0A0A0A;
   --panel: #161514;
   --panel-2: #23211F;
   --ink: #F2EDE4;
-  --ink-2: #A8A29A;
-  --ink-3: #6B665F;
+  --ink-2: #B4AEA6;
+  --ink-3: #7A746C;
   --ref: #FF3C00;
   --slot: #FFCC00;
   --gold: #FFC21A;
+  --ok: #00E676;
   --err: #E11D2E;
   --line: #000000;
   --f-display: "Bebas Neue", "Oswald", Impact, "Arial Narrow", sans-serif;
@@ -23,7 +24,10 @@
 }
 html, body { height: 100%; }
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(80% 55% at 50% 0%, rgba(255, 60, 0, .09), transparent 65%),
+    radial-gradient(60% 50% at 85% 90%, rgba(255, 204, 0, .05), transparent 60%),
+    var(--bg);
   color: var(--ink);
   font-family: var(--f-body);
   overflow: hidden;
@@ -31,17 +35,36 @@ body {
 }
 button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
 button:focus-visible { outline: 3px solid var(--slot); outline-offset: 3px; }
+
 .app {
   height: 100%;
-  max-width: 480px;
+  max-width: 520px;
   margin: 0 auto;
   position: relative;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
   box-sizing: border-box;
 }
 .screen { height: 100%; display: flex; flex-direction: column; }
-.scroll { overflow-y: auto; padding-block: 18px 28px; gap: 18px; }
+.scroll { overflow-y: auto; padding-block: 14px 30px; gap: 16px; scrollbar-width: thin; }
+
+/* ---------- barra superior del sitio ---------- */
+.sitio-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: 10px; border-bottom: 1px solid #23211F;
+}
+.sitio-top { display: inline-flex; align-items: center; }
+.sitio-top img { height: 28px; width: auto; display: block; }
+.sitio-nav { display: none; gap: 16px; align-items: center; }
+.sitio-nav a {
+  color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase; transition: color .15s;
+}
+.sitio-nav a:hover { color: var(--slot); }
+.sitio-back {
+  color: var(--ink-2); text-decoration: none; font-size: 12.5px; font-weight: 700;
+  border: 1px solid #2e2b28; border-radius: 999px; padding: 5px 11px;
+}
 
 /* ---------- piezas comunes ---------- */
 .btn {
@@ -50,14 +73,15 @@ button:focus-visible { outline: 3px solid var(--slot); outline-offset: 3px; }
   background: var(--slot);
   color: #111;
   font-family: var(--f-display);
-  font-size: 28px;
+  font-size: 27px;
   letter-spacing: .04em;
-  padding: 12px 18px 8px;
+  padding: 11px 18px 8px;
   box-shadow: 0 5px 0 var(--line);
-  transition: transform .06s;
+  transition: transform .06s, filter .15s;
 }
-.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
-.btn.sec { background: var(--panel-2); color: var(--ink); font-size: 22px; }
+.btn:hover:not(:disabled) { filter: brightness(1.06); }
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+.btn.sec { background: var(--panel-2); color: var(--ink); font-size: 21px; }
 .icon { width: 1em; height: 1em; flex: none; }
 .tag {
   font-family: var(--f-display); font-size: 18px; letter-spacing: .06em;
@@ -66,77 +90,168 @@ button:focus-visible { outline: 3px solid var(--slot); outline-offset: 3px; }
 }
 
 /* ---------- menú ---------- */
-.logo { text-align: center; padding-top: 6px; }
+.logo { text-align: center; padding-top: 2px; }
 .logo h1 {
   margin: 0; font-family: var(--f-display); font-weight: 400;
-  font-size: clamp(54px, 17vw, 76px); line-height: .86; letter-spacing: .01em;
+  font-size: clamp(48px, 14vw, 72px); line-height: .88; letter-spacing: .01em;
   text-wrap: balance;
 }
-.logo h1 span { color: var(--slot); display: block; }
-.logo p { margin: 10px auto 0; color: var(--ink-2); font-size: 15px; line-height: 1.45; max-width: 30ch; }
+.logo h1 span { color: var(--slot); display: inline; }
+.logo p { margin: 8px auto 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.45; max-width: 44ch; }
+
+.carrera {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  background: var(--panel); border: 3px solid var(--line); border-radius: 14px;
+  padding: 10px 12px; box-shadow: 0 4px 0 var(--line);
+}
+.car-item { display: grid; gap: 2px; text-align: center; }
+.car-item small { font-size: 11px; color: var(--ink-3); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.car-item b { font-family: var(--f-display); font-weight: 400; font-size: 22px; line-height: 1.05; color: var(--ink); }
+.car-item.rango b { color: var(--slot); }
+
+.menu-grid { display: grid; gap: 16px; }
+.menu-col-main, .menu-col-side { display: grid; gap: 14px; align-content: start; }
+
+/* Tarjeta destacada: Reto del día */
+.reto-card {
+  position: relative; overflow: hidden; text-align: left; width: 100%;
+  border: 3px solid var(--slot); border-radius: 14px;
+  background: linear-gradient(125deg, #2b1d04 0%, #1a1510 55%, #2b0f06 100%);
+  padding: 14px 16px; box-shadow: 0 5px 0 var(--line);
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+  transition: transform .08s, border-color .15s;
+}
+.reto-card:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+.reto-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--f-display); font-size: 15px; letter-spacing: .06em;
+  background: var(--ref); color: #fff; padding: 2px 8px 0; border-radius: 4px;
+  margin-bottom: 4px;
+}
+.reto-card b { display: block; font-family: var(--f-display); font-weight: 400; font-size: 28px; line-height: 1; color: var(--slot); }
+.reto-card small { display: block; margin-top: 4px; color: var(--ink-2); font-size: 13px; line-height: 1.35; }
+.reto-go {
+  font-family: var(--f-display); font-size: 22px; letter-spacing: .04em;
+  background: var(--slot); color: #111; border: 2px solid var(--line); border-radius: 10px;
+  padding: 8px 14px 5px; white-space: nowrap;
+}
+
 .niveles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .nivel {
   position: relative; overflow: hidden; text-align: left;
   border: 3px solid var(--line); border-radius: 14px; background: var(--panel);
-  box-shadow: 0 5px 0 var(--line); padding: 0; min-height: 190px;
+  box-shadow: 0 5px 0 var(--line); padding: 0; min-height: 178px;
   display: flex; flex-direction: column; justify-content: flex-end;
+  transition: transform .08s, border-color .15s;
 }
+.nivel:hover:not(:disabled) { border-color: #4a453f; }
 .nivel:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
-.nivel img { position: absolute; inset: 6px 0 auto; height: 128px; width: 100%; object-fit: contain; object-position: center bottom; }
-.nivel .pie-n { position: relative; background: linear-gradient(transparent, var(--panel) 30%); padding: 34px 12px 10px; }
-.nivel b { font-family: var(--f-display); font-weight: 400; font-size: 26px; letter-spacing: .03em; display: block; line-height: 1; }
-.nivel small { color: var(--ink-2); font-size: 12.5px; display: block; margin-top: 3px; }
+.nivel img { position: absolute; inset: 6px 0 auto; height: 118px; width: 100%; object-fit: contain; object-position: center bottom; }
+.nivel .pie-n { position: relative; background: linear-gradient(transparent, var(--panel) 32%); padding: 32px 12px 10px; }
+.nivel b { font-family: var(--f-display); font-weight: 400; font-size: 25px; letter-spacing: .03em; display: block; line-height: 1; }
+.nivel small { color: var(--ink-2); font-size: 12.5px; display: block; margin-top: 3px; line-height: 1.3; }
 .nivel .stars { margin-top: 6px; }
 .nivel:disabled { cursor: default; }
 .nivel:disabled img { filter: grayscale(1) brightness(.45); }
 .nivel:disabled b { color: var(--ink-3); }
-.lock { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; color: var(--ink-2); }
+.lock { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; color: var(--ink-2); }
 .nivel.p1 { background: radial-gradient(120% 80% at 50% 0%, #3a2a10, var(--panel) 70%); }
 .nivel.p2 { background: radial-gradient(120% 80% at 50% 0%, #2a1a44, var(--panel) 70%); }
 .nivel.p4 { background: radial-gradient(120% 80% at 50% 0%, #10343a, var(--panel) 70%); }
 .nivel.p5 { background: radial-gradient(120% 80% at 50% 0%, #4a1010, var(--panel) 70%); }
+.nivel.p6 { background: radial-gradient(120% 80% at 50% 0%, #421226, var(--panel) 70%); }
+.nivel.p3 { background: radial-gradient(90% 120% at 85% 100%, #10342a, var(--panel) 70%); }
+.nivel.ancho { grid-column: 1 / -1; min-height: 126px; }
+.nivel.ancho img { inset: 8px 6px auto auto; width: 38%; height: 112px; object-position: right bottom; }
+.nivel.ancho .pie-n { background: none; padding: 14px 12px 12px; max-width: 64%; }
+.nivel.ancho small { font-size: 13px; line-height: 1.35; margin-top: 4px; }
+.surv-rec { display: inline-block; margin-top: 5px; font-family: var(--f-display); font-size: 16px; letter-spacing: .04em; color: var(--slot); }
 .lock-w[hidden] { display: none; }
-.regla b { color: var(--ink); }
-.remate-tag { align-self: flex-start; font-family: var(--f-display); font-size: 20px; letter-spacing: .05em; background: var(--ref); color: #fff; padding: 2px 10px 0; border-radius: 6px; transform: rotate(-2deg); box-shadow: 0 3px 0 var(--line); }
-.comodin { align-self: center; border: 3px dashed var(--gold); background: rgba(255,194,26,.08); color: var(--gold); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
-.comodin svg { width: 20px; height: 20px; }
-.op.tachada { opacity: .28; text-decoration: line-through; text-decoration-thickness: 3px; }
-.cta-votar { border: 3px solid var(--line); border-radius: 14px; background: linear-gradient(135deg, #2a1300, var(--panel) 70%); padding: 14px; display: grid; gap: 6px; text-decoration: none; color: var(--ink); }
-.cta-votar b { font-family: var(--f-display); font-weight: 400; font-size: 26px; letter-spacing: .03em; color: var(--slot); }
-.cta-votar span { color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
+
 .stars { display: flex; gap: 3px; }
-.stars svg { width: 18px; height: 18px; }
-.reglas { border: 3px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px; display: grid; gap: 10px; }
+.stars svg { width: 17px; height: 17px; }
+
+.beats {
+  border: 3px solid var(--line); border-radius: 14px; background: var(--panel);
+  padding: 12px 14px; display: grid; gap: 10px; box-shadow: 0 4px 0 var(--line);
+}
+.beats-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.beats h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 24px; letter-spacing: .05em; }
+.beat-lista { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.beat {
+  flex: none; scroll-snap-align: start; text-align: left; min-width: 128px; max-width: 158px;
+  border: 2px solid #2e2b28; border-radius: 10px; background: var(--panel-2); padding: 9px 11px 8px;
+  display: grid; gap: 3px; transition: border-color .15s, background .15s;
+}
+.beat b { font-family: var(--f-display); font-weight: 400; font-size: 20px; line-height: 1; letter-spacing: .02em; }
+.beat small { color: var(--ink-2); font-size: 11.5px; line-height: 1.3; }
+.beat .casa { justify-self: start; font-family: var(--f-display); font-size: 12px; letter-spacing: .06em; background: var(--slot); color: #111; padding: 2px 6px 0; border-radius: 3px; }
+.beat .bpm { font-variant-numeric: tabular-nums; }
+.beat[aria-checked="true"] { border-color: var(--slot); background: #26200c; }
+.beat[aria-checked="true"] b { color: var(--slot); }
+.beat-nota { margin: 0; color: var(--ink-3); font-size: 12px; line-height: 1.4; }
+
+.reglas { border: 3px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px; display: grid; gap: 9px; box-shadow: 0 4px 0 var(--line); }
 .reglas h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 22px; letter-spacing: .05em; color: var(--ink-2); }
-.regla { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; font-size: 14.5px; line-height: 1.35; }
-.regla .icon { width: 30px; height: 30px; }
-.regla em { font-style: normal; font-family: var(--f-display); font-size: 24px; font-variant-numeric: tabular-nums; }
+.regla { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
+.regla b { color: var(--ink); }
+.regla .icon { width: 28px; height: 28px; }
+.regla em { font-style: normal; font-family: var(--f-display); font-size: 22px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.atajos-nota {
+  display: none; font-size: 12px; color: var(--ink-3); border-top: 1px solid #262421; padding-top: 8px; line-height: 1.5;
+}
+.atajos-nota kbd {
+  display: inline-block; background: var(--panel-2); border: 1px solid #444; border-radius: 4px;
+  padding: 1px 5px; font-family: var(--f-body); font-size: 11px; font-weight: 700; color: var(--ink);
+}
 .menu-pie { display: flex; justify-content: space-between; align-items: center; color: var(--ink-3); font-size: 13px; gap: 12px; }
-.chip-btn { border: 2px solid #333; background: transparent; border-radius: 999px; padding: 6px 12px; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.chip-btn { border: 2px solid #3a3734; background: var(--panel-2); border-radius: 999px; padding: 6px 12px; color: var(--ink); font-size: 12.5px; font-weight: 700; }
+.chip-btn:hover { border-color: var(--slot); }
+.menu-legal { text-align: center; color: var(--ink-3); font-size: 12.5px; line-height: 1.5; padding-top: 4px; }
+.menu-legal a { color: var(--ink-2); text-decoration: none; }
+.menu-legal a:hover { color: var(--slot); text-decoration: underline; }
 
 /* ---------- juego ---------- */
 .top {
-  display: grid; grid-template-columns: 44px auto 1fr; align-items: center; gap: 10px;
+  display: grid; grid-template-columns: 44px 44px auto 1fr; align-items: center; gap: 8px;
   padding-top: 10px; flex: none;
 }
-.icon-btn { width: 44px; height: 40px; border: 3px solid var(--line); border-radius: 10px; background: var(--panel-2); display: grid; place-items: center; }
-.icon-btn svg { width: 20px; height: 20px; }
-.ronda-tag { font-family: var(--f-display); font-size: 22px; background: var(--ink); color: #111; padding: 2px 9px 0; border-radius: 6px; transform: rotate(-2deg); }
-.marcador { justify-self: end; font-family: var(--f-display); font-size: 25px; letter-spacing: .03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.icon-btn { width: 42px; height: 38px; border: 3px solid var(--line); border-radius: 10px; background: var(--panel-2); display: grid; place-items: center; font-size: 16px; }
+.icon-btn svg { width: 19px; height: 19px; }
+.ronda-tag { font-family: var(--f-display); font-size: 21px; background: var(--ink); color: #111; padding: 2px 9px 0; border-radius: 6px; transform: rotate(-2deg); white-space: nowrap; }
+.marcador { justify-self: end; font-family: var(--f-display); font-size: 24px; letter-spacing: .03em; font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
 .marcador .yo { color: var(--slot); }
-.marcador .sep { color: var(--ink-3); padding: 0 4px; }
+.marcador .sep { color: var(--ink-3); padding: 0 2px; }
+.vidas { font-size: 16px; letter-spacing: 2px; margin-right: 4px; }
+
+.hype-fila { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 8px; flex: none; }
+.hype-txt { font-family: var(--f-display); font-size: 15px; letter-spacing: .08em; color: var(--ink-2); }
+.hype-barra { height: 10px; border: 2px solid var(--line); border-radius: 999px; background: #1d1b19; overflow: hidden; }
+.hype-barra i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ffcc00, #ff3c00); transition: width .45s cubic-bezier(.2,1.4,.4,1); }
+.racha { font-family: var(--f-display); font-size: 18px; letter-spacing: .04em; color: var(--ink-3); min-width: 82px; text-align: right; font-variant-numeric: tabular-nums; }
+.racha.viva { color: var(--slot); }
+.racha.fuego { color: var(--ref); animation: late .5s ease-in-out infinite alternate; }
+@keyframes late { to { transform: scale(1.12); } }
+.sin-hype .hype-fila, .sin-hype .publico { display: none; }
+
+.arena {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+  margin-top: 6px;
+}
 
 .tarima {
-  position: relative; flex: none; height: clamp(120px, 24vh, 210px); margin-top: 6px;
+  position: relative; flex: none; height: clamp(114px, 22vh, 195px);
   background:
     radial-gradient(60% 70% at 22% 100%, rgba(255,60,0,.22), transparent 70%),
     radial-gradient(60% 70% at 78% 100%, rgba(90,60,200,.25), transparent 70%),
     radial-gradient(90% 60% at 50% 0%, rgba(255,204,0,.08), transparent 70%);
   border-bottom: 3px solid var(--line);
   transition: height .35s ease;
+  overflow: hidden;
 }
-.tarima::after { content: ""; position: absolute; inset: auto -16px 0; height: 10px; background: linear-gradient(transparent, rgba(0,0,0,.6)); }
-.pj { position: absolute; bottom: 0; height: 100%; transition: transform .3s ease, opacity .3s; }
+.tarima::after { content: ""; position: absolute; inset: auto 0 0; height: 10px; background: linear-gradient(transparent, rgba(0,0,0,.6)); }
+.pj { position: absolute; bottom: 0; height: 100%; transition: transform .3s ease, opacity .3s; z-index: 1; }
 .pj img { height: 100%; width: auto; display: block; }
 .pj.yo { left: 2%; }
 .pj.riv { right: 2%; }
@@ -144,30 +259,73 @@ button:focus-visible { outline: 3px solid var(--slot); outline-offset: 3px; }
 @keyframes bump { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-4px) scale(1.03); } 100% { transform: none; } }
 .vs {
   position: absolute; left: 50%; top: 42%; translate: -50% -50%;
-  width: 64px; height: 64px; display: grid; place-items: center;
-  background: var(--slot); color: #111; font-family: var(--f-display); font-size: 30px; line-height: 1;
+  width: 60px; height: 60px; display: grid; place-items: center;
+  background: var(--slot); color: #111; font-family: var(--f-display); font-size: 28px; line-height: 1;
   clip-path: polygon(50% 0%, 61% 30%, 95% 20%, 72% 46%, 100% 62%, 66% 66%, 72% 100%, 50% 76%, 26% 98%, 32% 66%, 0% 64%, 28% 46%, 6% 18%, 40% 30%);
-  transition: scale .1s;
+  transition: scale .1s; z-index: 2;
 }
 .solo .vs, .solo .pj.riv { display: none; }
 .solo .pj.yo { left: 50%; translate: -50% 0; }
-.turno-rival .tarima { height: clamp(150px, 30vh, 250px); }
+.turno-rival .tarima { height: clamp(142px, 28vh, 235px); }
 .turno-rival .pj.riv { transform: scale(1.08); transform-origin: bottom right; }
 .turno-rival .pj.yo { opacity: .55; }
 .pulso .vs { scale: 1.12; }
 
+.publico { position: absolute; inset: auto 0 0; height: 46%; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 2%; pointer-events: none; z-index: 0; }
+.publico i { position: relative; width: 5.2%; height: var(--h); background: #1c1917; border-radius: 40% 40% 0 0; transform-origin: bottom; }
+.publico i::before { content: ""; position: absolute; left: 50%; top: -42%; width: 78%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: #1c1917; }
+.publico i.mano::after { content: ""; position: absolute; top: -78%; right: -18%; width: 22%; height: 70%; border-radius: 4px; background: #1c1917; rotate: 16deg; opacity: 0; transition: opacity .15s; }
+.publico.brinca i { animation: brinca .42s ease-out var(--d) 2; }
+.publico.brinca i.mano::after, .en-llamas .publico i.mano::after { opacity: 1; }
+.en-llamas .publico i { animation: brinca .5s ease-in-out var(--d) infinite alternate; }
+@keyframes brinca { 50% { transform: translateY(-16%); } }
+.en-llamas .tarima { background:
+    radial-gradient(70% 80% at 50% 100%, rgba(255,60,0,.45), transparent 70%),
+    radial-gradient(60% 70% at 78% 100%, rgba(90,60,200,.25), transparent 70%),
+    radial-gradient(90% 60% at 50% 0%, rgba(255,204,0,.14), transparent 70%); }
+.grito { position: absolute; left: 50%; top: 10%; z-index: 4; translate: -50% 0; pointer-events: none; white-space: nowrap;
+  font-family: var(--f-display); font-size: clamp(32px, 10vw, 52px); letter-spacing: .03em; line-height: 1;
+  color: var(--slot); -webkit-text-stroke: 2px #000; paint-order: stroke fill; text-shadow: 0 4px 0 #000; }
+.grito.k-f, .grito.k-t { color: #ff6b78; }
+.grito.k-riv { color: #c9b8ff; font-size: clamp(26px, 8vw, 40px); }
+.grito.sale { animation: grito 1.25s cubic-bezier(.2,1.5,.4,1) forwards; }
+@keyframes grito { 0% { opacity: 0; transform: scale(.4) rotate(-8deg); } 18% { opacity: 1; transform: scale(1.12) rotate(-4deg); } 30% { transform: scale(1) rotate(-4deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-18px) rotate(-4deg); } }
+.temblor { animation: temblor .38s linear; }
+@keyframes temblor { 20% { transform: translate(-5px, 2px); } 40% { transform: translate(5px, -2px); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(3px, 0); } }
+.globo { position: absolute; top: 6%; z-index: 5; max-width: 64%; pointer-events: none;
+  background: var(--ink); color: #111; font-weight: 800; font-size: 14px; line-height: 1.25;
+  padding: 7px 10px; border: 3px solid var(--line); border-radius: 12px; box-shadow: 0 3px 0 var(--line);
+  animation: globo .25s cubic-bezier(.2,1.6,.4,1); }
+.globo.riv { right: 4%; border-bottom-right-radius: 2px; }
+.globo.yo { left: 4%; border-bottom-left-radius: 2px; }
+.globo.fuera { opacity: 0; transition: opacity .25s; }
+@keyframes globo { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
+
 .tarjeta {
-  position: relative; margin-top: 12px; flex: 1 1 auto; min-height: 0;
-  display: flex; flex-direction: column; gap: 12px;
+  position: relative; margin-top: 10px; flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column; gap: 10px;
   background: var(--panel); border: 3px solid var(--line); border-radius: 16px;
-  box-shadow: 0 6px 0 var(--line); padding: 16px 16px 14px;
+  box-shadow: 0 6px 0 var(--line); padding: 14px 15px 14px;
 }
+.card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.remate-tag { font-family: var(--f-display); font-size: 19px; letter-spacing: .05em; background: var(--ref); color: #fff; padding: 2px 10px 0; border-radius: 6px; transform: rotate(-1.5deg); box-shadow: 0 3px 0 var(--line); }
+.rima-meta {
+  font-size: 11.5px; font-weight: 700; letter-spacing: .03em; color: var(--ink-2);
+  background: var(--panel-2); border: 1px solid #35322e; border-radius: 999px; padding: 3px 10px;
+}
+.rima-meta b { color: var(--slot); }
+.fuego-tag {
+  font-family: var(--f-display); font-size: 17px; letter-spacing: .05em;
+  background: #3a1400; color: var(--slot); border: 1px solid var(--ref);
+  padding: 2px 8px 0; border-radius: 6px;
+}
+
 .pie { margin: 0; color: var(--ink-2); font-size: 16px; font-weight: 600; line-height: 1.35; }
 .refw { color: var(--ref); font-weight: 900; letter-spacing: .02em; }
 .refw u { text-decoration: none; border-bottom: 3px solid var(--ref); padding-bottom: 1px; }
-.verso { margin: 0; font-weight: 800; font-size: clamp(23px, 6.6vw, 30px); line-height: 1.25; text-wrap: balance; }
+.verso { margin: 0; font-weight: 800; font-size: clamp(21px, 6vw, 29px); line-height: 1.25; text-wrap: balance; }
 .hueco {
-  display: inline-block; min-width: 4.4em; height: 1.18em; vertical-align: -0.2em;
+  display: inline-block; min-width: 4.2em; height: 1.18em; vertical-align: -0.2em;
   border: 3px dashed var(--slot); border-radius: 9px; box-sizing: border-box;
   background: rgba(255,204,0,.07); transition: transform .08s;
 }
@@ -176,15 +334,20 @@ button:focus-visible { outline: 3px solid var(--slot); outline-offset: 3px; }
 .lleno.k-c { border-color: var(--gold); box-shadow: 0 0 18px rgba(255,194,26,.45); }
 .lleno.k-a { border-color: var(--ink); }
 .lleno.k-f { border-color: var(--err); color: var(--err); text-decoration: line-through; text-decoration-thickness: 3px; }
-.lleno.k-t { border-color: var(--ink-3); color: var(--ink-3); min-width: 4.4em; }
+.lleno.k-t { border-color: var(--ink-3); color: var(--ink-3); min-width: 4.2em; }
 @keyframes cae { from { transform: translateY(-14px) scale(1.25); opacity: .2; } to { transform: none; opacity: 1; } }
 mark { background: none; color: inherit; }
 mark.m-c { color: var(--gold); text-decoration: underline 3px; text-underline-offset: 4px; }
 mark.m-a { color: var(--ink); background: rgba(242,237,228,.18); border-radius: 3px; text-decoration: underline 3px; text-underline-offset: 4px; }
 .refw mark.m-c { color: var(--gold); }
 
-.puntos { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-.puntos i { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); transition: background .15s, transform .15s; }
+/* Temporizador visual: barra fluida + puntos de compás */
+.tempo-wrap { display: grid; gap: 6px; }
+.tempo-bar { height: 5px; border-radius: 999px; background: #262320; overflow: hidden; }
+.tempo-bar i { display: block; height: 100%; width: 100%; background: var(--slot); transform-origin: left; transition: background .2s; }
+.tempo-bar.peligro i { background: var(--err); }
+.puntos { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
+.puntos i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); transition: background .15s, transform .15s; }
 .puntos i.rojo { background: var(--err); }
 .puntos i.off { background: #2c2a28; }
 .puntos i.rojo.off { background: #3a1216; }
@@ -192,50 +355,76 @@ mark.m-a { color: var(--ink); background: rgba(242,237,228,.18); border-radius: 
 
 .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
 .op {
-  min-height: 60px; border: 3px solid var(--line); border-radius: 12px; background: var(--panel-2);
-  font-weight: 800; font-size: clamp(19px, 5.4vw, 22px); box-shadow: 0 4px 0 var(--line), inset 0 0 0 1px #3a3734;
-  transition: transform .06s, border-color .15s, opacity .2s;
+  position: relative;
+  min-height: 58px; border: 3px solid var(--line); border-radius: 12px; background: var(--panel-2);
+  font-weight: 800; font-size: clamp(18px, 4.8vw, 22px); box-shadow: 0 4px 0 var(--line), inset 0 0 0 1px #3a3734;
+  transition: transform .06s, border-color .15s, opacity .2s, background .15s;
+  padding: 6px 10px;
 }
+.op:hover:not(:disabled) { border-color: var(--slot); background: #2c2824; }
 .op:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--line), inset 0 0 0 1px #3a3734; }
 .op:disabled { cursor: default; }
+.op-k {
+  display: none; position: absolute; left: 8px; top: 6px;
+  font-size: 11px; font-weight: 800; color: var(--ink-3);
+  border: 1px solid #444; border-radius: 4px; padding: 0 4px; line-height: 1.3;
+}
 .opciones.cerrado .op { opacity: .45; }
 .opciones.cerrado .op.elegida { opacity: 1; }
 .op.elegida.k-c { border-color: var(--gold); color: var(--gold); }
 .op.elegida.k-a { border-color: var(--ink); }
 .op.elegida.k-f { border-color: var(--err); color: var(--err); text-decoration: line-through; }
 .op.mejor { opacity: 1 !important; border-color: var(--gold); border-style: dashed; }
+.op.tachada { opacity: .26; text-decoration: line-through; text-decoration-thickness: 3px; }
+
+.comodin { align-self: center; border: 3px dashed var(--gold); background: rgba(255,194,26,.08); color: var(--gold); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 13.5px; display: inline-flex; gap: 6px; align-items: center; }
+.comodin:hover { background: rgba(255,194,26,.16); }
+.comodin svg { width: 19px; height: 19px; }
 
 .cinta {
-  align-self: center; margin: 4px 0 2px;
+  align-self: center; margin: 2px 0;
   display: flex; align-items: center; gap: 8px; white-space: nowrap;
-  font-family: var(--f-display); font-size: 28px; letter-spacing: .04em; line-height: 1;
-  padding: 7px 14px 4px; border: 3px solid var(--line); border-radius: 6px;
-  box-shadow: 0 4px 0 var(--line); transform: rotate(-3deg);
+  font-family: var(--f-display); font-size: 26px; letter-spacing: .04em; line-height: 1;
+  padding: 6px 14px 4px; border: 3px solid var(--line); border-radius: 6px;
+  box-shadow: 0 4px 0 var(--line); transform: rotate(-2.5deg);
   animation: pega .3s cubic-bezier(.2,1.6,.4,1);
 }
-.cinta .icon { width: 26px; height: 26px; margin-top: -3px; }
+.cinta .icon { width: 24px; height: 24px; margin-top: -3px; }
 .cinta.k-c { background: var(--gold); color: #111; }
 .cinta.k-a { background: var(--ink); color: #111; }
 .cinta.k-f { background: var(--err); color: #fff; }
 .cinta.k-t { background: #3a3734; color: var(--ink); }
-@keyframes pega { from { transform: rotate(-3deg) scale(1.6); opacity: 0; } to { transform: rotate(-3deg) scale(1); opacity: 1; } }
+.al-compas {
+  align-self: center; font-family: var(--f-display); font-size: 18px; letter-spacing: .05em;
+  color: var(--ok);
+}
+@keyframes pega { from { transform: rotate(-2.5deg) scale(1.55); opacity: 0; } to { transform: rotate(-2.5deg) scale(1); opacity: 1; } }
 
-.explica { background: var(--panel-2); border-radius: 10px; padding: 10px 12px; font-size: 15px; line-height: 1.45; display: grid; gap: 10px; }
+.explica { background: var(--panel-2); border-radius: 10px; padding: 11px 13px; font-size: 15px; line-height: 1.45; display: grid; gap: 10px; }
 .explica .btn { font-size: 22px; padding: 9px 14px 6px; justify-self: end; }
 
 .aviso {
-  margin: auto 0; text-align: center; display: grid; gap: 12px; justify-items: center; padding: 10px 0;
+  margin: auto 0; text-align: center; display: grid; gap: 10px; justify-items: center; padding: 8px 0;
 }
-.aviso h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 54px; line-height: .9; letter-spacing: .02em; }
-.aviso p { margin: 0; color: var(--ink-2); font-size: 16px; line-height: 1.45; max-width: 30ch; }
+.aviso h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 52px; line-height: .9; letter-spacing: .02em; }
+.aviso p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.45; max-width: 34ch; }
+.aviso h2.slam { animation: slam .42s cubic-bezier(.2,1.7,.4,1); color: var(--slot); }
+@keyframes slam { from { transform: scale(2.4) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.cartel { display: flex; align-items: center; justify-content: center; gap: 12px; font-family: var(--f-display); font-size: 26px; letter-spacing: .04em; }
+.cartel span:first-child { color: var(--slot); }
+.cartel b { font-weight: 400; background: var(--ref); color: #fff; padding: 2px 8px 0; border-radius: 4px; transform: rotate(-4deg); border: 2px solid var(--line); }
+.cuenta { height: 60px; display: grid; place-items: center; font-family: var(--f-display); font-size: 60px; line-height: 1; color: var(--ink); }
+.cuenta b { font-weight: 400; animation: slam .3s cubic-bezier(.2,1.7,.4,1); }
+.cuenta b.ya { color: var(--ref); font-size: 54px; -webkit-text-stroke: 2px #000; paint-order: stroke fill; }
 
 /* turno del rival */
 .rival-head { display: flex; justify-content: space-between; align-items: center; }
 .rival-head .tag { background: var(--slot); }
-.saltar { border: 0; background: none; color: var(--ink-2); font-weight: 700; font-size: 14px; padding: 6px 2px; }
-.rival-versos { display: grid; gap: 8px; }
+.saltar { border: 2px solid #3a3734; border-radius: 999px; background: var(--panel-2); color: var(--ink); font-weight: 700; font-size: 13px; padding: 5px 12px; }
+.saltar:hover { border-color: var(--slot); color: var(--slot); }
+.rival-versos { display: grid; gap: 8px; margin: auto 0; }
 .rv-pie { margin: 0; color: var(--ink-2); font-size: 16px; font-weight: 600; line-height: 1.35; }
-.rv-verso { margin: 0; font-weight: 800; font-size: clamp(21px, 6vw, 26px); line-height: 1.25; min-height: 1.25em; }
+.rv-verso { margin: 0; font-weight: 800; font-size: clamp(20px, 5.8vw, 26px); line-height: 1.25; min-height: 1.25em; }
 .rv-label { display: inline-flex; align-items: center; gap: 5px; font-family: var(--f-display); font-size: 17px; letter-spacing: .04em; padding: 3px 7px 1px; border-radius: 4px; vertical-align: 3px; margin-left: 6px; animation: pega .3s; }
 .rv-label .icon { width: 16px; height: 16px; margin-top: -2px; }
 .rv-label.k-c { background: var(--gold); color: #111; }
@@ -244,25 +433,27 @@ mark.m-a { color: var(--ink); background: rgba(242,237,228,.18); border-radius: 
 .fichas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: auto; }
 .fichas.dos { grid-template-columns: repeat(2, 1fr); }
 .ficha {
-  height: 50px; border: 3px solid var(--line); border-radius: 10px; background: var(--panel-2);
+  height: 48px; border: 3px solid var(--line); border-radius: 10px; background: var(--panel-2);
   display: flex; align-items: center; justify-content: center; gap: 6px;
-  font-family: var(--f-display); font-size: 24px; font-variant-numeric: tabular-nums;
+  font-family: var(--f-display); font-size: 23px; font-variant-numeric: tabular-nums;
 }
-.ficha .icon { width: 24px; height: 24px; }
+.ficha .icon { width: 22px; height: 22px; }
 .ficha.vacia { color: var(--ink-3); border-style: dashed; border-color: #333; }
 
 /* ---------- fin de ronda / final ---------- */
+.ronda-grid, .final-grid { display: grid; gap: 16px; align-content: start; }
+.ronda-col, .final-col { display: grid; gap: 14px; align-content: start; }
 .veredicto { text-align: center; display: grid; gap: 6px; }
 .veredicto .tag { justify-self: center; }
-.veredicto h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(52px, 15vw, 68px); line-height: .9; text-wrap: balance; }
+.veredicto h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(48px, 13vw, 66px); line-height: .9; text-wrap: balance; }
 .veredicto h2.gana { color: var(--slot); }
 .duelo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
 .lado { background: var(--panel); border: 3px solid var(--line); border-radius: 14px; padding: 12px 10px; display: grid; gap: 8px; justify-items: center; text-align: center; }
 .lado h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 20px; letter-spacing: .06em; color: var(--ink-2); }
-.lado .num { font-family: var(--f-display); font-size: 56px; line-height: .9; font-variant-numeric: tabular-nums; }
+.lado .num { font-family: var(--f-display); font-size: 54px; line-height: .9; font-variant-numeric: tabular-nums; }
 .lado.yo .num { color: var(--slot); }
-.lado .iconos { display: flex; gap: 4px; }
-.lado .iconos .icon { width: 24px; height: 24px; }
+.lado .iconos { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.lado .iconos .icon { width: 22px; height: 22px; }
 .lado small { color: var(--ink-2); font-size: 12.5px; line-height: 1.3; }
 .duelo .mini-vs { align-self: center; font-family: var(--f-display); font-size: 26px; color: var(--ink-3); }
 .repaso { display: grid; gap: 10px; }
@@ -270,47 +461,35 @@ mark.m-a { color: var(--ink); background: rgba(242,237,228,.18); border-radius: 
 .rp { background: var(--panel); border: 3px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
 .rp .lineas { font-size: 15px; line-height: 1.4; color: var(--ink-2); font-weight: 600; }
 .rp .lineas b { color: var(--ink); font-weight: 800; }
-.rp .res { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; line-height: 1.4; }
+.rp .res { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.4; }
 .rp .res .icon { width: 22px; height: 22px; margin-top: 1px; }
 .rp .res strong { font-family: var(--f-display); font-weight: 400; font-size: 19px; letter-spacing: .04em; margin-right: 4px; }
-.acciones { display: grid; gap: 12px; }
-.final-pj { height: clamp(170px, 30vh, 260px); display: flex; justify-content: center; align-items: flex-end; gap: 0;
+.acciones { display: grid; gap: 10px; }
+.final-pj { height: clamp(160px, 28vh, 250px); display: flex; justify-content: center; align-items: flex-end; gap: 0;
   background: radial-gradient(60% 80% at 50% 100%, rgba(255,204,0,.18), transparent 70%); border-bottom: 3px solid var(--line); }
 .final-pj img { height: 100%; width: auto; }
 .final-pj.dos img { height: 88%; }
 .stars.grande { justify-content: center; gap: 8px; }
-.stars.grande svg { width: 40px; height: 40px; }
+.stars.grande svg { width: 38px; height: 38px; }
 .total { font-family: var(--f-display); font-size: 30px; text-align: center; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 .total .yo { color: var(--slot); }
+.dicho { margin: 0; text-align: center; font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+.dicho small { display: block; color: var(--ink-3); font-weight: 600; font-size: 13px; margin-top: 2px; }
+.logros { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.logros span { border: 2px solid #3a3734; border-radius: 999px; padding: 5px 12px; font-size: 13.5px; font-weight: 800; color: var(--ink-2); }
+.logros span.record { border-color: var(--slot); color: var(--slot); }
+.reto-grid-emoji { text-align: center; font-size: 24px; letter-spacing: 6px; padding: 6px 0; }
+.cta-votar { border: 3px solid var(--line); border-radius: 14px; background: linear-gradient(135deg, #2a1300, var(--panel) 70%); padding: 14px; display: grid; gap: 6px; text-decoration: none; color: var(--ink); }
+.cta-votar b { font-family: var(--f-display); font-weight: 400; font-size: 26px; letter-spacing: .03em; color: var(--slot); }
+.cta-votar span { color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
 
-/* pausa */
-.nivel.ancho { grid-column: 1 / -1; min-height: 150px; }
-.nivel.ancho img { inset: 8px 4px auto auto; width: 44%; height: 138px; object-position: right bottom; }
-.nivel.ancho .pie-n { background: none; padding: 16px 12px 14px; max-width: 58%; }
-.nivel.ancho small { font-size: 13.5px; line-height: 1.35; margin-top: 6px; }
-.nivel.p3 { background: radial-gradient(90% 120% at 85% 100%, #10342a, var(--panel) 70%); }
-.beats { display: grid; gap: 10px; }
-.beats-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.beats h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 24px; letter-spacing: .05em; }
-.beat-lista { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
-.beat {
-  flex: none; scroll-snap-align: start; text-align: left; min-width: 132px; max-width: 160px;
-  border: 3px solid var(--line); border-radius: 12px; background: var(--panel); padding: 10px 12px 9px;
-  display: grid; gap: 3px; box-shadow: 0 4px 0 var(--line);
-}
-.beat b { font-family: var(--f-display); font-weight: 400; font-size: 21px; line-height: 1; letter-spacing: .02em; }
-.beat small { color: var(--ink-2); font-size: 12px; line-height: 1.3; }
-.beat .casa { justify-self: start; font-family: var(--f-display); font-size: 13px; letter-spacing: .06em; background: var(--slot); color: #111; padding: 2px 6px 0; border-radius: 3px; }
-.beat .bpm { font-variant-numeric: tabular-nums; }
-.beat[aria-checked="true"] { border-color: var(--slot); background: #221d0c; }
-.beat[aria-checked="true"] b { color: var(--slot); }
-.beat-nota { margin: 0; color: var(--ink-3); font-size: 12.5px; line-height: 1.45; }
+/* calentamiento */
 .cal { display: grid; gap: 10px; text-align: center; margin: auto 0; }
 .cal-prompt { margin: 0; color: var(--ink-2); font-size: 15px; font-weight: 700; letter-spacing: .02em; }
-.cal-palabra { font-family: var(--f-display); font-size: clamp(54px, 17vw, 84px); line-height: .95; color: var(--slot); text-wrap: balance; overflow-wrap: anywhere; }
+.cal-palabra { font-family: var(--f-display); font-size: clamp(50px, 15vw, 84px); line-height: .95; color: var(--slot); text-wrap: balance; overflow-wrap: anywhere; }
 .cal-palabra i { font-style: normal; color: var(--ink-3); padding: 0 .15em; }
 .cal-palabra.pop { animation: cae .3s cubic-bezier(.2,1.6,.4,1); }
-.cal-palabra[data-type="tema"] { font-size: clamp(38px, 11vw, 56px); color: var(--ink); }
+.cal-palabra[data-type="tema"] { font-size: clamp(36px, 10vw, 56px); color: var(--ink); }
 .cal-sub { margin: 0; color: var(--ink-2); font-size: 14px; min-height: 1.2em; }
 .cal-seg { display: flex; gap: 5px; justify-content: center; }
 .cal-seg i { height: 8px; flex: 0 1 46px; border-radius: 4px; background: var(--ink); }
@@ -323,10 +502,8 @@ mark.m-a { color: var(--ink); background: rgba(242,237,228,.18); border-radius: 
 .cal-nivel small { color: var(--ink-2); font-size: 13px; }
 .palabras-usadas { display: flex; flex-wrap: wrap; gap: 6px; }
 .palabras-usadas span { background: var(--panel-2); border: 2px solid #33302d; border-radius: 999px; padding: 4px 10px; font-size: 14px; font-weight: 700; }
-.sitio-top { display: flex; justify-content: center; }
-.sitio-top img { height: 30px; width: auto; }
-.menu-legal { text-align: center; color: var(--ink-3); font-size: 12.5px; line-height: 1.5; }
-.menu-legal a { color: var(--ink-2); }
+
+/* opinión y pausa */
 .opinion { border: 3px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px; display: grid; gap: 12px; }
 .opinion h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 26px; letter-spacing: .04em; }
 .opinion p { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.45; }
@@ -343,71 +520,61 @@ mark.m-a { color: var(--ink); background: rgba(242,237,228,.18); border-radius: 
 .opinion .estado { font-size: 14px; color: var(--ink-2); min-height: 1em; }
 .opinion .estado.err { color: #ff6b78; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.capa { position: absolute; inset: 0; background: rgba(10,10,10,.92); display: grid; place-items: center; z-index: 20; }
-.capa .caja { display: grid; gap: 12px; width: min(320px, 100%); text-align: center; }
+.capa { position: fixed; inset: 0; background: rgba(10,10,10,.92); display: grid; place-items: center; z-index: 20; padding: 16px; }
+.capa .caja { display: grid; gap: 12px; width: min(340px, 100%); text-align: center; }
 .capa h2 { margin: 0 0 4px; font-family: var(--f-display); font-weight: 400; font-size: 48px; }
 
-/* ---------- público, hype y racha (Fase 1, nov 2026) ---------- */
-.hype-fila { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 8px; flex: none; }
-.hype-txt { font-family: var(--f-display); font-size: 15px; letter-spacing: .08em; color: var(--ink-2); }
-.hype-barra { height: 10px; border: 2px solid var(--line); border-radius: 999px; background: #1d1b19; overflow: hidden; }
-.hype-barra i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ffcc00, #ff3c00); transition: width .45s cubic-bezier(.2,1.4,.4,1); }
-.racha { font-family: var(--f-display); font-size: 18px; letter-spacing: .04em; color: var(--ink-3); min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; }
-.racha.viva { color: var(--slot); }
-.racha.fuego { color: var(--ref); animation: late .5s ease-in-out infinite alternate; }
-@keyframes late { to { transform: scale(1.12); } }
-.sin-hype .hype-fila, .sin-hype .publico { display: none; }
-.publico { position: absolute; inset: auto 0 0; height: 46%; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 2%; pointer-events: none; z-index: 0; }
-.publico i { position: relative; width: 5.2%; height: var(--h); background: #1c1917; border-radius: 40% 40% 0 0; transform-origin: bottom; }
-.publico i::before { content: ""; position: absolute; left: 50%; top: -42%; width: 78%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: #1c1917; }
-.publico i.mano::after { content: ""; position: absolute; top: -78%; right: -18%; width: 22%; height: 70%; border-radius: 4px; background: #1c1917; rotate: 16deg; opacity: 0; transition: opacity .15s; }
-.publico.brinca i { animation: brinca .42s ease-out var(--d) 2; }
-.publico.brinca i.mano::after, .en-llamas .publico i.mano::after { opacity: 1; }
-.en-llamas .publico i { animation: brinca .5s ease-in-out var(--d) infinite alternate; }
-@keyframes brinca { 50% { transform: translateY(-16%); } }
-.pj { z-index: 1; }
-.en-llamas .tarima { background:
-    radial-gradient(70% 80% at 50% 100%, rgba(255,60,0,.45), transparent 70%),
-    radial-gradient(60% 70% at 78% 100%, rgba(90,60,200,.25), transparent 70%),
-    radial-gradient(90% 60% at 50% 0%, rgba(255,204,0,.14), transparent 70%); }
-.grito { position: absolute; left: 50%; top: 10%; z-index: 4; translate: -50% 0; pointer-events: none; white-space: nowrap;
-  font-family: var(--f-display); font-size: clamp(34px, 11vw, 52px); letter-spacing: .03em; line-height: 1;
-  color: var(--slot); -webkit-text-stroke: 2px #000; paint-order: stroke fill; text-shadow: 0 4px 0 #000; }
-.grito.k-f, .grito.k-t { color: #ff6b78; }
-.grito.k-riv { color: #c9b8ff; font-size: clamp(28px, 9vw, 40px); }
-.grito.sale { animation: grito 1.25s cubic-bezier(.2,1.5,.4,1) forwards; }
-@keyframes grito { 0% { opacity: 0; transform: scale(.4) rotate(-8deg); } 18% { opacity: 1; transform: scale(1.12) rotate(-4deg); } 30% { transform: scale(1) rotate(-4deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-18px) rotate(-4deg); } }
-.temblor { animation: temblor .38s linear; }
-@keyframes temblor { 20% { transform: translate(-5px, 2px); } 40% { transform: translate(5px, -2px); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(3px, 0); } }
-.globo { position: absolute; top: 4%; z-index: 5; max-width: 62%; pointer-events: none;
-  background: var(--ink); color: #111; font-weight: 800; font-size: 14.5px; line-height: 1.25;
-  padding: 7px 10px; border: 3px solid var(--line); border-radius: 12px; box-shadow: 0 3px 0 var(--line);
-  animation: globo .25s cubic-bezier(.2,1.6,.4,1); }
-.globo.riv { right: 4%; border-bottom-right-radius: 2px; }
-.globo.yo { left: 4%; border-bottom-left-radius: 2px; }
-.globo.fuera { opacity: 0; transition: opacity .25s; }
-@keyframes globo { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
-/* entrada tipo pelea: título que cae, cartel TÚ vs RIVAL y cuenta 3·2·1 al beat */
-.aviso h2.slam { animation: slam .42s cubic-bezier(.2,1.7,.4,1); color: var(--slot); }
-@keyframes slam { from { transform: scale(2.4) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
-.cartel { display: flex; align-items: center; justify-content: center; gap: 12px; font-family: var(--f-display); font-size: 26px; letter-spacing: .04em; }
-.cartel span:first-child { color: var(--slot); }
-.cartel b { font-weight: 400; background: var(--ref); color: #fff; padding: 2px 8px 0; border-radius: 4px; transform: rotate(-4deg); border: 2px solid var(--line); }
-.cuenta { height: 64px; display: grid; place-items: center; font-family: var(--f-display); font-size: 64px; line-height: 1; color: var(--ink); }
-.cuenta b { font-weight: 400; animation: slam .3s cubic-bezier(.2,1.7,.4,1); }
-.cuenta b.ya { color: var(--ref); font-size: 58px; -webkit-text-stroke: 2px #000; paint-order: stroke fill; }
-.dicho { margin: 0; text-align: center; font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.4; }
-.dicho small { display: block; color: var(--ink-3); font-weight: 600; font-size: 13px; margin-top: 2px; }
-.logros { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.logros span { border: 2px solid #3a3734; border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 800; color: var(--ink-2); }
-.logros span.record { border-color: var(--slot); color: var(--slot); }
+/* ---------- DESKTOP (≥ 880px): arena completa y menú en 2 columnas ---------- */
+@media (min-width: 880px) {
+  .app { max-width: 1140px; padding-left: 28px; padding-right: 28px; }
+  .scroll { padding-block: 18px 40px; gap: 20px; }
+  .sitio-nav { display: flex; }
+  .sitio-back { display: none; }
+  .logo { text-align: left; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-top: 4px; }
+  .logo p { margin: 0; max-width: 42ch; text-align: right; font-size: 15px; }
+  .menu-grid { grid-template-columns: 1.38fr 1fr; gap: 22px; align-items: start; }
+  .beat-lista { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; padding: 0; }
+  .beat { min-width: 0; max-width: none; }
+  .atajos-nota { display: block; }
 
-@media (max-height: 640px) {
-  .tarima { height: 104px; }
-  .turno-rival .tarima { height: 128px; }
-  .tarjeta { padding: 12px 12px 10px; gap: 9px; }
-  .op { min-height: 52px; }
-  .verso { font-size: 22px; }
+  /* Arena de batalla en dos columnas */
+  #s-juego { padding-bottom: 18px; }
+  .top { grid-template-columns: 44px 44px auto 1fr; gap: 12px; padding-top: 14px; }
+  .arena {
+    display: grid; grid-template-columns: 0.94fr 1.16fr; gap: 22px;
+    align-items: stretch; margin-top: 12px;
+  }
+  .tarima {
+    height: auto !important; min-height: 360px; max-height: 620px;
+    border: 3px solid var(--line); border-radius: 18px; box-shadow: 0 6px 0 var(--line);
+  }
+  .pj { height: 84%; max-height: 410px; }
+  .pj.yo { left: 4%; }
+  .pj.riv { right: 4%; }
+  .vs { width: 76px; height: 76px; font-size: 34px; top: 38%; }
+  .globo { font-size: 15px; padding: 9px 13px; max-width: 58%; }
+  .tarjeta {
+    margin-top: 0; padding: 24px 26px 22px; gap: 14px; max-height: 620px;
+  }
+  .pie { font-size: 18px; }
+  .verso { font-size: clamp(24px, 2.5vw, 32px); }
+  .op { min-height: 68px; font-size: 21px; padding: 8px 14px; }
+  .op-k { display: inline-block; }
+  .rv-pie { font-size: 18px; }
+  .rv-verso { font-size: clamp(23px, 2.3vw, 29px); }
+
+  /* Fin de ronda / Final en 2 columnas */
+  .ronda-grid { grid-template-columns: 0.9fr 1.1fr; gap: 22px; }
+  .final-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .final-pj { border: 3px solid var(--line); border-radius: 18px; height: 240px; }
+}
+
+@media (max-height: 640px) and (max-width: 879px) {
+  .tarima { height: 98px; }
+  .turno-rival .tarima { height: 122px; }
+  .tarjeta { padding: 11px 12px 10px; gap: 8px; }
+  .op { min-height: 50px; }
+  .verso { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -419,53 +586,96 @@ mark.m-a { color: var(--ink); background: rgba(242,237,228,.18); border-radius: 
 
   <!-- MENÚ -->
   <section class="screen scroll" id="s-menu">
-    <a class="sitio-top" href="/" data-sitio hidden aria-label="Ir a RapScore MX"><img src="../images/rapscore-logo-transparente.png" alt="RapScore MX"></a>
+    <div class="sitio-bar" data-sitio hidden>
+      <a class="sitio-top" href="/" aria-label="Ir a RapScore MX"><img src="../images/rapscore-logo-transparente.png" alt="RapScore MX"></a>
+      <nav class="sitio-nav" aria-label="RapScore MX">
+        <a href="/">Ranking</a>
+        <a href="/?utm_source=batalla&amp;utm_medium=nav#votar" data-cta="batalla_nav_votar">Votar</a>
+        <a href="/#letras">Letras</a>
+        <a href="/#freestyle">Freestyle Lab</a>
+        <a href="/noticias/">Rap News</a>
+      </nav>
+      <a class="sitio-back" href="/">← Ranking</a>
+    </div>
+
     <header class="logo">
       <h1>Batalla de <span>Freestyle</span></h1>
-      <p>Completa el verso con la palabra que rima y tiene sentido, antes de que se acabe el beat.</p>
+      <p>Completa el verso en español con la rima que tiene sentido antes de que se acabe el beat.</p>
     </header>
-    <div class="niveles">
-      <button class="nivel ancho p3" id="nv-calentamiento" type="button" data-fs hidden>
-        <img src="img/jugador-rapea.webp" alt="">
-        <div class="pie-n"><b>Calentamiento libre</b><small>Improvisa en voz alta con palabras que cambian al compás. Sin puntos.</small></div>
-      </button>
-      <button class="nivel p1" id="nv-practica" type="button">
-        <img src="img/jugador-celebra.webp" alt="">
-        <div class="pie-n"><b>Práctica</b><small>Sin rival · 8 compases</small><div class="stars" data-stars="practica"></div></div>
-      </button>
-      <button class="nivel p2" id="nv-novato" type="button">
-        <img src="img/novato-neutral.webp" alt="">
-        <div class="pie-n"><b>Rival novato</b><small>3 rondas · 4 compases</small><div class="stars" data-stars="novato"></div></div>
-      </button>
-      <button class="nivel p4" id="nv-medio" type="button" data-sub="Remates ×2 · 1 comodín" disabled>
-        <img src="img/medio-neutral.webp" alt="">
-        <span class="lock-w"><svg class="lock" data-icon="lock"></svg></span>
-        <div class="pie-n"><b>Rival medio</b><small data-sub>Gánale al novato para desbloquearlo</small><div class="stars" data-stars="medio" hidden></div></div>
-      </button>
-      <button class="nivel p5" id="nv-jefe" type="button" data-sub="Sin pistas · 2–3 compases" disabled>
-        <img src="img/jefe-neutral.webp" alt="">
-        <span class="lock-w"><svg class="lock" data-icon="lock"></svg></span>
-        <div class="pie-n"><b>El Jefe</b><small data-sub>Gánale al rival medio para desbloquearlo</small><div class="stars" data-stars="jefe" hidden></div></div>
-      </button>
+
+    <div class="carrera" id="carrera">
+      <div class="car-item rango"><small>Rango</small><b id="car-rango">Novato</b></div>
+      <div class="car-item"><small>Estrellas</small><b id="car-estrellas">0/12</b></div>
+      <div class="car-item"><small>Mejor racha</small><b id="car-racha">×0</b></div>
+      <div class="car-item"><small>Supervivencia</small><b id="car-surv">0</b></div>
     </div>
-    <section class="beats" data-fs hidden aria-labelledby="beats-titulo">
-      <div class="beats-head"><h2 id="beats-titulo">Beat</h2><button class="chip-btn" id="btn-escuchar" type="button">Escuchar</button></div>
-      <div class="beat-lista" id="beat-lista" role="radiogroup" aria-labelledby="beats-titulo"></div>
-      <p class="beat-nota">Los de la casa son beats originales de RapScore MX. En los beats rápidos el tiempo se cuenta a medio tiempo.</p>
-    </section>
-    <section class="reglas" aria-label="Cómo se puntúa">
-      <h2>Cómo se puntúa</h2>
-      <div class="regla"><svg class="icon" data-icon="cg"></svg><span>Rima consonante y la frase tiene sentido</span><em>+1</em></div>
-      <div class="regla"><svg class="icon" data-icon="cb"></svg><span>Rima asonante y la frase tiene sentido</span><em>+0,5</em></div>
-      <div class="regla"><svg class="icon" data-icon="x"></svg><span>No tiene sentido o se acabó el tiempo</span><em>0</em></div>
-      <div class="regla"><svg class="icon" data-icon="rayo"></svg><span><b>Remate</b>: contra el medio y el Jefe, el último verso de cada ronda vale doble (también el del rival)</span><em>×2</em></div>
-      <div class="regla"><svg class="icon" data-icon="cg"></svg><span><b>Racha</b>: cada consonante seguida prende al público. Un fallo la apaga. No da puntos, pero guarda tu récord</span><em>🔥</em></div>
-      <div class="regla"><svg class="icon" data-icon="carta"></svg><span><b>Comodín</b>: una vez por batalla quita las 2 opciones que no tienen sentido. Guárdalo para un remate</span><em>×1</em></div>
-    </section>
-    <div class="menu-pie">
-      <span>Sube el volumen: el tiempo corre al ritmo del beat.</span>
-      <button class="chip-btn" id="btn-sonido" type="button">Sonido: sí</button>
+
+    <div class="menu-grid">
+      <div class="menu-col-main">
+        <button class="reto-card" id="nv-reto" type="button">
+          <div>
+            <span class="reto-badge">Reto del día · 6 versos</span>
+            <b id="reto-titulo">Batalla diaria</b>
+            <small id="reto-sub">Mismo beat y mismos versos para todos hoy. Junta racha diaria.</small>
+          </div>
+          <span class="reto-go" id="reto-go">Jugar ›</span>
+        </button>
+
+        <div class="niveles">
+          <button class="nivel p2" id="nv-novato" type="button">
+            <img src="img/novato-neutral.webp" alt="">
+            <div class="pie-n"><b>Rival novato</b><small>3 rondas · 4 compases</small><div class="stars" data-stars="novato"></div></div>
+          </button>
+          <button class="nivel p4" id="nv-medio" type="button" data-sub="Remates ×2 · 1 comodín" disabled>
+            <img src="img/medio-neutral.webp" alt="">
+            <span class="lock-w"><svg class="lock" data-icon="lock"></svg></span>
+            <div class="pie-n"><b>Rival medio</b><small data-sub>Gánale al novato para desbloquearlo</small><div class="stars" data-stars="medio" hidden></div></div>
+          </button>
+          <button class="nivel p5" id="nv-jefe" type="button" data-sub="Sin pistas · 2–3 compases" disabled>
+            <img src="img/jefe-neutral.webp" alt="">
+            <span class="lock-w"><svg class="lock" data-icon="lock"></svg></span>
+            <div class="pie-n"><b>El Jefe</b><small data-sub>Gánale al rival medio para desbloquearlo</small><div class="stars" data-stars="jefe" hidden></div></div>
+          </button>
+          <button class="nivel p6" id="nv-supervivencia" type="button">
+            <img src="img/jugador-rapea.webp" alt="">
+            <div class="pie-n"><b>Supervivencia</b><small>3 vidas · velocidad sube</small><span class="surv-rec" id="surv-rec"></span></div>
+          </button>
+          <button class="nivel p1" id="nv-practica" type="button">
+            <img src="img/jugador-celebra.webp" alt="">
+            <div class="pie-n"><b>Práctica</b><small>Sin rival · con explicación</small><div class="stars" data-stars="practica"></div></div>
+          </button>
+          <button class="nivel p3" id="nv-calentamiento" type="button" data-fs hidden>
+            <img src="img/jugador-neutral.webp" alt="">
+            <div class="pie-n"><b>Calentamiento</b><small>Improvisa en voz alta · 1 min</small></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-col-side">
+        <section class="beats" data-fs hidden aria-labelledby="beats-titulo">
+          <div class="beats-head"><h2 id="beats-titulo">Elige el beat</h2><button class="chip-btn" id="btn-escuchar" type="button">Escuchar</button></div>
+          <div class="beat-lista" id="beat-lista" role="radiogroup" aria-labelledby="beats-titulo"></div>
+          <p class="beat-nota">Los de la casa son beats originales de RapScore MX. En beats rápidos el compás va a medio tiempo.</p>
+        </section>
+
+        <section class="reglas" aria-label="Cómo se puntúa">
+          <h2>Cómo se puntúa</h2>
+          <div class="regla"><svg class="icon" data-icon="cg"></svg><span><b>Consonante</b> y con sentido (todos los sonidos desde la vocal fuerte)</span><em>+1</em></div>
+          <div class="regla"><svg class="icon" data-icon="cb"></svg><span><b>Asonante</b> y con sentido (solo coinciden las vocales)</span><em>+0,5</em></div>
+          <div class="regla"><svg class="icon" data-icon="x"></svg><span>Sin sentido o se acabó el beat</span><em>0</em></div>
+          <div class="regla"><svg class="icon" data-icon="rayo"></svg><span><b>En llamas</b>: 3 consonantes seguidas dan <b>+0,5 extra</b> por verso</span><em>🔥</em></div>
+          <div class="regla"><svg class="icon" data-icon="rayo"></svg><span><b>Remate</b>: último verso de la ronda vale doble</span><em>×2</em></div>
+          <div class="regla"><svg class="icon" data-icon="carta"></svg><span><b>Comodín</b>: quita las 2 opciones sin sentido</span><em>×1</em></div>
+          <div class="atajos-nota">Atajos en compu: <kbd>1</kbd>–<kbd>4</kbd> elegir · <kbd>C</kbd> comodín · <kbd>Espacio</kbd> seguir/saltar · <kbd>P</kbd> pausa · <kbd>M</kbd> silencio</div>
+        </section>
+
+        <div class="menu-pie">
+          <span>Sube el volumen: el tiempo corre al beat.</span>
+          <button class="chip-btn" id="btn-sonido" type="button">Sonido: sí</button>
+        </div>
+      </div>
     </div>
+
     <nav class="menu-legal" data-sitio hidden aria-label="RapScore MX"><a href="/">Ranking</a> · <a href="/?utm_source=batalla&amp;utm_medium=menu#votar" data-cta="batalla_menu_votar">Votar</a> · <a href="/#freestyle">Freestyle Lab</a> · <a href="/noticias/">Rap News</a> · <a href="../privacidad.html">Aviso de privacidad</a></nav>
   </section>
 
@@ -473,6 +683,7 @@ mark.m-a { color: var(--ink); background: rgba(242,237,228,.18); border-radius: 
   <section class="screen" id="s-juego" hidden>
     <div class="top">
       <button class="icon-btn" id="btn-pausa" type="button" aria-label="Pausa"><svg data-icon="pausa"></svg></button>
+      <button class="icon-btn" id="btn-sonido-top" type="button" aria-label="Silenciar o activar sonido">🔊</button>
       <span class="ronda-tag" id="ronda">R1/3</span>
       <div class="marcador" id="marcador"></div>
     </div>
@@ -481,14 +692,16 @@ mark.m-a { color: var(--ink); background: rgba(242,237,228,.18); border-radius: 
       <div class="hype-barra"><i id="hype-i"></i></div>
       <b class="racha" id="racha"></b>
     </div>
-    <div class="tarima" id="tarima">
-      <div class="publico" id="publico" aria-hidden="true"></div>
-      <div class="grito" id="grito" aria-hidden="true"></div>
-      <div class="pj yo"><img id="img-yo" src="img/jugador-neutral.webp" alt="Tu personaje"></div>
-      <div class="vs" aria-hidden="true">VS</div>
-      <div class="pj riv"><img id="img-riv" src="img/novato-neutral.webp" alt="Rival novato"></div>
+    <div class="arena">
+      <div class="tarima" id="tarima">
+        <div class="publico" id="publico" aria-hidden="true"></div>
+        <div class="grito" id="grito" aria-hidden="true"></div>
+        <div class="pj yo"><img id="img-yo" src="img/jugador-neutral.webp" alt="Tu personaje"></div>
+        <div class="vs" aria-hidden="true">VS</div>
+        <div class="pj riv"><img id="img-riv" src="img/novato-neutral.webp" alt="Rival novato"></div>
+      </div>
+      <div class="tarjeta" id="tarjeta"></div>
     </div>
-    <div class="tarjeta" id="tarjeta"></div>
   </section>
 
   <!-- FIN DE RONDA -->
@@ -527,8 +740,17 @@ const ICON = {
   pausa: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1" fill="#F2EDE4"/><rect x="12" y="3" width="4" height="14" rx="1" fill="#F2EDE4"/></svg>'
 };
 const iconK = k => ({ c: ICON.cg, a: ICON.cb, f: ICON.x, t: ICON.t })[k];
-// Etiqueta con el multiplicador del remate (+2 CONSONANTE · REMATE…)
-const etiqueta = (k, mult = 1) => mult > 1 && (k === 'c' || k === 'a') ? `+${fmt(PTS[k] * mult)} ${k === 'c' ? 'CONSONANTE' : 'ASONANTE'} · REMATE` : LABEL[k];
+const PTS = { c: 1, a: 0.5 };
+const LABEL = { c: '+1 CONSONANTE', a: '+0,5 ASONANTE', f: 'RIMA, PERO NO CUADRA', t: 'SE TE FUE EL BEAT' };
+const etiqueta = (k, mult = 1, fuego = 0, ptsExacto = null) => {
+  if (k === 'f' || k === 't') return LABEL[k];
+  const p = ptsExacto != null ? ptsExacto : (PTS[k] * mult + fuego);
+  const base = `+${fmt(p)} ${k === 'c' ? 'CONSONANTE' : 'ASONANTE'}`;
+  const tags = [];
+  if (mult > 1) tags.push('REMATE');
+  if (fuego > 0) tags.push('🔥 FUEGO');
+  return tags.length ? `${base} · ${tags.join(' ')}` : base;
+};
 document.querySelectorAll('svg[data-icon]').forEach(s => { s.outerHTML = ICON[s.dataset.icon]; });
 
 /* ================= medición (solo en el sitio) ================= */
@@ -540,23 +762,23 @@ if (SITIO) document.querySelectorAll('[data-sitio]').forEach(el => { el.hidden =
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
-const PTS = { c: 1, a: 0.5 };
-const LABEL = { c: '+1 CONSONANTE', a: '+0,5 ASONANTE', f: 'RIMA, PERO NO CUADRA', t: 'SE TE FUE EL BEAT' };
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const shuffle = (a, rng = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const store = {
   get(k, d) { try { const v = localStorage.getItem('bf-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('bf-' + k, JSON.stringify(v)); } catch (e) {} }
 };
+const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function hashStr(s) { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /* ================= audio y reloj ================= */
-// En el sitio carga freestyle.js: el beat lo toca el motor del Freestyle Lab (beats de la casa y estilos sintetizados).
-// Sin él (prototipo suelto) suena el boom bap sintetizado de abajo, a 90 BPM.
 const FS = window.Freestyle || null;
 const ENG = FS ? new FS.BeatEngine() : null;
-// Beats del Lab; los archivos viven en /beats, una carpeta arriba de esta página.
 const BEATS = FS ? FS.STYLES.map(b => b.file ? Object.assign({}, b, { file: '../' + b.file.replace(/^\.?\//, '') }) : b) : [];
-const beatElegido = () => BEATS.find(b => b.id === store.get('beat', 'vinyl-battle')) || BEATS[0];
-// Pulso del juego: en beats rápidos (trap) se cuenta a medio tiempo para que los compases no se hagan cortísimos.
+const beatElegido = (overrideId) => {
+  if (overrideId) return BEATS.find(b => b.id === overrideId) || BEATS[0];
+  return BEATS.find(b => b.id === store.get('beat', 'vinyl-battle')) || BEATS[0];
+};
 let BPM = 90, BEAT = 60 / BPM, BAR = BEAT * 4, BAR_REAL = BAR;
 function fijarTempo(bpmReal) {
   BPM = bpmReal > 115 ? bpmReal / 2 : bpmReal; BEAT = 60 / BPM; BAR = BEAT * 4; BAR_REAL = 240 / bpmReal;
@@ -589,6 +811,8 @@ function setMudo(m) {
   if (ENG && ENG.ctx) ENG.setVolume(m ? 0 : 0.8);
   const txt = 'Sonido: ' + (m ? 'no' : 'sí');
   $('#btn-sonido').textContent = txt; $('#btn-sonido2').textContent = txt;
+  $('#btn-sonido-top').textContent = m ? '🔇' : '🔊';
+  $('#btn-sonido-top').setAttribute('aria-label', m ? 'Activar sonido' : 'Silenciar sonido');
 }
 function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
 function osc(type, f, t, dur, bus, peak, a = 0.005, filt) {
@@ -602,7 +826,6 @@ function ruido(t, dur, bus, peak, type, f, q = 1, a = 0.002) {
   const g = A.ctx.createGain(); s.connect(fl); fl.connect(g); g.connect(bus); env(g, t, peak, a, dur);
   s.start(t, Math.random() * 0.5); s.stop(t + a + dur + 0.05); return fl;
 }
-// Respaldo sin freestyle.js: boom bap a 90 BPM, progresión menor de 4 compases
 const ACORDES = [[220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [146.83, 174.61, 220, 261.63], [164.81, 196, 246.94, 293.66]];
 const BAJOS = [55, 43.65, 73.42, 82.41];
 function tocarPaso(i, t) {
@@ -616,8 +839,7 @@ function tocarPaso(i, t) {
   if (s === 0) ACORDES[bar].forEach(f => osc('sine', f, t, BEAT * 3.4, B, 0.045, 0.03, 1800));
   if (s === 6) ACORDES[bar].slice(1).forEach(f => osc('triangle', f * 2, t, BEAT * 0.4, B, 0.018, 0.005, 2600));
 }
-// Arranca el beat elegido. Devuelve el beat que sonó (si un archivo no carga, cae al boom bap sintetizado).
-async function beatStart(alCargar) {
+async function beatStart(alCargar, overrideId) {
   audioInit();
   A.sonando = false;
   if (!ENG) {
@@ -632,7 +854,7 @@ async function beatStart(alCargar) {
     }, 25);
     return { id: 'boombap-90', name: 'Boom bap', bpm: 90 };
   }
-  let st = window.__bpm ? BEATS.find(b => b.id === 'boombap') : beatElegido();
+  let st = window.__bpm ? BEATS.find(b => b.id === 'boombap') : beatElegido(overrideId);
   if (st.file && !(ENG.buffers && ENG.buffers[st.id])) {
     if (alCargar) alCargar(st);
     try { await ENG.load(st); } catch (e) { st = BEATS.find(b => b.id === 'boombap'); }
@@ -682,7 +904,6 @@ const FX = {
     A.beatBus.gain.setTargetAtTime(0.05, t, 0.04); A.beatBus.gain.setTargetAtTime(A.beatBase, t + BEAT * 1.2, 0.08);
   },
   tap() { if (A.ctx) osc('square', 880, A.ctx.currentTime, 0.03, A.fxBus, 0.08); },
-  // Público: 'grita' (ovación, más fuerte con la racha), 'abuchea' (uuuy), 'ooh' (cuando el rival la clava)
   publico(tipo, fuerza = 1) {
     if (!A.ctx) return; const t = A.ctx.currentTime + 0.02;
     if (tipo === 'grita') {
@@ -695,7 +916,6 @@ const FX = {
       const fl = ruido(t, 0.8, A.fxBus, 0.12, 'bandpass', 520, 3, 0.15); fl.frequency.exponentialRampToValueAtTime(820, t + 0.5);
     }
   },
-  // Golpe de la cuenta 3·2·1 (el último más agudo)
   golpe(t, fuerte) {
     if (!A.ctx) return;
     const o = osc('sine', fuerte ? 260 : 170, t, 0.22, A.fxBus, fuerte ? 0.55 : 0.4); o.frequency.exponentialRampToValueAtTime(48, t + 0.2);
@@ -737,9 +957,12 @@ function loop() {
 }
 
 /* ================= estado ================= */
-const G = { beat: null, modo: null, token: 0, yo: 0, riv: 0, rondaYo: [], rondaRiv: [], dots: null, imgYo: 'jugador', imgRiv: 'novato', comodin: 0, comodinUsado: 0, hype: 0, hypeMax: 0, racha: 0, mejorRacha: 0 };
-// max = puntos máximos del jugador (con remates ×2: 3 rondas × (3 + 2) = 15).
-// requiere = nivel que hay que ganar (al menos 1 estrella) para desbloquearlo; sig = el que sigue.
+const G = {
+  beat: null, modo: null, token: 0, yo: 0, riv: 0,
+  rondaYo: [], rondaRiv: [], dots: null, imgYo: 'jugador', imgRiv: 'novato',
+  comodin: 0, comodinUsado: 0, hype: 0, hypeMax: 0, racha: 0, mejorRacha: 0,
+  rapidas: 0, vidas: 0
+};
 const NIVEL = {
   practica: { rondas: [CONTENIDO.practica], compases: () => 8, pista: () => 'term', rival: null, max: 4 },
   novato: { rondas: CONTENIDO.novato, compases: r => (r === 2 ? 3 : 4), pista: () => 'tonic', rival: CONTENIDO.rival,
@@ -750,28 +973,57 @@ const NIVEL = {
     img: 'jefe', nombre: 'El Jefe', el: 'El Jefe', al: 'al Jefe', remate: true, comodines: 1, replicaRival: CONTENIDO.rivalReplicaJefe, replicaBeats: 8, max: 15, requiere: 'medio' }
 };
 const INTRO = {
-  practica: ['Práctica', 'Elige la palabra que rima con la palabra naranja y que le da sentido a la frase. Tienes 8 compases para cada verso.'],
+  practica: ['Práctica', 'Elige la palabra que rima con la naranja y tiene sentido. Tienes 8 compases y explicación en cada verso.'],
   novato: [
-    ['Ronda 1', 'Primero rapea el rival. Fíjate en sus rimas: no todas tienen sentido.'],
-    ['Ronda 2', 'Ahora vienen palabras agudas y diptongos. En las agudas solo cuenta la última vocal: corazón rima en asonante con valor.'],
-    ['Ronda 3', 'Último round: tienes un compás menos para decidir.']
+    ['¡Tú abres!', 'Arrancas tú: busca la rima consonante con sentido. Después responde el novato.'],
+    ['Ronda 2', 'Agudas y diptongos: en las agudas solo cuenta la última vocal (corazón / valor).'],
+    ['Ronda 3', 'Último round: un compás menos para decidir.']
   ],
   medio: [
-    ['Ronda 1', 'El rival medio no regala nada. El último verso de cada ronda es REMATE y vale doble. Tienes 1 comodín para toda la batalla: piensa cuándo usarlo.'],
-    ['Ronda 2', 'Se acabaron las pistas: ya no te marcamos la vocal fuerte. Tienes 3 compases por verso.'],
-    ['Ronda 3', 'Última ronda. Si guardaste el comodín, el remate es buen momento.']
+    ['¡Tú abres!', 'El último verso de cada ronda es REMATE (×2). Tienes 1 comodín para la batalla.'],
+    ['Ronda 2', 'Sin pistas: ya no marcamos la vocal fuerte. 3 compases por verso.'],
+    ['Ronda 3', 'Última ronda. Si guardaste el comodín, suéltalo en el remate.']
   ],
   jefe: [
-    ['Ronda 1', 'El Jefe casi no falla. Sin pistas, 3 compases y remates ×2. Tienes 1 comodín.'],
-    ['Ronda 2', 'Esdrújulas y agudas: escucha dónde cae el golpe de voz antes de elegir.'],
-    ['Ronda 3', 'Solo 2 compases por verso. Aquí se gana o se pierde la plaza.']
+    ['¡Tú abres!', 'Sin pistas, 3 compases y remates ×2. Responde rápido para prender al público.'],
+    ['Ronda 2', 'Esdrújulas y agudas: ubica dónde cae el golpe de voz antes de tirar.'],
+    ['Ronda 3', 'Solo 2 compases por verso. Aquí se gana la plaza.']
   ],
-  replica: ['Réplica', 'Empate. Dos versos cada quien y gana el que sume más.']
+  replica: ['Réplica', 'Empate. Dos versos cada quien y gana el que sume más.'],
+  reto: ['Reto del día', '6 versos iguales para todos hoy. El último es REMATE ×2.'],
+  supervivencia: ['Supervivencia', 'Tienes 3 vidas. Cada 5 consonantes seguidas ganas un comodín.']
 };
 
+/* ================= carrera y menú ================= */
+function rangoDe(stars, survBest) {
+  if (stars >= 11 || (stars >= 9 && survBest >= 15)) return 'Jefe de Plaza';
+  if (stars >= 8 || survBest >= 12) return 'Leyenda';
+  if (stars >= 5 || survBest >= 8) return 'MC de Barrio';
+  if (stars >= 2 || survBest >= 4) return 'Gallito';
+  return 'Novato';
+}
+function pintarCarrera() {
+  const e = store.get('estrellas', {});
+  const totalStars = ['practica', 'novato', 'medio', 'jefe'].reduce((s, k) => s + (e[k] || 0), 0);
+  const recs = store.get('record-racha', {});
+  const bestStreak = Math.max(0, ...Object.values(recs));
+  const surv = store.get('record-surv', { best: 0, versos: 0 });
+  $('#car-rango').textContent = rangoDe(totalStars, surv.versos || 0);
+  $('#car-estrellas').textContent = `${totalStars}/12`;
+  $('#car-racha').textContent = `×${bestStreak}`;
+  $('#car-surv').textContent = surv.versos ? `${surv.versos} v.` : '—';
+  $('#surv-rec').textContent = surv.versos ? `Récord: ${surv.versos} versos · ${fmt(surv.best)} pts` : 'Sin límite de rondas';
+
+  const hoy = todayKey();
+  const reto = store.get('reto', {});
+  const beatHoy = BEATS.length ? BEATS[hashStr(hoy) % BEATS.length] : null;
+  const jugadoHoy = reto.fecha === hoy;
+  $('#reto-titulo').textContent = jugadoHoy ? `Hoy hiciste ${fmt(reto.mejor)} pts` : `Batalla del ${new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}`;
+  $('#reto-sub').textContent = (beatHoy ? `Beat: ${beatHoy.name} (${beatHoy.bpm} BPM)` : '6 versos diarios') + (reto.rachaDias ? ` · 🔥 ${reto.rachaDias} día${reto.rachaDias === 1 ? '' : 's'} seguido${reto.rachaDias === 1 ? '' : 's'}` : '');
+  $('#reto-go').textContent = jugadoHoy ? 'Mejorar ›' : 'Jugar ›';
+}
+
 /* ================= banco de versos ================= */
-// Cada ronda es un banco de fichas: en cada batalla salen 4 al azar, primero las que menos has visto.
-// Así no se repiten hasta que ya saliera todo el banco de esa ronda.
 const POR_RONDA = 4;
 function tomar(lista, n) {
   const vistos = store.get('vistos', {});
@@ -780,7 +1032,6 @@ function tomar(lista, n) {
   store.set('vistos', vistos);
   return shuffle(elegidos);
 }
-// Los versos del rival vienen en juegos completos (mismo puntaje en cada juego, para no mover el balance).
 function juegoRival(juegos, clave) {
   if (!Array.isArray(juegos[0])) return juegos;
   const vistos = store.get('vistos-riv', {});
@@ -790,25 +1041,22 @@ function juegoRival(juegos, clave) {
 }
 
 /* ================= público, hype y racha ================= */
-// La racha cuenta consonantes seguidas (la asonante no la rompe; un fallo o el tiempo sí). No cambia los puntos.
 const PUBLICO_N = 16;
 $('#publico').innerHTML = Array.from({ length: PUBLICO_N }, (_, i) =>
   `<i class="${i % 3 === 1 ? 'mano' : ''}" style="--h:${38 + ((i * 37) % 30)}%;--d:${(i % 5) * 45}ms"></i>`).join('');
 function pintarHype() {
   $('#hype-i').style.width = G.hype + '%';
   const r = $('#racha');
-  r.textContent = G.racha >= 2 ? `Racha ×${G.racha}` : '';
+  r.textContent = G.racha >= 3 ? `🔥 ×${G.racha} (+0,5)` : G.racha >= 2 ? `Racha ×${G.racha}` : '';
   r.className = 'racha' + (G.racha >= 3 ? ' fuego' : G.racha >= 2 ? ' viva' : '');
-  $('#app').classList.toggle('en-llamas', G.hype >= 100);
+  $('#app').classList.toggle('en-llamas', G.racha >= 3 || G.hype >= 100);
 }
 function grito(texto, clase) {
   const g = $('#grito'); g.textContent = texto; g.className = 'grito ' + (clase || '');
   void g.offsetWidth; g.classList.add('sale');
 }
-// Al terminar la animación se limpia: si no, al volver a la pantalla de juego (tras el fin de ronda) se repetiría.
 $('#grito').addEventListener('animationend', e => { e.currentTarget.className = 'grito'; e.currentTarget.textContent = ''; });
 $('#tarima').addEventListener('animationend', e => { if (e.target.id === 'tarima') e.target.classList.remove('temblor'); });
-// Deja la tarima limpia al empezar o salir (si no, un grito de la batalla anterior se repite al volver)
 function limpiarEscena() {
   $('#grito').className = 'grito'; $('#grito').textContent = '';
   $('#publico').classList.remove('brinca'); $('#tarima').classList.remove('temblor');
@@ -816,7 +1064,7 @@ function limpiarEscena() {
 }
 function brincar() { const p = $('#publico'); p.classList.remove('brinca'); void p.offsetWidth; p.classList.add('brinca'); clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('brinca'), 1100); }
 function temblar() { const t = $('#tarima'); t.classList.remove('temblor'); void t.offsetWidth; t.classList.add('temblor'); }
-function reaccionar(k, mult = 1, quien = 'yo') {
+function reaccionar(k, mult = 1, quien = 'yo', rapida = false) {
   if (quien === 'riv') {
     if (k === 'c') { G.hype = Math.max(0, G.hype - 12); grito(mult > 1 ? '¡OOOH!' : 'Ooh…', 'k-riv'); FX.publico('ooh'); }
     else if (k === 'f') { G.hype = Math.min(100, G.hype + 8); FX.publico('abuchea'); }
@@ -824,9 +1072,9 @@ function reaccionar(k, mult = 1, quien = 'yo') {
   }
   if (k === 'c') {
     G.racha++; G.mejorRacha = Math.max(G.mejorRacha, G.racha);
-    G.hype = Math.min(100, G.hype + (mult > 1 ? 45 : 34));
+    G.hype = Math.min(100, G.hype + (mult > 1 ? 45 : 32) + (rapida ? 15 : 0));
     const grande = G.racha >= 3 || mult > 1;
-    grito(mult > 1 ? '¡REMATE!' : G.racha >= 4 ? '¡IMPARABLE!' : G.racha === 3 ? '¡EN LLAMAS!' : G.racha === 2 ? '¡UUUH!' : '¡ESO!');
+    grito(mult > 1 ? '¡REMATE!' : G.racha >= 5 ? '¡LEYENDA!' : G.racha >= 3 ? '¡EN LLAMAS!' : G.racha === 2 ? '¡UUUH!' : rapida ? '¡AL COMPÁS!' : '¡ESO!');
     brincar(); FX.publico('grita', grande ? 1.5 : 1);
     if (grande) { temblar(); vibrar([40, 30, 90]); } else vibrar(25);
   } else if (k === 'a') {
@@ -842,7 +1090,7 @@ function reaccionar(k, mult = 1, quien = 'yo') {
 /* ================= lo que dice el rival ================= */
 const BURLAS = {
   novato: {
-    intro: ['¿Tú eres mi rival? Esto va a estar fácil.', 'Ya traigo las rimas calientitas, carnal.', 'Hoy me estreno con una victoria.'],
+    intro: ['¿Tú abres? Suéltala pues, carnal.', 'Ya traigo las rimas calientitas.', 'A ver si aguantas mi respuesta.'],
     gana: ['¡Te dije! Ni sudé.', 'Así se rapea, ¿o no, banda?'],
     pierde: ['Fue suerte… tuya, no mía.', 'Ahorita me pongo serio, ¿eh?'],
     parejo: ['Vamos tablas. Ahorita te paso.'],
@@ -851,7 +1099,7 @@ const BURLAS = {
     victoria: ['¡Lo sabía! Vuelve cuando practiques.', 'El novato te dio clases, jaja.']
   },
   medio: {
-    intro: ['Llegaste a mi colonia. Aquí se respeta.', 'Aquí no regalo nada, compa.', 'A ver si aguantas el remate.'],
+    intro: ['Llegaste a mi colonia. Aquí se respeta.', 'Abre tú. Aquí no regalo nada.', 'A ver si aguantas el remate.'],
     gana: ['La plaza ya sabe quién manda.', 'Sigue así y te vas en blanco.'],
     pierde: ['No te emociones, falta lo bueno.', 'Uy, alguien vino en serio.'],
     parejo: ['Parejos. Esto se define en el remate.'],
@@ -860,7 +1108,7 @@ const BURLAS = {
     victoria: ['En mi colonia mando yo.', 'Regresa cuando aguantes un remate.']
   },
   jefe: {
-    intro: ['Muchos llegaron. Ninguno se quedó.', 'Esta plaza tiene dueño.', 'Respira. Va a ser rápido.'],
+    intro: ['Muchos llegaron. Ninguno se quedó.', 'Esta plaza tiene dueño. Tira primero.', 'Respira. Va a ser rápido.'],
     gana: ['Así se ve la diferencia.', 'Ni me despeiné.'],
     pierde: ['Interesante. Por fin un rival.', 'Me estás haciendo trabajar.'],
     parejo: ['Nadie me empata dos veces.'],
@@ -871,7 +1119,7 @@ const BURLAS = {
 };
 const alAzar = l => l[Math.floor(Math.random() * l.length)];
 function burla(tipo) { const B = BURLAS[G.modo]; return B && B[tipo] ? alAzar(B[tipo]) : ''; }
-function decir(quien, texto, seg = 2.8) {
+function decir(quien, texto, seg = 2.6) {
   if (!texto) return;
   document.querySelectorAll('.globo').forEach(g => g.remove());
   $('#tarima').insertAdjacentHTML('beforeend', `<div class="globo ${quien}" role="status">${esc(texto)}</div>`);
@@ -887,19 +1135,31 @@ function pose(quien, p) {
   img.parentElement.classList.remove('bump'); void img.offsetWidth; img.parentElement.classList.add('bump');
 }
 function marcador() {
-  $('#marcador').innerHTML = G.modo === 'practica'
-    ? `<span class="yo">TÚ ${fmt(G.yo)}</span>`
+  const vidasHTML = G.modo === 'supervivencia' ? `<span class="vidas" aria-label="${G.vidas} vidas">${'❤️'.repeat(Math.max(0, G.vidas))}${'🖤'.repeat(Math.max(0, 3 - G.vidas))}</span>` : '';
+  const solo = G.modo === 'practica' || G.modo === 'reto' || G.modo === 'supervivencia';
+  $('#marcador').innerHTML = solo
+    ? `${vidasHTML}<span class="yo">TÚ ${fmt(G.yo)}</span>`
     : `<span class="yo">TÚ ${fmt(G.yo)}</span><span class="sep">·</span>RIVAL ${fmt(G.riv)}`;
 }
 class Salida extends Error {}
 const vigente = tk => { if (tk !== G.token) throw new Salida(); };
 
-/* ================= palabras con marcas ================= */
+/* ================= palabras y estructura en español ================= */
 function refHTML(ref, pista) {
   const w = ref.toUpperCase(), a = Rima.analyze(ref);
+  if (!a) return `<span class="refw">${esc(w)}</span>`;
   if (pista === 'term') return `<span class="refw">${esc(w.slice(0, a.tonic))}<u>${esc(w.slice(a.tonic))}</u></span>`;
   if (pista === 'tonic') return `<span class="refw">${esc(w.slice(0, a.tonic))}<u>${esc(w[a.tonic])}</u>${esc(w.slice(a.tonic + 1))}</span>`;
   return `<span class="refw">${esc(w)}</span>`;
+}
+function metaRimaHTML(item, pista) {
+  const interna = !!(item.verso[1] && item.verso[1].trim());
+  const est = interna ? 'Rima interna' : 'Pareado';
+  if (pista === 'none') return `<span class="rima-meta">${est}</span>`;
+  const a = Rima.analyze(item.ref);
+  if (!a) return `<span class="rima-meta">${est}</span>`;
+  const tipo = a.stressType.charAt(0).toUpperCase() + a.stressType.slice(1);
+  return `<span class="rima-meta">${est} · ${tipo} <b>(${a.vowels.join('-')})</b></span>`;
 }
 function marcar(word, k, upper) {
   const a = Rima.analyze(word); const w = upper ? word.toUpperCase() : word;
@@ -921,28 +1181,43 @@ function explicacion(item, r) {
 function prepararPuntos(inicio, beats) {
   const n = beats <= 16 ? beats : beats / 2;
   const el = $('#puntos'); el.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i >= n - 4 ? 'rojo' : ''}"></i>`).join('');
-  G.dots = { inicio, fin: inicio + beats * BEAT, n, el, items: [...el.children] };
+  G.dots = { inicio, fin: inicio + beats * BEAT, n, el, bar: $('#tempo-bar'), fill: $('#tempo-fill'), items: [...el.children] };
 }
 function pintarPuntos() {
   const d = G.dots; if (!d.el.isConnected) { G.dots = null; return; }
   const now = clock();
   d.el.classList.toggle('quieto', d.parado === true);
   if (d.parado) return;
-  const pasados = now < d.inicio ? 0 : Math.min(d.n, Math.floor((now - d.inicio) / ((d.fin - d.inicio) / d.n)) + 1);
+  const total = d.fin - d.inicio;
+  const pasados = now < d.inicio ? 0 : Math.min(d.n, Math.floor((now - d.inicio) / (total / d.n)) + 1);
   d.items.forEach((it, i) => it.classList.toggle('off', i < pasados));
+  if (d.fill && total > 0) {
+    const rest = now < d.inicio ? 1 : Math.max(0, Math.min(1, (d.fin - now) / total));
+    d.fill.style.transform = `scaleX(${rest.toFixed(4)})`;
+    d.bar.classList.toggle('peligro', rest < 0.28);
+  }
 }
 
 /* ================= una decisión del jugador ================= */
 async function decision(item, beats, pista, tk, practica, mult = 1) {
   const card = $('#tarjeta');
   const ops = shuffle(item.ops);
+  const enLlamasYa = G.racha >= 2;
+  const afterTxt = item.verso[1] ? ' ' + item.verso[1] : '';
   card.innerHTML = `
-    ${mult > 1 ? '<span class="remate-tag">Remate · vale doble</span>' : ''}
+    <div class="card-badges">
+      ${mult > 1 ? '<span class="remate-tag">Remate · vale doble</span>' : ''}
+      ${metaRimaHTML(item, pista)}
+      ${enLlamasYa ? '<span class="fuego-tag">🔥 +0,5 en consonante</span>' : ''}
+    </div>
     <p class="pie">${esc(item.pie)} ${refHTML(item.ref, pista)}</p>
-    <p class="verso">${esc(item.verso[0])} <span class="hueco vivo" id="hueco"></span>${esc(item.verso[1] || '')}</p>
-    <div class="puntos" id="puntos" aria-hidden="true"></div>
-    <div class="opciones" id="opciones">${ops.map((o, i) => `<button class="op" type="button" data-i="${i}">${esc(o.w)}</button>`).join('')}</div>
-    ${G.comodin > 0 ? `<button class="comodin" type="button" id="btn-comodin">${ICON.carta}Usar comodín: quita 2 opciones</button>` : ''}`;
+    <p class="verso">${esc(item.verso[0])} <span class="hueco vivo" id="hueco"></span>${esc(afterTxt)}</p>
+    <div class="tempo-wrap" aria-hidden="true">
+      <div class="tempo-bar" id="tempo-bar"><i id="tempo-fill"></i></div>
+      <div class="puntos" id="puntos"></div>
+    </div>
+    <div class="opciones" id="opciones">${ops.map((o, i) => `<button class="op" type="button" data-i="${i}"><span class="op-k">${i + 1}</span>${esc(o.w)}</button>`).join('')}</div>
+    ${G.comodin > 0 ? `<button class="comodin" type="button" id="btn-comodin">${ICON.carta}Comodín: quita 2 (${G.comodin})</button>` : ''}`;
   const bc = $('#btn-comodin');
   if (bc) bc.addEventListener('click', () => {
     if (G.comodin <= 0) return;
@@ -950,52 +1225,55 @@ async function decision(item, beats, pista, tk, practica, mult = 1) {
     card.querySelectorAll('.op').forEach(b => { if (!ops[+b.dataset.i].ok) { b.disabled = true; b.classList.add('tachada'); } });
     bc.remove();
   }, { once: true });
-  pose('yo', 'neutral'); if (G.modo !== 'practica') pose('riv', 'neutral');
-  const inicio = proxCompas(clock() + 0.3);
+  pose('yo', 'neutral'); if (!['practica', 'reto', 'supervivencia'].includes(G.modo)) pose('riv', 'neutral');
+  const inicio = proxCompas(clock() + 0.18);
   prepararPuntos(inicio, beats);
   const fin = inicio + beats * BEAT;
   const r = await new Promise(res => {
     let hecho = false;
-    card.querySelectorAll('.op').forEach(b => b.addEventListener('click', () => { if (hecho) return; hecho = true; FX.tap(); res({ op: ops[+b.dataset.i], btn: b }); }));
-    const vigilar = () => { if (hecho) return; if (G.token !== tk) { hecho = true; res(null); return; } if (clock() >= fin) { hecho = true; res({ op: null }); } else setTimeout(vigilar, 30); };
+    card.querySelectorAll('.op').forEach(b => b.addEventListener('click', () => { if (hecho) return; hecho = true; FX.tap(); res({ op: ops[+b.dataset.i], btn: b, at: clock() }); }));
+    const vigilar = () => { if (hecho) return; if (G.token !== tk) { hecho = true; res(null); return; } if (clock() >= fin) { hecho = true; res({ op: null, at: fin }); } else setTimeout(vigilar, 30); };
     vigilar();
   });
   vigente(tk);
-  G.dots.parado = r.op === null ? true : false; G.dots.el.classList.add('quieto'); G.dots = null;
+  G.dots.parado = true; G.dots.el.classList.add('quieto'); G.dots = null;
   const k = r.op ? (r.op.ok ? r.op.t : 'f') : 't';
-  const pts = (k === 'c' ? 1 : k === 'a' ? 0.5 : 0) * mult;
+  const rapida = k === 'c' && !practica && (r.at - inicio) <= (fin - inicio) * 0.5;
+  if (rapida) G.rapidas++;
+  const fuego = k === 'c' && !practica && G.racha >= 2 ? 0.5 * mult : 0;
+  const pts = (k === 'c' ? 1 : k === 'a' ? 0.5 : 0) * mult + fuego;
   $('#btn-comodin')?.remove();
   const opEl = $('#opciones'); opEl.classList.add('cerrado'); opEl.querySelectorAll('.op').forEach(b => b.disabled = true);
   const hueco = $('#hueco');
   hueco.outerHTML = `<span class="lleno k-${k}" id="hueco">${r.op ? marcar(r.op.w, k) : '&nbsp;'}</span>`;
   if (r.btn) r.btn.classList.add('elegida', 'k-' + k);
-  if (k === 'f' || k === 't') { const best = mejorDe(item); const bb = [...opEl.children].find(b => b.textContent === best.w); bb && bb.classList.add('mejor'); }
+  if (k === 'f' || k === 't') { const best = mejorDe(item); const bb = [...opEl.children].find(b => ops[+b.dataset.i] === best); bb && bb.classList.add('mejor'); }
   if (k === 'c' || k === 'a') { const rf = card.querySelector('.refw'); rf.innerHTML = marcar(item.ref, k, true); }
   const t = A.ctx ? proxOctavo(clock() + 0.02) : clock();
   FX[k](t);
   await esperar(t);
   vigente(tk);
-  $('#puntos').insertAdjacentHTML('afterend', `<div class="cinta k-${k}" role="status">${iconK(k)}${etiqueta(k, mult)}</div>`);
+  $('#puntos').parentElement.insertAdjacentHTML('afterend', `<div class="cinta k-${k}" role="status">${iconK(k)}${etiqueta(k, mult, fuego, pts)}</div>${rapida ? '<div class="al-compas">⚡ AL COMPÁS (+Hype)</div>' : ''}`);
   G.yo += pts; marcador();
-  reaccionar(k, mult);
-  if ((k === 'f' || k === 't') && !practica && G.modo !== 'practica' && Math.random() < 0.6) decir('riv', burla('fallo'), 2.2);
+  reaccionar(k, mult, 'yo', rapida);
+  if ((k === 'f' || k === 't') && !practica && !['practica', 'reto', 'supervivencia'].includes(G.modo) && Math.random() < 0.6) decir('riv', burla('fallo'), 2.2);
   pose('yo', k === 'c' ? 'celebra' : k === 'a' ? 'rapea' : 'frustra');
-  if (G.modo !== 'practica') pose('riv', k === 'c' ? 'frustra' : k === 'a' ? 'neutral' : 'celebra');
-  const res = { item, op: r.op, k, pts, mult };
+  if (!['practica', 'reto', 'supervivencia'].includes(G.modo)) pose('riv', k === 'c' ? 'frustra' : k === 'a' ? 'neutral' : 'celebra');
+  const res = { item, op: r.op, k, pts, mult, fuego, rapida };
   if (practica) {
-    await esperar(clock() + 0.6); vigente(tk);
+    await esperar(clock() + 0.45); vigente(tk);
     opEl.insertAdjacentHTML('beforebegin', `<div class="explica"><span>${esc(explicacion(item, res))}</span><button class="btn" type="button" id="btn-sig">Siguiente ›</button></div>`);
     opEl.style.display = 'none';
     $('#btn-sig').focus({ preventScroll: true });
     await new Promise(ok => $('#btn-sig').addEventListener('click', () => { FX.tap(); ok(); }, { once: true }));
     vigente(tk);
   } else {
-    await esperar(clock() + 1.3); vigente(tk);
+    await esperar(clock() + 0.95); vigente(tk);
   }
   return res;
 }
 
-/* ================= turno del rival ================= */
+/* ================= turno del rival (1 compás por verso = ágil) ================= */
 async function turnoRival(versos, tk, remate = false) {
   const app = $('#app'); app.classList.add('turno-rival');
   const card = $('#tarjeta');
@@ -1006,8 +1284,8 @@ async function turnoRival(versos, tk, remate = false) {
   let saltar = false;
   $('#btn-saltar').addEventListener('click', () => { saltar = true; FX.tap(); });
   const res = [];
-  const espera = async time => { while (!saltar && clock() < time) { await esperar(Math.min(time, clock() + 0.08)); vigente(tk); } };
-  let t = proxCompas(clock() + 0.2);
+  const espera = async time => { while (!saltar && clock() < time) { await esperar(Math.min(time, clock() + 0.06)); vigente(tk); } };
+  let t = proxCompas(clock() + 0.15);
   pose('yo', 'neutral');
   for (let i = 0; i < versos.length; i++) {
     const v = versos[i]; const k = v.ok ? v.t : 'f';
@@ -1017,10 +1295,8 @@ async function turnoRival(versos, tk, remate = false) {
       await espera(t);
       pose('riv', 'rapea');
       $('#rv-pie').innerHTML = `${esc(v.pie)} ${refHTML(v.ref, 'none')}`;
-      $('#rv-verso').innerHTML = '&nbsp;';
-      await espera(t + BAR);
       $('#rv-verso').innerHTML = `${esc(v.verso)} <span class="hueco"></span>`;
-      await espera(t + BAR + BEAT * 2);
+      await espera(t + BEAT * 2);
       if (!saltar) {
         $('#rv-verso').innerHTML = `${esc(v.verso)} <span class="lleno k-${k}">${marcar(v.w, k === 'f' ? 'x' : k)}</span><span class="rv-label k-${k}">${iconK(k)}${etiqueta(k, mult)}</span>`;
         if (k === 'c' || k === 'a') $('#rv-pie .refw').innerHTML = marcar(v.ref, k, true);
@@ -1029,7 +1305,7 @@ async function turnoRival(versos, tk, remate = false) {
         pose('riv', k === 'f' ? 'frustra' : 'celebra');
         pose('yo', k === 'f' ? 'celebra' : 'frustra');
       }
-      t += BAR * 2;
+      t += BAR;
     }
     const pts = (k === 'c' ? 1 : k === 'a' ? 0.5 : 0) * mult;
     G.riv += pts; marcador();
@@ -1042,18 +1318,17 @@ async function turnoRival(versos, tk, remate = false) {
   return res;
 }
 
-/* ================= avisos entre rondas ================= */
-// Entrada tipo pelea: el título cae, el rival suelta su burla y en el último compás se cuenta 3·2·1 al beat.
-async function aviso(titulo, texto, tk, compases = 2, extra = {}) {
+/* ================= avisos entre rondas (1 compás ágil) ================= */
+async function aviso(titulo, texto, tk, compases = 1, extra = {}) {
   const N = NIVEL[G.modo];
   $('#tarjeta').innerHTML = `<div class="aviso">
     ${extra.cartel && N && N.nombre ? `<div class="cartel"><span>Tú</span><b>VS</b><span>${esc(N.nombre)}</span></div>` : ''}
     <h2 class="slam">${esc(titulo)}</h2><p>${esc(texto)}</p>
     <div class="cuenta" id="cuenta" aria-hidden="true"></div></div>`;
   pose('yo', 'neutral');
-  if (extra.burla) { pose('riv', 'rapea'); decir('riv', extra.burla, Math.min(3.2, BAR * compases * 0.6)); }
+  if (extra.burla) { pose('riv', 'rapea'); decir('riv', extra.burla, Math.min(2.8, BAR * Math.max(1, compases))); }
   if (A.ctx) FX.golpe(A.ctx.currentTime + 0.02, true);
-  const fin = proxCompas(clock() + 0.2) + BAR * (compases - 1);
+  const fin = proxCompas(clock() + 0.15) + BAR * compases;
   const cuenta = [['3', 3], ['2', 2], ['1', 1], [extra.ultimo || '¡Rima!', 0]];
   for (const [txt, antes] of cuenta) {
     const t = fin - antes * BEAT;
@@ -1072,11 +1347,16 @@ function contar(lista) {
   return `${plural(c, 'consonante', 'consonantes')} · ${plural(a, 'asonante', 'asonantes')} · ${plural(f, 'fallo', 'fallos')}`;
 }
 function repasoHTML(lista) {
-  return lista.map(r => `
+  return lista.map(r => {
+    const a = Rima.analyze(r.item.ref);
+    const tipo = a ? ` · ${a.stressType}` : '';
+    const after = r.item.verso[1] ? ' ' + esc(r.item.verso[1]) : '';
+    return `
     <div class="rp">
-      <div class="lineas">${esc(r.item.pie)} ${refHTML(r.item.ref, 'none')}<br><b>${esc(r.item.verso[0])} ${r.op ? marcar(r.op.w, r.k) : '___'}</b></div>
-      <div class="res">${iconK(r.k)}<span><strong>${etiqueta(r.k, r.mult)}</strong>${esc(explicacion(r.item, r))}</span></div>
-    </div>`).join('');
+      <div class="lineas">${esc(r.item.pie)} ${refHTML(r.item.ref, 'none')}<small style="color:var(--ink-3);font-weight:600">${tipo}</small><br><b>${esc(r.item.verso[0])} ${r.op ? marcar(r.op.w, r.k) : '___'}${after}</b></div>
+      <div class="res">${iconK(r.k)}<span><strong>${etiqueta(r.k, r.mult, r.fuego || 0, r.pts)}</strong>${esc(explicacion(r.item, r))}</span></div>
+    </div>`;
+  }).join('');
 }
 function finRonda(idx, total, tk) {
   const s = $('#s-ronda');
@@ -1089,13 +1369,19 @@ function finRonda(idx, total, tk) {
       <span class="tag">${practica ? 'Práctica' : idx === 'R' ? 'Réplica' : `Ronda ${idx + 1} de ${total}`}</span>
       <h2 class="${yo > riv || practica ? 'gana' : ''}">${titulo}</h2>
     </div>
-    ${practica ? '' : `<div class="duelo">
-      <div class="lado yo"><h3>Tú</h3><div class="num">${fmt(yo)}</div><div class="iconos">${G.rondaYo.map(r => iconK(r.k)).join('')}</div><small>${contar(G.rondaYo)}</small></div>
-      <div class="mini-vs">VS</div>
-      <div class="lado"><h3>${esc((NIVEL[G.modo] && NIVEL[G.modo].nombre) || 'Rival')}</h3><div class="num">${fmt(riv)}</div><div class="iconos">${G.rondaRiv.map(r => iconK(r.k)).join('')}</div><small>${contar(G.rondaRiv)}</small></div>
-    </div>`}
-    <div class="repaso"><h3>Tus versos</h3>${repasoHTML(G.rondaYo)}</div>
-    <div class="acciones"><button class="btn" type="button" id="btn-continuar">${ultima || idx === 'R' || practica ? 'Ver resultado' : 'Siguiente ronda'}</button></div>`;
+    <div class="ronda-grid">
+      <div class="ronda-col">
+        ${practica ? '' : `<div class="duelo">
+          <div class="lado yo"><h3>Tú</h3><div class="num">${fmt(yo)}</div><div class="iconos">${G.rondaYo.map(r => iconK(r.k)).join('')}</div><small>${contar(G.rondaYo)}</small></div>
+          <div class="mini-vs">VS</div>
+          <div class="lado"><h3>${esc((NIVEL[G.modo] && NIVEL[G.modo].nombre) || 'Rival')}</h3><div class="num">${fmt(riv)}</div><div class="iconos">${G.rondaRiv.map(r => iconK(r.k)).join('')}</div><small>${contar(G.rondaRiv)}</small></div>
+        </div>`}
+        <div class="acciones"><button class="btn" type="button" id="btn-continuar">${ultima || idx === 'R' || practica ? 'Ver resultado' : 'Siguiente ronda ›'}</button></div>
+      </div>
+      <div class="ronda-col">
+        <div class="repaso"><h3>Tus versos</h3>${repasoHTML(G.rondaYo)}</div>
+      </div>
+    </div>`;
   pantalla('ronda');
   return new Promise(ok => $('#btn-continuar').addEventListener('click', () => { FX.tap(); vigente(tk); ok(); }, { once: true }));
 }
@@ -1109,30 +1395,41 @@ function pintarEstrellasMenu() {
   const e = store.get('estrellas', {});
   document.querySelectorAll('[data-stars]').forEach(el => { const n = e[el.dataset.stars] || 0; el.innerHTML = [0, 1, 2].map(i => i < n ? ICON.star : ICON.star0).join(''); el.setAttribute('aria-label', `${n} de 3 estrellas`); });
   pintarBloqueos();
+  pintarCarrera();
 }
-// Racha y récord de la partida (el récord se guarda por modo en este celular)
 function logrosHTML() {
-  if (!G.mejorRacha) return '';
-  const recs = store.get('record-racha', {}); const nuevo = G.mejorRacha > (recs[G.modo] || 0);
-  if (nuevo) { recs[G.modo] = G.mejorRacha; store.set('record-racha', recs); }
-  return `<div class="logros"><span class="${nuevo && G.mejorRacha >= 2 ? 'record' : ''}">Mejor racha ×${G.mejorRacha}${nuevo && G.mejorRacha >= 2 ? ' · ¡Récord!' : ''}</span>${G.hypeMax >= 100 ? '<span class="record">Público en llamas</span>' : ''}</div>`;
+  const chips = [];
+  if (G.mejorRacha) {
+    const recs = store.get('record-racha', {}); const nuevo = G.mejorRacha > (recs[G.modo] || 0);
+    if (nuevo) { recs[G.modo] = G.mejorRacha; store.set('record-racha', recs); }
+    chips.push(`<span class="${nuevo && G.mejorRacha >= 2 ? 'record' : ''}">Mejor racha ×${G.mejorRacha}${nuevo && G.mejorRacha >= 2 ? ' · ¡Récord!' : ''}</span>`);
+  }
+  if (G.rapidas > 0) chips.push(`<span class="record">⚡ ${G.rapidas} al compás</span>`);
+  if (G.hypeMax >= 100) chips.push(`<span class="record">🔥 Público en llamas</span>`);
+  return chips.length ? `<div class="logros">${chips.join('')}</div>` : '';
 }
-function finalHTML({ titulo, sub, poseYo, poseRiv, n, botones, conOpinion = true, dicho = '' }) {
+function finalHTML({ titulo, sub, poseYo, poseRiv, n, botones, conOpinion = true, dicho = '', extra = '', totalTxt = null }) {
+  const totalHTML = totalTxt || (G.modo === 'practica' ? `<span class="yo">TÚ ${fmt(G.yo)}</span> de 4` : `<span class="yo">TÚ ${fmt(G.yo)}</span> · RIVAL ${fmt(G.riv)}`);
   return `
-    <div class="final-pj ${poseRiv ? 'dos' : ''}"><img src="img/jugador-${poseYo}.webp" alt="">${poseRiv ? `<img src="img/${G.imgRiv}-${poseRiv}.webp" alt="">` : ''}</div>
-    <div class="veredicto"><h2 class="${n > 0 ? 'gana' : ''}">${titulo}</h2></div>
-    <div class="total">${G.modo === 'practica' ? `<span class="yo">TÚ ${fmt(G.yo)}</span> de 4` : `<span class="yo">TÚ ${fmt(G.yo)}</span> · RIVAL ${fmt(G.riv)}`}</div>
-    <div class="stars grande" aria-label="${n} de 3 estrellas">${[0, 1, 2].map(i => i < n ? ICON.star : ICON.star0).join('')}</div>
-    ${conOpinion ? logrosHTML() : '' /* la pantalla de "¡Es una réplica!" no es final todavía */}
-    ${dicho ? `<p class="dicho">“${esc(dicho)}”<small>${esc((NIVEL[G.modo] && NIVEL[G.modo].nombre) || 'Rival')}</small></p>` : ''}
-    <p style="margin:0;text-align:center;color:var(--ink-2);font-size:15px;line-height:1.45">${sub}</p>
-    <div class="acciones">${botones}</div>
-    ${conOpinion ? opinionHTML() : ''}`;
+    <div class="final-grid">
+      <div class="final-col">
+        <div class="final-pj ${poseRiv ? 'dos' : ''}"><img src="img/jugador-${poseYo}.webp" alt="">${poseRiv ? `<img src="img/${G.imgRiv}-${poseRiv}.webp" alt="">` : ''}</div>
+        <div class="veredicto"><h2 class="${n > 0 ? 'gana' : ''}">${titulo}</h2></div>
+        <div class="total">${totalHTML}</div>
+        ${n !== null ? `<div class="stars grande" aria-label="${n} de 3 estrellas">${[0, 1, 2].map(i => i < n ? ICON.star : ICON.star0).join('')}</div>` : ''}
+        ${extra}
+        ${conOpinion ? logrosHTML() : ''}
+        ${dicho ? `<p class="dicho">“${esc(dicho)}”<small>${esc((NIVEL[G.modo] && NIVEL[G.modo].nombre) || 'Rival')}</small></p>` : ''}
+        <p style="margin:0;text-align:center;color:var(--ink-2);font-size:15px;line-height:1.45">${sub}</p>
+        <div class="acciones">${botones}</div>
+      </div>
+      ${conOpinion ? `<div class="final-col">${opinionHTML()}</div>` : ''}
+    </div>`;
 }
 function resumenPartida(resultado) {
   const c = G.todos.filter(r => r.k === 'c').length, a = G.todos.filter(r => r.k === 'a').length;
   const t = G.todos.filter(r => r.k === 't').length, f = G.todos.length - c - a - t;
-  return { modo: G.modo, beat: G.beat ? G.beat.id : '', resultado, puntos: G.yo, rival: G.riv, consonantes: c, asonantes: a, fallos: f, tiempos: t, replica: G.replicaHecha ? 1 : 0, comodin: G.comodinUsado, racha: G.mejorRacha, hype: Math.round(G.hypeMax) };
+  return { modo: G.modo, beat: G.beat ? G.beat.id : '', resultado, puntos: G.yo, rival: G.riv, consonantes: c, asonantes: a, fallos: f, tiempos: t, replica: G.replicaHecha ? 1 : 0, comodin: G.comodinUsado, racha: G.mejorRacha, hype: Math.round(G.hypeMax), rapidas: G.rapidas };
 }
 function opinionHTML() {
   if (!SITIO) return '';
@@ -1144,7 +1441,7 @@ function formOpinion(conNotas) {
   return `<form id="f-opinion" novalidate>
     ${conNotas ? `<div class="notas" role="group" aria-label="Calificación del 1 al 5">${NOTAS.map(([n, t]) => `<button class="nota" type="button" data-nota="${n}" aria-pressed="false"><b>${n}</b><small>${t}</small></button>`).join('')}</div>` : ''}
     <label for="op-texto">¿Qué cambiarías o qué te gustó? <span style="font-weight:500">(opcional)</span>
-      <textarea id="op-texto" rows="3" maxlength="1500" placeholder="Ej.: el tiempo se me hizo corto, no entendí qué es asonante…"></textarea></label>
+      <textarea id="op-texto" rows="3" maxlength="1500" placeholder="Ej.: el tiempo se me hizo corto, me gustó el reto diario…"></textarea></label>
     <label for="op-nombre">Tu nombre o apodo <span style="font-weight:500">(opcional)</span>
       <input id="op-nombre" type="text" maxlength="60" autocomplete="nickname"></label>
     <input class="hp" id="op-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -1174,7 +1471,7 @@ function activarOpinion(resumen) {
           nombre: nombre || '(anónimo)',
           partida: resumen.texto || `${resumen.modo === 'practica' ? 'Práctica' : (NIVEL[resumen.modo] && NIVEL[resumen.modo].nombre) || resumen.modo} · ${resumen.resultado} · tú ${fmt(resumen.puntos)}${resumen.modo === 'practica' ? ' de 4' : ' · rival ' + fmt(resumen.rival)} · ${resumen.consonantes} consonantes, ${resumen.asonantes} asonantes, ${resumen.fallos} fallos, ${resumen.tiempos} sin responder`,
           beat: resumen.beatNombre || (G.beat ? G.beat.name : ''),
-          dispositivo: window.matchMedia('(max-width: 768px)').matches ? 'celular' : 'compu'
+          dispositivo: window.matchMedia('(max-width: 879px)').matches ? 'celular' : 'compu'
         })
       });
       if (!res.ok) throw new Error('formspree ' + res.status);
@@ -1186,20 +1483,21 @@ function activarOpinion(resumen) {
     }
   });
 }
-// Compartir el resultado (menú de compartir del celular; en compu, WhatsApp Web). El link trae UTM para medirlo en GA4.
+async function compartirTexto(texto, campana, itemId, resultado) {
+  const metodo = navigator.share ? 'native' : 'whatsapp';
+  const url = `https://www.rapscoremx.com/batalla/?utm_source=${metodo}&utm_medium=share&utm_campaign=${campana}`;
+  track('share', { method: metodo, content_type: 'batalla', item_id: itemId, resultado });
+  if (navigator.share) { try { await navigator.share({ title: 'Batalla de Freestyle · RapScore MX', text: texto, url }); } catch (e) {} }
+  else window.open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url), '_blank', 'noopener');
+}
 async function compartirResultado(gana, n) {
   const N = NIVEL[G.modo];
   const est = (n ? ' ' + '⭐'.repeat(n) : '') + (G.mejorRacha >= 3 ? ` 🔥 racha de ${G.mejorRacha}` : '');
   const texto = gana
     ? `Le gané ${N.al} en la Batalla de Freestyle de RapScore MX, ${fmt(G.yo)} a ${fmt(G.riv)}${est}. ¿Tú puedes?`
     : `${N.el} me ganó ${fmt(G.riv)} a ${fmt(G.yo)} en la Batalla de Freestyle de RapScore MX. ¿Tú le ganas?`;
-  const metodo = navigator.share ? 'native' : 'whatsapp';
-  const url = `https://www.rapscoremx.com/batalla/?utm_source=${metodo}&utm_medium=share&utm_campaign=batalla_${G.modo}`;
-  track('share', { method: metodo, content_type: 'batalla', item_id: G.modo, resultado: gana ? 'gano' : 'perdio' });
-  if (navigator.share) { try { await navigator.share({ title: 'Batalla de Freestyle · RapScore MX', text: texto, url }); } catch (e) {} }
-  else window.open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url), '_blank', 'noopener');
+  await compartirTexto(texto, `batalla_${G.modo}`, G.modo, gana ? 'gano' : 'perdio');
 }
-// Invitación a calificar raperos en el ranking (solo dentro del sitio)
 const ctaVotarHTML = () => SITIO ? `<a class="cta-votar" href="/?utm_source=batalla&amp;utm_medium=cta&amp;utm_campaign=final#votar" data-cta="batalla_final_votar"><b>¿Y tus raperos favoritos? →</b><span>En RapScore MX la comunidad decide el ranking del rap mexicano. Califícalos del 1 al 10.</span></a>` : '';
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-cta]'); if (a) track('cta_click', { cta: a.dataset.cta }); });
 function pintarBloqueos() {
@@ -1216,19 +1514,25 @@ function pintarBloqueos() {
 function calcEstrellas(maximo) { const p = G.yoBase / maximo; return 1 + (p >= 0.75 ? 1 : 0) + (p >= 0.9 ? 1 : 0); }
 
 /* ================= partidas ================= */
+function resetEstado(modo, imgRiv, comodin, solo) {
+  G.modo = modo; G.yo = 0; G.riv = 0; G.todos = []; G.consRiv = 0; G.replicaHecha = false;
+  G.hype = 0; G.hypeMax = 0; G.racha = 0; G.mejorRacha = 0; G.rapidas = 0; G.vidas = 0;
+  G.imgRiv = imgRiv || 'novato'; G.comodin = comodin || 0; G.comodinUsado = 0;
+  pintarHype(); limpiarEscena();
+  $('#app').classList.remove('sin-hype', 'turno-rival');
+  $('#app').classList.toggle('solo', !!solo);
+  if (!solo) { $('#img-riv').src = `img/${G.imgRiv}-neutral.webp`; }
+  pantalla('juego'); marcador();
+  previa = false;
+}
+
 async function jugar(modo) {
   const N = NIVEL[modo];
   if (N.requiere && !((store.get('estrellas', {})[N.requiere] || 0) > 0)) { menu(); return; }
   audioInit();
   const tk = ++G.token;
-  G.modo = modo; G.yo = 0; G.riv = 0; G.todos = []; G.consRiv = 0; G.replicaHecha = false;
-  G.hype = 0; G.hypeMax = 0; G.racha = 0; G.mejorRacha = 0; pintarHype(); limpiarEscena();
-  $('#app').classList.remove('sin-hype');
-  G.imgRiv = N.img || 'novato'; G.comodin = N.comodines || 0; G.comodinUsado = 0;
-  $('#img-riv').src = `img/${G.imgRiv}-neutral.webp`; $('#img-riv').alt = N.nombre || 'Rival';
-  $('#app').classList.toggle('solo', modo === 'practica');
-  pantalla('juego'); marcador();
-  previa = false;
+  resetEstado(modo, N.img, N.comodines || 0, modo === 'practica');
+  $('#img-riv').alt = N.nombre || 'Rival';
   G.beat = await beatStart(st => { $('#tarjeta').innerHTML = `<div class="aviso"><span class="tag">Cargando beat</span><p>${esc(st.name)} · ${st.bpm} BPM</p></div>`; });
   if (tk !== G.token) return;
   track('batalla_start', { modo, beat: G.beat.id });
@@ -1238,14 +1542,24 @@ async function jugar(modo) {
       pantalla('juego');
       const intro = modo === 'practica' ? INTRO.practica : INTRO[modo][r];
       const dice = !N.rival ? '' : r === 0 ? burla('intro') : burla(G.riv > G.yo ? 'gana' : G.riv < G.yo ? 'pierde' : 'parejo');
-      await aviso(intro[0], intro[1], tk, 2, { cartel: r === 0 && !!N.rival, burla: dice, ultimo: N.rival ? '¡Rival!' : '¡Rima!' });
-      G.rondaRiv = N.rival ? await turnoRival(juegoRival(N.rival[r], `${modo}${r}-`), tk, !!N.remate) : [];
-      G.rondaYo = [];
-      // Cada batalla saca 4 fichas del banco de la ronda, en otro orden (el último verso es el remate).
-      const items = tomar(N.rondas[r], POR_RONDA);
-      for (let i = 0; i < items.length; i++) {
-        const mult = N.remate && i === items.length - 1 ? 2 : 1;
-        G.rondaYo.push(await decision(items[i], N.compases(r) * 4, N.pista(r), tk, modo === 'practica', mult));
+      const yoPrimero = !N.rival || r === 0;
+      await aviso(intro[0], intro[1], tk, 1, { cartel: r === 0 && !!N.rival, burla: dice, ultimo: yoPrimero ? '¡Tira!' : '¡Rival!' });
+      if (yoPrimero) {
+        G.rondaYo = [];
+        const items = tomar(N.rondas[r], POR_RONDA);
+        for (let i = 0; i < items.length; i++) {
+          const mult = N.remate && i === items.length - 1 ? 2 : 1;
+          G.rondaYo.push(await decision(items[i], N.compases(r) * 4, N.pista(r), tk, modo === 'practica', mult));
+        }
+        G.rondaRiv = N.rival ? await turnoRival(juegoRival(N.rival[r], `${modo}${r}-`), tk, !!N.remate) : [];
+      } else {
+        G.rondaRiv = await turnoRival(juegoRival(N.rival[r], `${modo}${r}-`), tk, !!N.remate);
+        G.rondaYo = [];
+        const items = tomar(N.rondas[r], POR_RONDA);
+        for (let i = 0; i < items.length; i++) {
+          const mult = N.remate && i === items.length - 1 ? 2 : 1;
+          G.rondaYo.push(await decision(items[i], N.compases(r) * 4, N.pista(r), tk, false, mult));
+        }
       }
       G.todos.push(...G.rondaYo);
       G.consRiv += G.rondaRiv.filter(x => x.k === 'c').length;
@@ -1255,11 +1569,12 @@ async function jugar(modo) {
     mostrarFinal(tk);
   } catch (e) { if (!(e instanceof Salida)) throw e; }
 }
+
 async function replica(tk) {
   try {
     $('#ronda').textContent = 'RÉPLICA';
     pantalla('juego');
-    await aviso(INTRO.replica[0], INTRO.replica[1], tk, 2, { burla: burla('parejo'), ultimo: '¡Rival!' });
+    await aviso(INTRO.replica[0], INTRO.replica[1], tk, 1, { burla: burla('parejo'), ultimo: '¡Rival!' });
     const N = NIVEL[G.modo];
     G.rondaRiv = await turnoRival(juegoRival(N.replicaRival, `${G.modo}R-`), tk);
     G.rondaYo = [];
@@ -1271,12 +1586,13 @@ async function replica(tk) {
     mostrarFinal(tk);
   } catch (e) { if (!(e instanceof Salida)) throw e; }
 }
+
 function mostrarFinal(tk) {
   const s = $('#s-final');
   if (G.modo === 'practica') {
     const n = calcEstrellas(4); estrellas('practica', n);
     s.innerHTML = finalHTML({ titulo: 'Práctica completa', poseYo: 'celebra', n,
-      sub: n === 3 ? 'Ya distingues la rima consonante. Ve por el rival novato.' : 'Busca la palabra que comparte todas las letras desde la vocal fuerte: esa vale 1 punto.',
+      sub: n === 3 ? 'Ya distingues la rima consonante. Ve por el rival novato.' : 'Busca la palabra que comparte todos los sonidos desde la vocal fuerte: vale 1 punto.',
       botones: `<button class="btn" type="button" id="f-1">Retar al rival novato</button><button class="btn sec" type="button" id="f-2">Practicar otra vez</button><button class="btn sec" type="button" id="f-3">Menú</button>${ctaVotarHTML()}` });
     pantalla('final');
     $('#f-1').onclick = () => jugar('novato'); $('#f-2').onclick = () => jugar('practica'); $('#f-3').onclick = menu;
@@ -1303,12 +1619,12 @@ function mostrarFinal(tk) {
   if (gana) estrellas(G.modo, n);
   const sig = gana && N.sig ? NIVEL[N.sig] : null;
   const consejo = N.remate
-    ? 'Revisa el repaso: la consonante vale el doble y los remates cuentan doble. Guarda el comodín para un remate.'
-    : 'Revisa el repaso: las consonantes valen el doble que las asonantes.';
+    ? 'Tip: 3 consonantes seguidas te ponen En Llamas (+0,5 extra). Guarda el comodín para un remate.'
+    : 'Tip: las consonantes valen el doble y 3 seguidas encienden el bono En Llamas.';
   s.innerHTML = finalHTML({
-    titulo: gana ? (G.modo === 'jefe' ? '¡Eres el nuevo Jefe de la plaza!' : '¡La calle es tuya!') : 'No fue tu batalla',
+    titulo: gana ? (G.modo === 'jefe' ? '¡Eres el nuevo Jefe!' : '¡La calle es tuya!') : 'No fue tu batalla',
     poseYo: gana ? 'celebra' : 'frustra', poseRiv: gana ? 'frustra' : 'celebra', n, dicho: burla(gana ? 'derrota' : 'victoria'),
-    sub: (gana ? (n === 3 ? 'Batalla perfecta o casi: puras consonantes.' : `Le ganaste ${N.al}. Busca más consonantes para sumar estrellas.`)
+    sub: (gana ? (n === 3 ? 'Batalla brutal: dominaste el ritmo y las consonantes.' : `Le ganaste ${N.al}. Suma más consonantes en racha para las 3 estrellas.`)
       + (sig && !yaLibre ? ` Desbloqueaste: ${sig.nombre}.` : '') : consejo) + nota,
     botones: `${sig ? `<button class="btn" type="button" id="f-sig">Retar ${sig.al}</button>` : ''}
       <button class="btn ${sig ? 'sec' : ''}" type="button" id="f-1">${gana ? 'Jugar de nuevo' : 'Revancha'}</button>
@@ -1321,7 +1637,124 @@ function mostrarFinal(tk) {
   $('#f-share').onclick = () => compartirResultado(gana, n);
   const rs = resumenPartida(gana ? 'ganó' : 'perdió'); track('batalla_end', rs); activarOpinion(rs);
 }
-/* ================= calentamiento libre (palabras del Freestyle Lab) ================= */
+
+/* ================= Reto del Día ================= */
+async function jugarRetoDia() {
+  audioInit();
+  const tk = ++G.token;
+  resetEstado('reto', 'novato', 1, true);
+  $('#ronda').textContent = 'RETO DEL DÍA';
+  const hoy = todayKey();
+  const beatHoy = BEATS.length ? BEATS[hashStr(hoy) % BEATS.length].id : null;
+  G.beat = await beatStart(st => { $('#tarjeta').innerHTML = `<div class="aviso"><span class="tag">Cargando beat del día</span><p>${esc(st.name)} · ${st.bpm} BPM</p></div>`; }, beatHoy);
+  if (tk !== G.token) return;
+  track('batalla_start', { modo: 'reto_dia', beat: G.beat.id });
+  const rng = mulberry32(hashStr('reto|' + hoy));
+  const pool = [...CONTENIDO.novato.flat(), ...CONTENIDO.medio.flat(), ...CONTENIDO.jefe.flat()];
+  const items = shuffle(pool, rng).slice(0, 6);
+  try {
+    await aviso(INTRO.reto[0], INTRO.reto[1], tk, 1, { ultimo: '¡Dale!' });
+    for (let i = 0; i < items.length; i++) {
+      const mult = i === items.length - 1 ? 2 : 1;
+      const comp = i >= 4 ? 2 : 3;
+      $('#ronda').textContent = `RETO ${i + 1}/6`;
+      G.todos.push(await decision(items[i], comp * 4, i < 2 ? 'tonic' : 'none', tk, false, mult));
+    }
+    const emoji = G.todos.map(r => r.k === 'c' ? (r.mult > 1 ? '👑' : r.rapida ? '⚡' : '🎤') : r.k === 'a' ? '🟡' : '❌').join('');
+    const prev = store.get('reto', {});
+    let rachaDias = prev.rachaDias || 0;
+    if (prev.fecha !== hoy) {
+      const ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
+      const ayerKey = ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0');
+      rachaDias = prev.fecha === ayerKey ? rachaDias + 1 : 1;
+    }
+    const mejor = prev.fecha === hoy ? Math.max(prev.mejor || 0, G.yo) : G.yo;
+    store.set('reto', { fecha: hoy, mejor, rachaDias });
+    pintarCarrera();
+    const s = $('#s-final');
+    s.innerHTML = finalHTML({
+      titulo: G.yo >= 6 ? '¡Reto dominado!' : 'Reto completado',
+      poseYo: G.yo >= 4 ? 'celebra' : 'rapea', n: null,
+      totalTxt: `<span class="yo">${fmt(G.yo)} PTS</span> · Racha diaria: ${rachaDias} 🔥`,
+      extra: `<div class="reto-grid-emoji" aria-label="Resumen visual">${emoji}</div>`,
+      sub: `Mejor marca hoy: ${fmt(mejor)} pts. Comparte tu tarjeta para retar a tu crew.`,
+      botones: `<button class="btn" type="button" id="f-share">Compartir Reto del Día</button>
+        <button class="btn sec" type="button" id="f-1">Intentar mejorar marca</button>
+        <button class="btn sec" type="button" id="f-rep">Ver mis 6 versos</button>
+        <button class="btn sec" type="button" id="f-3">Menú</button>${ctaVotarHTML()}`
+    });
+    pantalla('final');
+    $('#f-share').onclick = () => compartirTexto(`🔥 Reto del Día · RapScore MX (${hoy})\n${emoji} ${fmt(G.yo)} pts · Racha ×${G.mejorRacha}`, 'reto_dia', 'reto_dia', 'completo');
+    $('#f-1').onclick = jugarRetoDia;
+    $('#f-rep').onclick = () => { G.rondaYo = G.todos; G.rondaRiv = []; finRonda('R', 1, ++G.token).then(menu).catch(() => {}); };
+    $('#f-3').onclick = menu;
+    const rs = resumenPartida('completo'); rs.texto = `Reto del día · ${fmt(G.yo)} pts`; track('batalla_end', rs); activarOpinion(rs);
+  } catch (e) { if (!(e instanceof Salida)) throw e; }
+}
+
+/* ================= Supervivencia (Infinito) ================= */
+async function jugarSupervivencia() {
+  audioInit();
+  const tk = ++G.token;
+  resetEstado('supervivencia', 'novato', 1, true);
+  G.vidas = 3;
+  marcador();
+  $('#ronda').textContent = 'SUPERVIVENCIA';
+  G.beat = await beatStart(st => { $('#tarjeta').innerHTML = `<div class="aviso"><span class="tag">Cargando beat</span><p>${esc(st.name)} · ${st.bpm} BPM</p></div>`; });
+  if (tk !== G.token) return;
+  track('batalla_start', { modo: 'supervivencia', beat: G.beat.id });
+  const allPool = [...CONTENIDO.practica, ...CONTENIDO.novato.flat(), ...CONTENIDO.medio.flat(), ...CONTENIDO.jefe.flat(), ...CONTENIDO.replica];
+  let mazo = shuffle(allPool);
+  let idx = 0, seguidasComodin = 0;
+  try {
+    await aviso(INTRO.supervivencia[0], INTRO.supervivencia[1], tk, 1, { ultimo: '¡Aguanta!' });
+    while (G.vidas > 0) {
+      if (!mazo.length) mazo = shuffle(allPool);
+      const item = mazo.pop();
+      idx++;
+      const mult = idx % 5 === 0 ? 2 : 1;
+      const comp = idx <= 5 ? 4 : idx <= 10 ? 3 : 2;
+      const pista = idx <= 10 ? 'tonic' : 'none';
+      $('#ronda').textContent = `VERSO #${idx}`;
+      const res = await decision(item, comp * 4, pista, tk, false, mult);
+      G.todos.push(res);
+      if (res.k === 'c') {
+        seguidasComodin++;
+        if (seguidasComodin % 5 === 0 && G.comodin < 2) {
+          G.comodin++;
+          grito('+1 COMODÍN');
+        }
+      } else if (res.k === 'f' || res.k === 't') {
+        seguidasComodin = 0;
+        G.vidas--;
+        marcador();
+      }
+    }
+    const versosOk = G.todos.filter(r => r.k === 'c' || r.k === 'a').length;
+    const prev = store.get('record-surv', { best: 0, versos: 0 });
+    const nuevoRec = G.yo > prev.best || versosOk > prev.versos;
+    store.set('record-surv', { best: Math.max(prev.best, G.yo), versos: Math.max(prev.versos, versosOk) });
+    pintarCarrera();
+    const s = $('#s-final');
+    s.innerHTML = finalHTML({
+      titulo: nuevoRec ? '¡Nuevo récord!' : 'Fin de la racha',
+      poseYo: versosOk >= 8 ? 'celebra' : 'frustra', n: null,
+      totalTxt: `<span class="yo">${fmt(G.yo)} PTS</span> · ${versosOk} versos aguantados`,
+      extra: nuevoRec ? '<div class="logros"><span class="record">🏆 Récord personal en Supervivencia</span></div>' : '',
+      sub: `Mejor marca: ${Math.max(prev.versos, versosOk)} versos · ${fmt(Math.max(prev.best, G.yo))} pts.`,
+      botones: `<button class="btn" type="button" id="f-1">Otra vez</button>
+        <button class="btn sec" type="button" id="f-share">Presumir récord</button>
+        <button class="btn sec" type="button" id="f-3">Menú</button>${ctaVotarHTML()}`
+    });
+    pantalla('final');
+    $('#f-1').onclick = jugarSupervivencia;
+    $('#f-share').onclick = () => compartirTexto(`💀 Aguanté ${versosOk} versos (${fmt(G.yo)} pts, racha ×${G.mejorRacha}) en modo Supervivencia de RapScore MX. ¿Cuánto aguantas tú?`, 'supervivencia', 'supervivencia', 'completo');
+    $('#f-3').onclick = menu;
+    const rs = resumenPartida('completo'); rs.texto = `Supervivencia · ${versosOk} versos · ${fmt(G.yo)} pts`; track('batalla_end', rs); activarOpinion(rs);
+  } catch (e) { if (!(e instanceof Salida)) throw e; }
+}
+
+/* ================= calentamiento libre ================= */
 const CAL_SEG = 60;
 async function calentar(nivelElegido) {
   audioInit();
@@ -1424,7 +1857,7 @@ function menu() {
   pintarEstrellasMenu(); pantalla('menu');
 }
 
-/* ================= pausa ================= */
+/* ================= pausa y atajos de teclado ================= */
 function pausar() {
   if (ENG && ENG.ctx) ENG.pause(); else if (A.ctx) A.ctx.suspend(); else A.pausaFallback = performance.now();
   $('#capa-pausa').hidden = false; $('#btn-seguir').focus();
@@ -1433,8 +1866,35 @@ function seguir() {
   if (ENG && ENG.ctx) ENG.resume(); else if (A.ctx) A.ctx.resume(); else if (A.pausaFallback !== null) { A.offset += (performance.now() - A.pausaFallback) / 1000; A.pausaFallback = null; }
   $('#capa-pausa').hidden = true;
 }
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/i.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'm') { setMudo(!A.mudo); return; }
+  if ((k === 'p' || e.key === 'Escape') && !$('#s-juego').hidden) {
+    if ($('#capa-pausa').hidden) pausar(); else seguir();
+    return;
+  }
+  if (!$('#capa-pausa').hidden) return;
+  const idxMap = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, s: 1, d: 2, f: 3 };
+  if (k in idxMap && !$('#s-juego').hidden) {
+    const btns = document.querySelectorAll('#opciones .op:not(:disabled)');
+    const b = document.querySelector(`#opciones .op[data-i="${idxMap[k]}"]`);
+    if (b && !b.disabled && btns.length) { e.preventDefault(); b.click(); }
+    return;
+  }
+  if (k === 'c' && !$('#s-juego').hidden) {
+    const bc = $('#btn-comodin'); if (bc) { e.preventDefault(); bc.click(); }
+    return;
+  }
+  if (e.key === ' ' || e.key === 'Enter') {
+    const target = $('#btn-sig') || $('#btn-saltar') || (!$('#s-ronda').hidden && $('#btn-continuar'));
+    if (target) { e.preventDefault(); target.click(); }
+  }
+});
 
 /* ================= arranque ================= */
+$('#nv-reto').addEventListener('click', jugarRetoDia);
+$('#nv-supervivencia').addEventListener('click', jugarSupervivencia);
 $('#nv-practica').addEventListener('click', () => jugar('practica'));
 $('#nv-novato').addEventListener('click', () => jugar('novato'));
 $('#nv-medio').addEventListener('click', () => jugar('medio'));
@@ -1450,6 +1910,7 @@ if (FS) document.querySelectorAll('[data-fs]').forEach(el => { el.hidden = false
 pintarBeats();
 $('#btn-sonido').addEventListener('click', () => setMudo(!A.mudo));
 $('#btn-sonido2').addEventListener('click', () => setMudo(!A.mudo));
+$('#btn-sonido-top').addEventListener('click', () => setMudo(!A.mudo));
 $('#btn-pausa').addEventListener('click', pausar);
 $('#btn-seguir').addEventListener('click', seguir);
 $('#btn-salir').addEventListener('click', () => { if (!ENG && A.ctx) A.ctx.resume(); A.pausaFallback = null; menu(); });
