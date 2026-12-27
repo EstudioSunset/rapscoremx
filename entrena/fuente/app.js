@@ -447,7 +447,7 @@ async function prenderVela(si) {   // que no se apague la pantalla: en la ronda 
 }
 function datos(x) {
   return Object.assign({ modo: R.modo, ep: R.ep || '(ninguno)', modalidad: R.m.id, paquete: R.modo === 'episodio' ? 'reel' : R.pack.id, nivel: R.nv ? NIVELES[R.nv - 1] : '(ninguno)', cadencia: R.tipo === 'extremo' ? 16 / R.nv : R.cada * 4, duracion: R.barras, palabras: R.lista.length,
-    beat: R.beat, bpm: R.bpm, reto: retoN(), dias_jugados: store.get('dias', []).length, ronda_n: nRonda, in_app: IN_APP, version: 'v5' }, x || {});
+    beat: R.beat, bpm: R.bpm, reto: retoN(), dias_jugados: store.get('dias', []).length, ronda_n: nRonda, in_app: IN_APP, version: 'v6' }, x || {});
 }
 let cargando = false;
 async function empezar() {
@@ -679,33 +679,28 @@ $('#fiComparte').addEventListener('click', async () => {
   catch (e) { $('#copiado').textContent = VP ? txt : txt + ' ' + url; }
 });
 
-/* ── portada: se desliza para elegir modalidad ── */
-const PL = '{{PLAY}}', CAR = $('#carril');
-CAR.innerHTML = MODOS.map((m, i) => '<article class="lam" data-m="' + m.id + '" style="--c:' + m.c + ';--ct:' + m.t + '" aria-label="' + (i + 1) + ' de ' + MODOS.length + '"><h2' + (m.nom.length > 18 ? ' class="largo"' : '') + '>' + m.nom + '</h2><p></p><img src="arte/mc-' + m.pose + '.webp" alt=""' + (i ? ' loading="lazy"' : '') + '>'
-  + (m.niv ? '<div class="ops"><p class="ej"></p><div class="trio" role="group" aria-label="Dificultad">' + NIVELES.map((o, k) => '<button type="button" data-v="' + (k + 1) + '">' + o + '</button>').join('') + '</div></div>' : '') + '</article>').join('') + '<i></i>';
-$('#puntos').innerHTML = MODOS.map(m => '<button type="button" data-m="' + m.id + '" aria-label="' + m.nom + '"><i></i></button>').join('');
-const LAMS = $$('.lam'), lugar = () => MODOS.findIndex(m => m.id === S.modo), dedo = i => LAMS[i].offsetLeft - LAMS[0].offsetLeft;
-let guiado = true, reloj = 0;   // guiado = la lámina la mueve la página, no el dedo: así el color no brinca por las de en medio ni se pierde la modalidad de un link
-function centrar(suave) { guiado = true; CAR.scrollTo({ left: dedo(lugar()), behavior: suave && !quieto.matches ? 'smooth' : 'instant' }); }
+/* ── portada: una pestaña por modalidad (27 dic 2026, decisión de Adn: más fácil que las láminas deslizables). El panel también se pasa de lado con el dedo. */
+const PL = '{{PLAY}}', PAN = $('#panel'), PES = $('#pests'), CORTO = { rima: 'Rima', memoria: 'Memoria', extremo: 'Extremo', reto: 'Reto del día', suelta: 'Sueltas', libre: 'Libre', ep: 'Del reel', lab: 'Tu beat' };
+PAN.innerHTML = MODOS.map((m, i) => '<article class="lam" data-m="' + m.id + '" aria-label="' + m.nom + '"><h2' + (m.nom.length > 18 ? ' class="largo"' : '') + '>' + m.nom + '</h2><p></p><img src="arte/mc-' + m.pose + '.webp" alt=""' + (i ? ' loading="lazy"' : '') + '>'
+  + (m.niv ? '<div class="ops"><p class="ej"></p><div class="trio" role="group" aria-label="Dificultad">' + NIVELES.map((o, k) => '<button type="button" data-v="' + (k + 1) + '">' + o + '</button>').join('') + '</div></div>' : '') + '</article>').join('');
+PES.innerHTML = MODOS.map(m => '<button type="button" data-m="' + m.id + '" style="--t:' + m.c + '">' + (CORTO[m.id] || m.nom) + '</button>').join('');
+const LAMS = $$('.lam'), lugar = () => MODOS.findIndex(m => m.id === S.modo);
+let reloj = 0;
+function centrar(suave) { const b = PES.children[lugar()]; if (b) PES.scrollTo({ left: b.offsetLeft - (PES.clientWidth - b.offsetWidth) / 2, behavior: suave && !quieto.matches ? 'smooth' : 'instant' }); }   // la pestaña elegida siempre queda a la vista
 function elegirModo(id, via) {
   if (id === S.modo) return;
-  S.modo = id; guardar(); pintar(); $('#avisoModo').textContent = modoAct().nom + '. ' + dicho(modoAct());
+  S.modo = id; guardar(); pintar(); centrar(true); $('#avisoModo').textContent = modoAct().nom + '. ' + dicho(modoAct());
   clearTimeout(reloj); reloj = setTimeout(() => track('mode_select', { modalidad: S.modo, via, in_app: IN_APP }), 700);
 }
-CAR.addEventListener('scroll', () => {
-  if (actual !== 'inicio' || guiado) return;
-  const x = CAR.scrollLeft, d = LAMS.map((_, i) => Math.abs(dedo(i) - x)); elegirModo(MODOS[d.indexOf(Math.min(...d))].id, 'deslizar');
-}, { passive: true });
-['pointerdown', 'touchstart', 'wheel'].forEach(e => CAR.addEventListener(e, () => { guiado = false; }, { passive: true }));
 addEventListener('resize', () => { if (actual === 'inicio') centrar(false); });
-const pasarModo = d => { const i = Math.min(MODOS.length - 1, Math.max(0, lugar() + d)); elegirModo(MODOS[i].id, 'boton'); centrar(true); };
-$('#modoAntes').addEventListener('click', () => pasarModo(-1)); $('#modoSig').addEventListener('click', () => pasarModo(1));
-$('#puntos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { elegirModo(b.dataset.m, 'boton'); centrar(true); } });
-CAR.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && e.target === CAR) { e.preventDefault(); pasarModo(d); } });
-CAR.addEventListener('click', e => {
-  const b = e.target.closest('.trio button'), l = e.target.closest('.lam');
-  if (l && l.dataset.m !== S.modo) { elegirModo(l.dataset.m, 'boton'); centrar(true); }   // tocar la orilla de la que sigue también la trae
-  if (b) { S.nv[l.dataset.m] = +b.dataset.v; guardar(); pintar(); track('level_select', { modalidad: l.dataset.m, nivel: NIVELES[b.dataset.v - 1], in_app: IN_APP }); }
+PES.addEventListener('click', e => { const b = e.target.closest('button'); if (b) elegirModo(b.dataset.m, 'pestana'); });
+PES.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = d && PES.children[lugar() + d]; if (b) { e.preventDefault(); elegirModo(b.dataset.m, 'pestana'); b.focus({ preventScroll: true }); } });
+{ let x0 = 0, y0 = 0;
+  PAN.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  PAN.addEventListener('touchend', e => { const x = e.changedTouches[0].clientX - x0, y = e.changedTouches[0].clientY - y0, m = Math.abs(x) > 50 && Math.abs(x) > 1.5 * Math.abs(y) && MODOS[lugar() + (x < 0 ? 1 : -1)]; if (m) { e.preventDefault(); elegirModo(m.id, 'deslizar'); } }); }
+PAN.addEventListener('click', e => {
+  const b = e.target.closest('.trio button'); if (!b) return; const m = b.closest('.lam').dataset.m;
+  S.nv[m] = +b.dataset.v; guardar(); pintar(); track('level_select', { modalidad: m, nivel: NIVELES[b.dataset.v - 1], in_app: IN_APP });
 });
 /* el beat también se pasa de lado, y suena al cambiar */
 function ponBeat(id) { const otro = id !== S.beat; S.beat = id; guardar(); pintar(); oir(id); if (otro) track('beat_select', { beat: id, bpm: beatSel().bpm, in_app: IN_APP }); }
@@ -724,9 +719,8 @@ function pintar() {
   raiz.setProperty('--c', m.c); raiz.setProperty('--ct', m.t); raiz.setProperty('--hecho', m.h);
   if (st) { $('#iniNom').textContent = st.name; $('#iniSub').textContent = subDe(st); }
   LAMS.forEach((l, i) => { l.children[1].textContent = dicho(MODOS[i]); const e = l.querySelector('.ej'); if (e) e.textContent = ejDe(MODOS[i].id); const n = nivel(MODOS[i].id); l.querySelectorAll('.trio button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === n))); });
-  LAMS.forEach(l => l.setAttribute('aria-current', String(l.dataset.m === S.modo)));
-  $$('#puntos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.modo)));
-  $('#modoAntes').disabled = lugar() === 0; $('#modoSig').disabled = lugar() === MODOS.length - 1;
+  LAMS.forEach(l => { l.hidden = l.dataset.m !== S.modo; });
+  $$('#pests button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.modo)));
   const pals = m.pals && p.id !== 'imposible' ? m.pals : null; $('#campoPal').hidden = !pals;
   if (pals && palsDe !== m.id) { palsDe = m.id; $('#pals').innerHTML = pals.map(o => '<button type="button" data-v="' + o[0] + '">' + o[1] + '</button>').join(''); }
   marca('#pals', p.id); marca('#listaBeats .sel', S.beat); marca('#durs', S[cualDur()]); marca('#cadas', cada());
@@ -757,8 +751,7 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-trac
 
 pintar(); centrar(false);
 if (LAB) LAB.abrir();
-if (!store.get('rondas', 0) && !esEp() && !conLink) CAR.classList.add('asoma');   // primera visita: la lámina se mueve un poco para enseñar que se desliza
-if (EP_PIDE && !EP) $('#estado').textContent = 'Ese episodio no está disponible. Desliza y elige otra modalidad.';
+if (EP_PIDE && !EP) $('#estado').textContent = 'Ese episodio no está disponible. Elige otra modalidad.';
 // Con la página ya pintada se adelanta lo que sigue, en orden: el saludo (si le toca), el pedazo del beat y las otras poses. Con ahorro de datos, nada.
 const bajarYa = () => prebajar(beatSel());
 function adelantar() {
@@ -771,5 +764,5 @@ function adelantar() {
 if (esEp() || conLink) bajarYa();   // va a jugar de una vez: el beat primero
 else addEventListener('pointerdown', () => { if (!RED.saveData) bajarYa(); }, { once: true, capture: true });
 if (document.readyState === 'complete') adelantar(); else addEventListener('load', adelantar, { once: true });
-track('challenge_view', { modo: esEp() ? 'episodio' : S.modo === 'reto' ? 'diario' : 'libre', ep: EP_ID || '(ninguno)', modalidad: S.modo, in_app: IN_APP, dias_jugados: store.get('dias', []).length, utm_campaign: qs.get('utm_campaign') || '(ninguna)', version: 'v5' });
+track('challenge_view', { modo: esEp() ? 'episodio' : S.modo === 'reto' ? 'diario' : 'libre', ep: EP_ID || '(ninguno)', modalidad: S.modo, in_app: IN_APP, dias_jugados: store.get('dias', []).length, utm_campaign: qs.get('utm_campaign') || '(ninguna)', version: 'v6' });
 }

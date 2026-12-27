@@ -9,7 +9,7 @@ const i = process.argv.indexOf('--vista-previa'), vp = i > 0 ? process.argv[i + 
 const lee = f => fs.readFileSync(path.join(d, f), 'utf8');
 // Beat Lab «Arma tu beat» (lab.html, lab.css, lab.js y beats/lab/). Con --sin-beat-lab sale la portada sin él.
 const CON_LAB = !process.argv.includes('--sin-beat-lab'), KITS = ['base', 'boombap', 'gfunk', 'trapsoul', 'lofi'];   // los mismos ids que ESTILOS en lab.js
-const V = '20261223e', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
+const V = '20261227', VFS = '20261222';   // V: súbelo al cambiar css, arte o letras. VFS: la versión de freestyle.js
 
 const svg = (cl, p) => '<svg class="' + cl + '" aria-hidden="true" viewBox="0 0 18 18"><path d="' + p + '" fill="currentColor"/></svg>';
 const PIEZAS = {
@@ -21,7 +21,7 @@ const PIEZAS = {
   '{{EQUIS}}': '<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>',
 };
 const medicion = ('<!-- ═══ MEDICIÓN' + fs.readFileSync(path.join(repo, 'batalla/fuente/build-sitio.js'), 'utf8').split('<!-- ═══ MEDICIÓN')[1].split('<!-- Motor de beats')[0])
-  .replace(/\\\\/g, '\\').replace("clarity('set', 'section', 'batalla')", "clarity('set', 'section', 'entrena')")
+  .replace(/\\\\/g, '\\').replace("clarity('set', 'section', 'batalla')", "clarity('set', 'section', 'entrena'); clarity('set', 'portada', 'pestanas')")
   .replace("window._rsReady((name, params) => logEvent(analytics, name, params));", "window._rsReady((name, params) => logEvent(analytics, name, Object.assign({ section: 'entrena' }, params)));");
 const TITULO = 'Entrena tu freestyle gratis: beats, palabras y retos | RapScore MX';
 const DESC = 'Practica freestyle desde el celular: elige tu beat, elige tus palabras y cierra la barra. Beats originales, reto del día y sin registro.';
