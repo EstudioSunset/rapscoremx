@@ -1,9 +1,10 @@
 <div class="app" id="app">
 <!--BANNER-->
 <section id="inicio" class="vista">
+  <div class="hero">
   <header class="top">
     <a href="{{ROOT}}" data-track="hub_logo"><img src="arte/firma.svg" alt="RapScore MX" width="122" height="30"></a>
-    <nav><a class="liga" href="{{ROOT}}ranking/" data-track="hub_ir_ranking">Ranking</a><button class="liga" type="button" data-ir="aprende">Cómo se juega</button></nav>
+    <nav><button class="liga pcomp" type="button" data-pc hidden>Pantalla completa</button><a class="liga" href="{{ROOT}}ranking/" data-track="hub_ir_ranking">Ranking</a><button class="liga" type="button" data-ir="aprende">Cómo se juega</button></nav>
   </header>
   <h1 class="titular"><span>Gratis y sin cuenta</span>Entrena<span class="sr"> tu freestyle</span></h1>
   <div class="pests" id="pests" role="group" aria-label="Modalidades"></div>
@@ -19,6 +20,8 @@
     <div class="resumen"><span id="resumen"></span><button class="liga" type="button" id="btnAjusta" data-ir="beats">Ajustar</button></div>
     <p class="estado" id="estado" role="status"></p>
     <div class="semana" id="iniSemana" hidden></div>
+    <p class="teclas"><kbd>←</kbd> <kbd>→</kbd> modalidad <kbd>↑</kbd> <kbd>↓</kbd> dificultad <kbd>Enter</kbd> empezar</p>
+  </div>
   </div>
   <footer class="pie">
     <button type="button" id="btnIntro">Saludo de MC Calavera</button>
@@ -65,7 +68,7 @@
     <div class="grande" id="grande" aria-live="assertive"></div>
   </div>
   <div class="tablero" id="tablero" aria-hidden="true"></div>
-  <div class="jabajo"><img id="jMc" loading="lazy" src="arte/mc-marca.webp" alt=""><button class="contorno" id="btnPausa" type="button">{{PAUSA}}Pausa</button></div>
+  <div class="jabajo"><img class="jlogo" src="arte/firma.svg" alt="" width="122" height="30"><img id="jMc" loading="lazy" src="arte/mc-marca.webp" alt=""><button class="contorno" id="btnPausa" type="button">{{PAUSA}}Pausa<kbd>Espacio</kbd></button><button class="contorno pcomp" type="button" data-pc hidden>Pantalla completa</button></div>
 </section>
 
 <section id="pausa" class="vista" role="dialog" aria-modal="true" aria-labelledby="paT" hidden>

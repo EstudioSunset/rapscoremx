@@ -12,6 +12,7 @@ const UA = navigator.userAgent || '';
 const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|TikTok|musical_ly|Bytedance|Line\//i.test(UA) ? 'yes' : 'no';
 const qs = new URLSearchParams(location.search);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+const GRANDE = matchMedia('(min-width:700px) and (min-height:520px)');   // tablet, computadora o tele: la misma medida que en app.css. En celular nada de esto corre
 
 /* ── fechas, azar y reto del día ── */
 const pad = n => String(n).padStart(2, '0');
@@ -220,7 +221,7 @@ const cabecear = (el, p) => { if (!quieto.matches) el.style.translate = '0 ' + (
 // Salto de la pelota entre dos celdas (col, fila). Con "reducir movimiento" solo cambia de lugar, sin brincar.
 function saltar(el, w, alto, a, b, p) {
   const x = c => w * (c + 0.5), y = f => f * alto, q = quieto.matches ? 0 : p;
-  el.style.transform = 'translate(' + (x(a[0]) + (x(b[0]) - x(a[0])) * q).toFixed(1) + 'px,' + (y(a[1]) + (y(b[1]) - y(a[1])) * q - 4 * 34 * q * (1 - q)).toFixed(1) + 'px)';
+  el.style.transform = 'translate(' + (x(a[0]) + (x(b[0]) - x(a[0])) * q).toFixed(1) + 'px,' + (y(a[1]) + (y(b[1]) - y(a[1])) * q - 4 * (GRANDE.matches ? alto * 0.42 : 34) * q * (1 - q)).toFixed(1) + 'px)';
 }
 
 /* ── pantallas ── */
@@ -500,7 +501,7 @@ function montarTablero() {
 }
 function escribir(c, w) {
   if (c.textContent === w) return;
-  c.textContent = w; c.style.fontSize = w ? Math.max(14, Math.min(28, Math.floor((c.clientWidth - 8) / (w.length * 0.46)))) + 'px' : '';
+  c.textContent = w; c.style.fontSize = w ? Math.max(14, Math.min(GRANDE.matches ? Math.min(76, c.offsetHeight * 0.5) : 28, Math.floor((c.clientWidth - 8) / (w.length * 0.46)))) + 'px' : '';
 }
 /* Modo Memoria (mecánica de Adn, 22 dic 2026): el primer grupo se ve en la cuenta y se esconde al empezar. La palabra se revela cuando la pelota toca su cuadro
    (tiempo 4); en la barra siguiente ese cuadro enseña la de la próxima vuelta y al terminar esa barra se esconde. Ninguna palabra se dice dos veces.
@@ -539,11 +540,17 @@ function ponTablero(n) {   // n = tablero de 4 barras que se ve; la palabra va e
 }
 const regla = document.createRange();
 function letrero(w) {   // la palabra más grande que quepa: se mide el texto, no la caja (centrado se sale por los dos lados)
-  const e = $('#grande'), caja = e.clientWidth, s = Math.min(150, Math.max(40, e.clientHeight * 0.86));
+  const e = $('#grande'), caja = e.clientWidth, s = Math.min(GRANDE.matches ? 360 : 150, Math.max(40, e.clientHeight * 0.86));
   e.textContent = w; e.style.fontSize = s + 'px'; regla.selectNodeContents(e);
   const mide = regla.getBoundingClientRect().width * 1.06;   // 1.06: lo que se inclina la cursiva
   if (mide > caja) e.style.fontSize = Math.floor(s * caja / mide) + 'px';
 }
+// Pantalla grande: al entrar a pantalla completa o girar la tablet a media ronda, las palabras se vuelven a medir.
+function remedir() {
+  if (actual !== 'juego' || !GRANDE.matches) return;
+  celdas.forEach(c => { const w = c.textContent; if (w) { c.textContent = ''; escribir(c, w); } }); letrero($('#grande').textContent);
+}
+addEventListener('resize', remedir);
 function alTiempo(ev) {
   const i = ev.bar * 4 + ev.beat;
   if (i < 0) { golpe = { t: ev.t, seg: 60 / R.bpm }; R.cuenta = 4 + i; if (i > -4 && !R.previo) letrero(String(-i)); return; }
@@ -701,6 +708,27 @@ PES.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 
 PAN.addEventListener('click', e => {
   const b = e.target.closest('.trio button'); if (!b) return; const m = b.closest('.lam').dataset.m;
   S.nv[m] = +b.dataset.v; guardar(); pintar(); track('level_select', { modalidad: m, nivel: NIVELES[b.dataset.v - 1], in_app: IN_APP });
+});
+/* ── pantalla grande: teclado y pantalla completa ── */
+const pcBot = $$('[data-pc]'), pcSi = () => !!document.fullscreenElement;
+function pantallaCompleta() { try { const r = pcSi() ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); if (!pcSi()) track('fullscreen', { pantalla: actual }); } catch (e) {} }
+if (document.fullscreenEnabled) {
+  pcBot.forEach(b => { b.hidden = false; b.addEventListener('click', pantallaCompleta); });
+  document.addEventListener('fullscreenchange', () => pcBot.forEach(b => { b.textContent = pcSi() ? 'Salir de pantalla completa' : 'Pantalla completa'; }));
+}
+let tragar = false;
+addEventListener('keyup', e => { if (tragar && e.key === ' ') { e.preventDefault(); tragar = false; } });
+addEventListener('keydown', e => {
+  if (!GRANDE.matches || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const en = document.activeElement, boton = en && /^(BUTTON|A|INPUT|TEXTAREA|SELECT|VIDEO)$/.test(en.tagName), k = e.key;
+  const hacer = f => { e.preventDefault(); f(); };
+  if ((k === 'f' || k === 'F') && document.fullscreenEnabled) return hacer(pantallaCompleta);
+  if (actual === 'juego') { if (k === ' ' && !boton) { tragar = true; hacer(() => $('#pausa').hidden ? $('#btnPausa').click() : seguir()); } return; }
+  if (k === 'Enter' && !boton) { const b = { inicio: '#btnGo', aprende: '#btnSig', beats: '#btnGo2', final: '#fiOtra' }[actual]; if (b) hacer(() => $(b).click()); return; }
+  if (actual !== 'inicio' || scrollY > 40) return;
+  const lado = { ArrowLeft: -1, ArrowRight: 1 }[k], sube = { ArrowUp: -1, ArrowDown: 1 }[k];
+  if (lado) { const m = MODOS[lugar() + lado]; hacer(() => { if (m) elegirModo(m.id, 'teclado'); }); }
+  else if (sube && modoAct().niv) { const b = PAN.querySelector('.lam:not([hidden]) .trio button:nth-child(' + (nivel() + sube) + ')'); hacer(() => { if (b) b.click(); }); }
 });
 /* el beat también se pasa de lado, y suena al cambiar */
 function ponBeat(id) { const otro = id !== S.beat; S.beat = id; guardar(); pintar(); oir(id); if (otro) track('beat_select', { beat: id, bpm: beatSel().bpm, in_app: IN_APP }); }

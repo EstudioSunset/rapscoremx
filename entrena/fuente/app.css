@@ -32,6 +32,9 @@ h1:focus{outline:none}
 .equis{width:48px;height:48px;display:grid;place-content:center;border:0;background:none;padding:0}
 .equis svg{width:22px;height:22px;display:block}
 
+/* solo existen en pantalla grande (al final de este archivo); en celular no se ven */
+.hero{display:contents}.teclas,.jlogo,.pcomp,kbd{display:none!important}
+
 /* inicio */
 .top{height:56px;padding:0 var(--m);display:flex;align-items:center;justify-content:space-between;flex:none}
 .top img{width:122px;display:block}
@@ -165,3 +168,75 @@ h1:focus{outline:none}
 @media(max-height:440px){:root{--fila:44px}.jabajo{min-height:64px}.jabajo img{display:none}.jabajo button{height:44px;bottom:8px}.jarriba{min-height:96px}#juego{min-height:100dvh;height:auto}#aprende .escena,#final .escena{height:150px}.fijo{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:340px){.panel{height:238px}.lam:has(.ops) p{width:47%}.lam:has(.ops) img{width:49%}}
+
+/* ══ PANTALLA GRANDE (27 dic 2026): tablet, computadora y tele. En celular no aplica nada de aquí. La medida es la misma que GRANDE en app.js.
+   Parada (tablet vertical): una columna a todo lo ancho. Acostada: dos columnas; en la ronda MC Calavera va a la izquierda y el tablero a la derecha, como en los videos de YouTube. */
+@media(min-width:700px) and (min-height:520px){
+  :root{--m:clamp(28px,4vw,72px);--fila:12.5dvh}
+  .app,#pausa{max-width:none}
+  #lab{max-width:470px;margin:0 auto}
+  .pcomp:not([hidden]){display:inline-flex!important}
+  .top{height:clamp(56px,9dvh,96px)}.top img{width:clamp(140px,13vw,220px);height:auto}.top nav{gap:28px}.top .liga{font-size:clamp(16px,2dvh,20px)}.top button{text-decoration:underline}
+  .titular{font-size:clamp(60px,10.5dvh,124px);padding-bottom:1dvh}.titular span:first-child{font-size:clamp(16px,2.2dvh,24px)}
+  .pests{gap:clamp(24px,2.6vw,44px);margin:0 var(--m);padding:0}.pests button{height:clamp(48px,6.6dvh,72px);font-size:clamp(18px,2.5dvh,27px)}
+  .panel{height:auto;flex:none}
+  .lam{overflow:visible;padding-top:2.4dvh}
+  .lam h2,.lam h2.largo{width:auto;font-size:clamp(38px,7dvh,80px)}
+  .lam p,.lam:has(.ops) p{width:auto;max-width:25em;text-wrap:balance;font-size:clamp(17px,2.5dvh,27px);margin-top:1dvh}
+  .lam{height:34dvh}.lam p:not(.ej){max-width:54%}.lam h2{max-width:56%}
+  .lam img,.lam:has(.ops) img{width:42%;height:calc(100% - clamp(48px,6.8dvh,76px) - 2dvh);bottom:clamp(48px,6.8dvh,76px);object-position:right bottom}
+  .ops{bottom:0}.lam .ops .ej{display:block;width:auto;font-size:clamp(16px,2.1dvh,22px);padding:0 0 1.2dvh}
+  .lam .trio button{min-height:clamp(48px,6.8dvh,76px);font-size:clamp(17px,2.4dvh,26px)}
+  .mando{padding-top:2dvh}
+  .renglon b{font-size:clamp(18px,2.4dvh,26px)}.renglon span{font-size:clamp(16px,2dvh,21px)}#iniBeat .flecha+.flecha{margin-right:0}
+  .cta{min-height:clamp(64px,9.4dvh,104px);font-size:clamp(32px,5dvh,56px);padding:0 28px}
+  .resumen{font-size:clamp(16px,2dvh,21px)}
+  .sobre{max-width:900px;padding-top:32px;font-size:18px}
+  /* ronda */
+  .jarriba{flex-grow:1.45;padding-top:max(3dvh,env(safe-area-inset-top))}
+  .prog i{height:clamp(8px,1.1dvh,14px)}.jdat{font-size:clamp(20px,3dvh,36px);margin-top:1.4dvh}.ayuda{font-size:clamp(17px,2.4dvh,28px);margin-top:.6dvh}
+  .tablero{gap:clamp(2px,.4dvh,5px);margin:0 var(--m)}
+  .pelota{width:4.4dvh;height:4.4dvh;margin:-2.2dvh 0 0 -2.2dvh;border-width:4px}
+  .jabajo{max-height:none}.jabajo img#jMc{height:96%}.jabajo button{width:auto;padding:0 28px;height:72px;font-size:22px}.jabajo .pcomp{left:auto;right:var(--m);display:none!important}
+  /* lección, ajustes, pausa y cierre */
+  #intro video{object-fit:contain}
+  #aprende .escena .liga{font-size:18px}#apM{font-size:clamp(17px,2.4dvh,26px)}#aprende h1{max-width:none;top:52px;font-size:clamp(38px,6dvh,72px)}
+  .barra{grid-auto-rows:9dvh;margin:5dvh var(--m) 0;gap:3px}.barra small{font-size:clamp(16px,2.2dvh,24px)}.explica{font-size:clamp(20px,3.2dvh,36px);margin-top:4dvh}
+  .campo p{font-size:20px}.trio button{min-height:56px;font-size:18px}
+  #pausa h1{font-size:clamp(96px,20dvh,220px)}#pausa>p{font-size:clamp(20px,2.8dvh,32px)}#pausa .menu button{font-size:clamp(20px,2.8dvh,30px)}
+  #final h1{font-size:clamp(64px,11dvh,130px)}#final .cuerpo>p{font-size:clamp(18px,2.6dvh,28px)}#final .semana,#final .contorno,#final .contorno span,#final .liga,.estrellas p{font-size:clamp(16px,2.1dvh,23px)}#final .contorno{min-height:clamp(56px,7dvh,76px)}#final .cta{min-height:clamp(64px,9dvh,100px);font-size:clamp(36px,5dvh,56px)}
+}
+@media(min-width:700px) and (min-height:520px) and (min-aspect-ratio:11/10){
+  :root{--fila:13.4dvh}
+  .hero{display:grid;position:relative;min-height:100dvh;grid-template-columns:minmax(0,54%) minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr}
+  .hero>*{grid-column:1}.hero>.top{grid-column:1/-1}.titular{margin-top:2.4dvh}
+  .panel,.lam{position:static}.panel{min-height:31dvh}.lam{height:auto}.ops{position:static;margin-top:1.4dvh}.lam h2,.lam h2.largo{max-width:none}.lam p:not(.ej){max-width:25em}
+  .pests{gap:min(2.1vw,44px)}.pests button{font-size:min(clamp(17px,2.5dvh,27px),1.65vw)}
+  .hero .lam img,.hero .lam:has(.ops) img{position:absolute;z-index:0;top:auto;left:auto;right:var(--m);bottom:0;width:38vw;height:min(80dvh,44vw);object-position:center bottom;pointer-events:none}
+  .pie{border-top:1px solid var(--linea);padding-top:18px}
+  /* ronda: MC Calavera a la izquierda, tablero a la derecha */
+  #juego{display:grid;grid-template-columns:24vw minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:3vw;padding:3dvh 3vw}
+  .jarriba{grid-column:2;grid-row:1;padding:0;min-height:0}.tablero{grid-column:2;grid-row:2;margin:0}
+  .jabajo{grid-column:1;grid-row:1/3;min-height:0;overflow:visible;display:flex;flex-direction:column;align-items:stretch;gap:1.6dvh}
+  .jabajo .jlogo{display:block!important;position:static;width:min(100%,15vw);height:auto;margin-bottom:1dvh}
+  .jabajo img#jMc{position:absolute;left:-1.5vw;right:auto;bottom:-3dvh;width:27vw;height:min(66dvh,31vw);object-fit:contain;object-position:center bottom}
+  .jabajo button,.jabajo .pcomp{position:static;width:100%;height:clamp(48px,7dvh,76px);padding:0 12px;font-size:clamp(17px,2.3dvh,24px)}.jabajo .pcomp:not([hidden]){display:flex!important}
+  /* lección y cierre: escena de un lado, lo demás del otro */
+  #aprende,#final{display:grid;grid-template-columns:40vw minmax(0,1fr);height:100dvh;overflow:hidden}
+  #aprende{grid-template-rows:auto 1fr auto}#final{grid-template-rows:1fr auto auto 1fr}
+  #aprende .escena,#final .escena{grid-column:1;grid-row:1/-1;height:100dvh}
+  #aprende>:not(.escena),#final>:not(.escena){grid-column:2}
+  #aprende .escena img,#final .escena img{height:auto;width:112%;top:auto;bottom:0;left:50%;right:auto;transform:translateX(-50%)}
+  #aprende .escena .liga{right:20px;top:20px}#aprende h1{width:auto;right:var(--m);top:84px}#apM{top:28px}
+  .barra{margin-top:9dvh}#final .cuerpo{grid-row:2;padding-top:0}#final .abajo{grid-row:3;margin:0;gap:1.6dvh}#final{overflow-y:auto}
+  /* ajustes: a la izquierda duración y palabras, a la derecha los beats */
+  #beats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto auto auto auto 1fr;height:100dvh}
+  #beats .cab{grid-column:1/-1}#beats .campo{grid-column:1}#beats .campo:not([id]){grid-column:2;grid-row:2;align-self:start}#listaBeats{margin-top:clamp(56px,7.4dvh,84px)}.cab{height:clamp(108px,14dvh,150px)}.cab h1{font-size:clamp(44px,6dvh,66px)}#beats .campo p{font-size:clamp(18px,2.4dvh,26px)}#beats .trio button{min-height:clamp(52px,7dvh,76px);font-size:clamp(17px,2.2dvh,24px)}.elige .sel{min-height:clamp(60px,8dvh,86px)}.elige .q b{font-size:clamp(18px,2.4dvh,26px)}.elige .q small{font-size:clamp(16px,1.9dvh,20px)}#listaBeats{grid-column:2;grid-row:2/7;overflow-y:auto}#beats .abajo{grid-column:1;grid-row:6;align-self:end}
+  #pausa{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-content:center}#pausa:not([hidden]){display:grid}
+  #pausa h1,#pausa>p,#pausa .abajo{grid-column:1}#pausa h1{padding-top:16dvh}#pausa .menu{grid-column:2;grid-row:1/4;align-self:center;margin:0;padding-right:var(--m)}#pausa .abajo{align-self:start;padding-top:4dvh}
+}
+/* las teclas solo se anuncian donde hay teclado y ratón */
+@media(min-width:700px) and (min-height:600px) and (hover:hover) and (pointer:fine){
+  .teclas{display:block!important;color:var(--gris);font-size:clamp(15px,1.8dvh,18px)}
+  kbd{display:inline-block!important;font:600 .85em/1.5 var(--texto);border:1px solid #777;border-radius:4px;padding:0 7px;margin:0 2px 0 6px;color:var(--gris)}.teclas kbd:first-child,.teclas kbd+kbd{margin-left:0}.teclas kbd:nth-of-type(odd){margin-left:10px}.teclas kbd:first-child{margin-left:0}
+}
