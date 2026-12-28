@@ -545,9 +545,12 @@ function letrero(w) {   // la palabra más grande que quepa: se mide el texto, n
   const mide = regla.getBoundingClientRect().width * 1.06;   // 1.06: lo que se inclina la cursiva
   if (mide > caja) e.style.fontSize = Math.floor(s * caja / mide) + 'px';
 }
-// Pantalla grande: al entrar a pantalla completa o girar la tablet a media ronda, las palabras se vuelven a medir.
+// Pantalla grande: al entrar a pantalla completa, girar la tablet o achicar la ventana a media ronda, las palabras se vuelven a medir.
+// También al pasar a tamaño de celular: si no, se quedan con la letra grande y se cortan. Un celular que nunca fue grande no entra aquí.
+let huboGrande = GRANDE.matches;
 function remedir() {
-  if (actual !== 'juego' || !GRANDE.matches) return;
+  huboGrande = huboGrande || GRANDE.matches;
+  if (actual !== 'juego' || !huboGrande) return;
   celdas.forEach(c => { const w = c.textContent; if (w) { c.textContent = ''; escribir(c, w); } }); letrero($('#grande').textContent);
 }
 addEventListener('resize', remedir);
