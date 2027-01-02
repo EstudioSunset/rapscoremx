@@ -1062,8 +1062,9 @@ function terminar() {
   track('challenge_complete', datos({ segundos: Math.round((Date.now() - R.t0) / 1000) }));
   viaje = false; pintarFinal(); ir('final');
 }
-function abandonar() {
-  if (R && R.vivo) { R.vivo = false; track('challenge_abandon', datos({ tiempo_alcanzado: Math.max(0, R.g), de: R.total })); }
+// Cada salida de la pausa manda su evento: challenge_restart = Empezar de nuevo, challenge_adjust = Ajustar, challenge_abandon = Salir (hasta el 2 ene 2027 las tres contaban como abandono).
+function abandonar(evento) {
+  if (R && R.vivo) { R.vivo = false; track(evento || 'challenge_abandon', datos({ tiempo_alcanzado: Math.max(0, R.g), de: R.total })); }
   parar(); apagar(false); prenderVela(false); $('#pausa').hidden = true;
 }
 
@@ -1087,8 +1088,8 @@ function seguir() {
 }
 $('#btnPausa').addEventListener('click', () => { if (regreso) { clearInterval(regreso); regreso = 0; } pausar(); });
 $('#paSeguir').addEventListener('click', seguir);
-$('#paNuevo').addEventListener('click', () => { abandonar(); empezar(); });
-$('#paBeat').addEventListener('click', () => { abandonar(); ir('beats'); });
+$('#paNuevo').addEventListener('click', () => { abandonar('challenge_restart'); empezar(); });
+$('#paBeat').addEventListener('click', () => { abandonar('challenge_adjust'); ir('beats'); });
 $('#paSalir').addEventListener('click', () => { abandonar(); ir('inicio'); });
 $('#paMudo').addEventListener('click', () => { mudo = !mudo; volumen(); $('#paMudo').textContent = mudo ? 'Prender el beat' : 'Silenciar el beat'; });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (R && R.vivo) { if (regreso) { clearInterval(regreso); regreso = 0; } pausar(); } else { callar(); if (actual === 'intro') { clearTimeout(espera); alSalir = null; } if (actual === 'aprende' || actual === 'intro') ir('inicio', true); } });
